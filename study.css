@@ -1,0 +1,72 @@
+.study-heading,.tools,.study-timer,.study-list li,.meter{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.study-heading>a,.tools a,.tools button,.plain,.resource-options{font-size:.9rem}
+.plain,.resource-options button{font-weight:500;text-decoration:underline;text-decoration-color:#aaa;text-underline-offset:4px;padding:7px 0}
+.plain:hover,.resource-options button:hover{text-decoration-color:#111}
+.tools{justify-content:flex-start;flex-wrap:wrap;gap:6px 18px;margin:12px 0}
+.tools .action{width:fit-content}
+.study-caption,.study-list small,.timer-tip,.study-form p{color:var(--muted);font-size:.9rem;margin:8px 0}
+.study-top{display:flex;align-items:center;gap:5%;padding:20px 0 26px}
+.study-top>div{flex:1;max-width:590px}
+.study-top>.bit-home{flex:none;aspect-ratio:260/205;margin:auto;width:min(33%,286px)}
+.meter{flex-wrap:wrap;gap:8px;margin:20px 0;font-weight:550;font-variant-numeric:tabular-nums}
+.meter small{font-weight:400;font-size:.9rem}
+.meter progress{height:6px}
+.study-top .tools{margin-top:26px}
+.study-timer{padding:15px 0 16px;border-block:1px solid var(--rule);margin:20px 0}
+.study-timer .tools,.study-timer p{margin:0}
+.study-timer .tools{margin:0 0 5px}
+.study-timer output{display:inline-block;font:500 1rem var(--mono);margin-left:12px}
+#dashboard .study-timer{margin:0;padding:12px 0}
+.study-numbers{display:grid;grid-template-columns:repeat(6,1fr);padding:24px 0 4px;border:0;gap:14px}
+.study-numbers dt{font-size:.85rem;color:var(--muted);font-weight:450}
+.study-numbers dd{font-size:1.22rem;margin:4px 0;font-weight:550;letter-spacing:-.03em;color:#141414}
+.group-head{margin:38px 0 14px}
+.group-head h2{font-size:1.7rem}
+.study-columns{display:grid;grid-template-columns:1.28fr 1fr;gap:6%}
+.study-list{list-style:none;border-bottom:1px solid var(--rule)}
+.study-list li{padding:13px 0;border-top:1px solid var(--rule);font-size:.95rem}
+.study-list li>div{flex:1}
+.study-list a{font-weight:500;text-decoration:none}
+.study-list a:hover{text-decoration:underline}
+.study-list small{display:block;margin:3px 0 0;font-size:.82rem}
+.study-list progress{max-width:85px}
+.study-list .meter{font-size:.8rem;margin:5px 0}
+.study-list .meter progress{max-width:none}
+.resource-options{display:flex;column-gap:17px;flex-wrap:wrap;align-items:center}
+.resource-options:empty{display:none}
+.resource-options button{color:#333}
+.study-modal{top:0;max-height:90dvh;max-width:min(570px,94vw);padding:24px;margin:auto;border-radius:6px}
+.study-modal h2{font-size:1.6rem}
+.study-form label{display:flex;flex-direction:column;gap:5px;font-size:.9rem;font-weight:500;margin:16px 0;min-width:0}
+.study-form input,.study-form select{width:100%;min-width:0;font:400 .91rem Inter,Arial,sans-serif;background:white;color:#222;border:1px solid #bbb;border-radius:4px;padding:10px 8px}
+.study-form .tools{margin:19px 0 0}
+.study-form .study-error{color:#741919}
+.choose-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.choose-grid label{margin-bottom:0}
+#history-tools{max-width:740px}
+#history-tools input{display:block;width:100%;max-width:270px}
+#history-tools label{cursor:pointer}
+.study-form h2{margin-top:0}
+#running:not([hidden]){margin-bottom:28px}
+@media(max-width:1110px){.study-numbers{grid-template-columns:repeat(3,1fr)}.study-columns{gap:4%}}
+@media(max-width:700px){
+  .study-top{flex-direction:column-reverse;align-items:stretch;padding:6px 0 12px}
+  .study-top>div{max-width:none}
+  .study-timer{gap:5px}
+  .study-numbers{grid-template-columns:repeat(2,1fr)}
+  .study-columns{display:block}
+  .study-heading h1{font-size:2.1rem}
+  .study-heading .plain{font-size:.85rem}
+  .choose-grid{grid-template-columns:100%;gap:0}
+  .study-modal{padding:18px}
+  .study-form input,.study-form select{font-size:1rem}
+  .study-list progress{max-width:56px}
+  .study-timer output{margin:3px 0;display:block}
+}
+
+.book-title{margin:28px 0 0;font-size:1.05rem;line-height:1.5;font-weight:600}
+.items .chapter{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px}
+.chapter .references{margin:0;min-width:6rem;font-weight:500;color:var(--ink)}
+.chapter .pages{margin:0;font-variant-numeric:tabular-nums}
+.chapter strong,.pages strong{font-weight:550;color:var(--ink)}
+@media(max-width:620px){.items .chapter{display:grid;gap:3px}}

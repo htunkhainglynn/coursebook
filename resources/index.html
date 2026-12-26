@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resources · Segfault</title><meta name="description" content="Study computer science with lectures, labs, papers and readings from Carnegie Mellon, UC Berkeley, MIT and Stanford.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="../segfault.svg"><link rel="preload" href="../source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../bit-icons/apple-180.png"><meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../study.css"><link rel="stylesheet" href="../bit.css">
+
+<script src="../progress.js"></script><script type="module" src="../study.js"></script>
+</head><body data-course="" data-lecture="">
+<a href="#main" class="skip">Skip to content</a>
+<header class="mobile"><a class="brand" href="../"><svg width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="none" fill="currentColor"><path d="M1 2h15v3h3v3h3v14H1zM18 1h3v3h-3zm4 4h2v2h-2z"/><path fill="white" d="m5 9 1.6-1.6L12 12.8l-5.4 5.4L5 16.6l3.8-3.8zM12 16h6v2h-6z"/></g></svg>Segfault</a><button data-search class="icon-btn" aria-label="Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></button><button class="icon-btn" id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></header>
+<study-bit hidden></study-bit>
+<div class="scrim" hidden></div>
+<aside id="sidebar" aria-label="Course navigation">
+    <div class="nav-head"><a class="brand" href="../"><svg width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="none" fill="currentColor"><path d="M1 2h15v3h3v3h3v14H1zM18 1h3v3h-3zm4 4h2v2h-2z"/><path fill="white" d="m5 9 1.6-1.6L12 12.8l-5.4 5.4L5 16.6l3.8-3.8zM12 16h6v2h-6z"/></g></svg>Segfault</a><button class="icon-btn mobile" data-close aria-label="Close navigation"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+    <button class="search-button" data-search><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>Search<kbd>⌘ K</kbd></button>
+    <nav aria-label="Primary">
+      <a href="../dashboard/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>My study</a>
+      <a href="../"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All courses</a>
+      <a href="../settings/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Settings</a>
+      
+      <p class="nav-label">Library</p><a href="../labs/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10"/></svg>Labs &amp; projects</a><a href="../readings/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2.5-10-2v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2v15"/></svg>Readings</a><a href="../papers/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H5V3zm8 0v6h5M9 13h6m-6 4h5"/></svg>Papers</a><a href="../assignments/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="white"/><path d="m8 13 3 3 5-6"/></svg>Assignments</a><a href="../resources/" aria-current="page"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6q0-2 2-2h5l2 3h9q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20"/></svg>Resources</a>
+      <p class="nav-label">Courses</p>
+      <a href="../missing-semester/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3.5 3L6 15m6 0h5"/></svg>Engineering Tools &amp; Practices</a><a href="../computer-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx=".5"/><path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"/></svg>Computer Systems</a><a href="../operating-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>Operating Systems</a><a href="../database-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.5"/><path d="M3.5 5.5v13c0 4.6 17 4.6 17 0v-13m-17 6.5c0 4.6 17 4.6 17 0"/></svg>Database Systems</a><a href="../computer-networking/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0"/></svg>Computer Networking</a><a href="../distributed-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></svg>Distributed Systems</a>
+    </nav>
+    <div class="aside-bottom"><a href="../about/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>About Segfault</a></div>
+  </aside>
+<main tabindex="-1" id="main"><div class="inner">
+<div id="storage-warning" role="status" hidden>Browser storage is unavailable. Changes will last only on this page.</div>
+<div id="offline-note" class="note" hidden>Offline · Study records stay on this device. Videos and external resources need an internet connection.</div>
+<div id="running" hidden></div>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../">All courses</a></nav><h1>Resources</h1><div id="timer"></div><section><h2 class="section-title"><a href="../missing-semester/resources/">Engineering Tools &amp; Practices</a></h2>
+    
+    
+    <ul class="items"><li id="missing-resources-8e49e897fb6fad"><div>
+    <a href="https://missing.csail.mit.edu/2026/" target="_blank" rel="noopener noreferrer">Official course website</a>
+    </div>
+    </li><li id="missing-resources-c02c74047cb85b"><div>
+    <a href="https://www.youtube.com/playlist?list=PLyzOVJj3bHQunmnnTXrNbZnBaCA-ieK4L" target="_blank" rel="noopener noreferrer">YouTube lecture playlist</a>
+    </div>
+    </li><li id="missing-resources-c7c59fea064df1"><div>
+    <a href="https://missing.csail.mit.edu/about/" target="_blank" rel="noopener noreferrer">Course background and teaching approach</a>
+    </div>
+    </li><li id="missing-resources-cc699c67aed328"><div>
+    <a href="https://github.com/missing-semester/missing-semester" target="_blank" rel="noopener noreferrer">Course website and lecture source files</a><p>The Git and packaging exercises use this repository. The course notes carry a CC BY-NC-SA 4.0 license.</p>
+    </div>
+    </li></ul>
+  </section><section><h2 class="section-title"><a href="../computer-systems/resources/">Computer Systems</a></h2>
+    
+    
+    <ul class="items"><li id="15213-resources-51fdb75f8b6800"><div>
+    <a href="https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/index.html" target="_blank" rel="noopener noreferrer">Official course website</a>
+    </div>
+    </li><li id="15213-resources-a5268b72b2d3ac"><div>
+    <a href="https://www.youtube.com/playlist?list=PLyboo2CCDSWnhzzzzDQ3OBPrRiIjl-aIE" target="_blank" rel="noopener noreferrer">YouTube lecture playlist</a>
+    </div>
+    </li><li id="15213-resources-a2e775822d0001"><div>
+    <a href="https://csapp.cs.cmu.edu/3e/students.html" target="_blank" rel="noopener noreferrer">Computer Systems: A Programmer’s Perspective, 3rd edition</a><p>Randal E. Bryant and David R. O’Hallaron. Lecture readings use this edition.</p>
+    </div>
+    </li><li id="15213-resources-0f92cce796feda"><div>
+    <a href="https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/index.html" target="_blank" rel="noopener noreferrer">The C Programming Language, 2nd edition</a><p>Brian W. Kernighan and Dennis M. Ritchie. Listed on the course website.</p>
+    </div>
+    </li><li id="15213-resources-5ed5b1115f5604"><div>
+    <a href="https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/schedule.html" target="_blank" rel="noopener noreferrer">Lecture and recitation schedule</a>
+    </div>
+    </li><li id="15213-resources-205d5d6f02ccd2"><div>
+    <a href="https://www.cs.cmu.edu/afs/cs/academic/class/15213-f15/www/syllabus/syllabus.pdf" target="_blank" rel="noopener noreferrer">Syllabus (PDF)</a>
+    </div>
+    </li><li id="15213-resources-35c9d8a60a6ced"><div>
+    <a href="https://csapp.cs.cmu.edu/3e/labs.html" target="_blank" rel="noopener noreferrer">CS:APP self-study handouts</a>
+    </div>
+    </li><li id="15213-resources-760051c7797300"><div>
+    <a href="https://csapp.cs.cmu.edu/3e/pieces/preface3e.pdf" target="_blank" rel="noopener noreferrer">CS:APP table of contents and preface (PDF)</a>
+    </div>
+    </li><li id="15213-resources-84b71f1cfa2220"><div>
+    <a href="https://csapp.cs.cmu.edu/3e/code.html" target="_blank" rel="noopener noreferrer">Course code examples</a>
+    </div>
+    </li></ul>
+  </section><section><h2 class="section-title"><a href="../operating-systems/resources/">Operating Systems</a></h2>
+    
+    
+    <ul class="items"><li id="cs162-resources-5ff0f3cdffba56"><div>
+    <a href="https://cs162.org/" target="_blank" rel="noopener noreferrer">Official course website</a>
+    </div>
+    </li><li id="cs162-resources-0ce0734d1332df"><div>
+    <a href="https://www.youtube.com/playlist?list=PLF2K2xZjNEf97A_uBCwEl61sdxWVP7VWC" target="_blank" rel="noopener noreferrer">YouTube lecture playlist</a>
+    </div>
+    </li><li id="cs162-resources-5f9d5244402c66"><div>
+    <a href="https://ospp.cs.washington.edu/" target="_blank" rel="noopener noreferrer">Operating Systems: Principles and Practice, 2nd edition</a><p>Thomas Anderson and Michael Dahlin. Required textbook.</p>
+    </div>
+    </li><li id="cs162-resources-ab1b147c6451a5"><div>
+    <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" target="_blank" rel="noopener noreferrer">Operating Systems: Three Easy Pieces</a><p>Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau. Recommended textbook, free online.</p>
+    </div>
+    </li><li id="cs162-resources-5aa5172bd2668b"><div>
+    <a href="https://web.archive.org/web/20201213072718/https://cs162.org/" target="_blank" rel="noopener noreferrer">Fall 2020 schedule</a><p>Archived on December 13, 2020 by the Internet Archive.</p>
+    </div>
+    </li><li id="cs162-resources-1887bbf199f8ba"><div>
+    <a href="https://web.archive.org/web/20201213072829/https://cs162.org/info/" target="_blank" rel="noopener noreferrer">Fall 2020 course information and prerequisites</a>
+    </div>
+    </li><li id="cs162-resources-b6db0b3da21ded"><div>
+    <a href="https://www2.eecs.berkeley.edu/Courses/CS162/" target="_blank" rel="noopener noreferrer">Berkeley course catalog</a>
+    </div>
+    </li><li id="cs162-resources-5a742c44d82ccc"><div>
+    <a href="https://cs162.org/resources/" target="_blank" rel="noopener noreferrer">Current course resources</a>
+    </div>
+    </li><li id="cs162-resources-c63141de51f7d3"><div>
+    <a href="https://cs162.org/static/proj/pintos-docs/" target="_blank" rel="noopener noreferrer">Current Pintos documentation</a>
+    </div>
+    </li><li id="cs162-resources-2a8680b59e7512"><div>
+    <a href="https://github.com/Berkeley-CS162/student0" target="_blank" rel="noopener noreferrer">Current homework starter code</a>
+    </div>
+    </li><li id="cs162-resources-810a3a4c29af41"><div>
+    <a href="https://github.com/Berkeley-CS162/group0" target="_blank" rel="noopener noreferrer">Current Pintos starter code</a>
+    </div>
+    </li><li id="cs162-resources-42d2f7ac49f91c"><div>
+    <a href="https://cs162.org/static/hw/hw-intro/docs/setup/docker-workspace/" target="_blank" rel="noopener noreferrer">2026 supplement · Docker workspace setup</a>
+    </div>
+    </li><li id="cs162-resources-119c1854c5a23a"><div>
+    <a href="https://cs162.org/static/hw/hw-intro/" target="_blank" rel="noopener noreferrer">2026 supplement · Introduction</a>
+    </div>
+    </li><li id="cs162-resources-fa258c8cd3b9f6"><div>
+    <a href="https://cs162.org/static/proj/proj-pregame/" target="_blank" rel="noopener noreferrer">2026 supplement · Pintos Pregame</a>
+    </div>
+    </li><li id="cs162-resources-ec2dd82cbc9847"><div>
+    <a href="https://cs162.org/static/hw/hw-list/" target="_blank" rel="noopener noreferrer">2026 supplement · Lists</a>
+    </div>
+    </li><li id="cs162-resources-975d78cc93e04a"><div>
+    <a href="https://cs162.org/static/proj/proj-userprog/" target="_blank" rel="noopener noreferrer">2026 supplement · User Programs</a>
+    </div>
+    </li><li id="cs162-resources-fb0168ad34f340"><div>
+    <a href="https://cs162.org/static/hw/hw-shell/" target="_blank" rel="noopener noreferrer">2026 supplement · Shell</a>
+    </div>
+    </li><li id="cs162-resources-ea27b2026e41aa"><div>
+    <a href="https://cs162.org/static/hw/hw-http/" target="_blank" rel="noopener noreferrer">2026 supplement · HTTP server in C</a>
+    </div>
+    </li><li id="cs162-resources-295b37a7715f34"><div>
+    <a href="https://cs162.org/static/proj/proj-threads/" target="_blank" rel="noopener noreferrer">2026 supplement · Threads</a>
+    </div>
+    </li><li id="cs162-resources-53af7a1664d3eb"><div>
+    <a href="https://cs162.org/static/hw/hw-memory/" target="_blank" rel="noopener noreferrer">2026 supplement · Memory</a>
+    </div>
+    </li><li id="cs162-resources-8439fea1621d9c"><div>
+    <a href="https://cs162.org/static/proj/proj-filesys/" target="_blank" rel="noopener noreferrer">2026 supplement · File Systems</a>
+    </div>
+    </li></ul>
+  </section><section><h2 class="section-title"><a href="../database-systems/resources/">Database Systems</a></h2>
+    
+    
+    <ul class="items"><li id="15445-resources-b470070f30f29e"><div>
+    <a href="https://15445.courses.cs.cmu.edu/fall2025/" target="_blank" rel="noopener noreferrer">Official course website</a><span class="archive"><a href="https://web.archive.org/web/20260205005506/https://15445.courses.cs.cmu.edu/fall2025/" target="_blank" rel="noopener noreferrer">Archived copy</a></span>
+    </div>
+    </li><li id="15445-resources-fdfca94861dcca"><div>
+    <a href="https://www.youtube.com/playlist?list=PLSE8ODhjZXjYMAgsGH-GtY5rJYZ6zjsd5" target="_blank" rel="noopener noreferrer">YouTube lecture playlist</a>
+    </div>
+    </li><li id="15445-resources-a07d1b5adf17bc"><div>
+    <a href="https://www.db-book.com/" target="_blank" rel="noopener noreferrer">Database System Concepts, 7th edition</a><p>Avi Silberschatz, Henry F. Korth and S. Sudarshan. The textbook site provides companion materials.</p>
+    </div>
+    </li><li id="15445-resources-70a43175b767cd"><div>
+    <a href="https://15445.courses.cs.cmu.edu/fall2025/syllabus.html" target="_blank" rel="noopener noreferrer">Syllabus</a><span class="archive"><a href="https://web.archive.org/web/20260111153855/https://15445.courses.cs.cmu.edu/fall2025/syllabus.html" target="_blank" rel="noopener noreferrer">Archived copy</a></span>
+    </div>
+    </li><li id="15445-resources-3280f6c321c501"><div>
+    <a href="https://15445.courses.cs.cmu.edu/fall2025/schedule.html" target="_blank" rel="noopener noreferrer">Lecture schedule</a><span class="archive"><a href="https://web.archive.org/web/20260114115309/https://15445.courses.cs.cmu.edu/fall2025/schedule.html" target="_blank" rel="noopener noreferrer">Archived copy</a></span>
+    </div>
+    </li><li id="15445-resources-eb18348584c965"><div>
+    <a href="https://15445.courses.cs.cmu.edu/fall2025/assignments.html" target="_blank" rel="noopener noreferrer">Homework and project schedule</a><span class="archive"><a href="https://web.archive.org/web/20260122141922/https://15445.courses.cs.cmu.edu/fall2025/assignments.html" target="_blank" rel="noopener noreferrer">Archived copy</a></span>
+    </div>
+    </li><li id="15445-resources-8e8cbc1bf099bf"><div>
+    <a href="https://github.com/cmu-db/bustub/releases/tag/v20251119-2025fall" target="_blank" rel="noopener noreferrer">BusTub starter code · Fall 2025</a><p>Use this release for Projects 0–4. Keep your solutions private under CMU’s course policy.</p>
+    </div>
+    </li><li id="15445-resources-1e303213bec0c4"><div>
+    <a href="https://github.com/cmu-db/bustub" target="_blank" rel="noopener noreferrer">BusTub repository</a>
+    </div>
+    </li><li id="15445-resources-0da64b3fc35bc4"><div>
+    <a href="https://www.db-book.com/slides-dir/index.html" target="_blank" rel="noopener noreferrer">Textbook companion slides</a>
+    </div>
+    </li></ul>
+  </section><section><h2 class="section-title"><a href="../computer-networking/resources/">Computer Networking</a></h2>
+    
+    
+    <ul class="items"><li id="cs144-resources-0d2a0ac04d970e"><div>
+    <a href="https://cs144.github.io/" target="_blank" rel="noopener noreferrer">Official course website</a>
+    </div>
+    </li><li id="cs144-resources-2429abfcb69d3f"><div>
+    <a href="https://ocw.mit.edu/courses/res-6-004-principles-of-computer-system-design-an-introduction-spring-2009/mitres6_033_s09_textbook.pdf" target="_blank" rel="noopener noreferrer">Principles of Computer System Design · Chapters 7–8</a><p>Jerome H. Saltzer and M. Frans Kaashoek. Open textbook, Part II (PDF).</p>
+    </div>
+    </li><li id="cs144-resources-208cf4f76e1d3c"><div>
+    <a href="https://gaia.cs.umass.edu/kurose_ross/index.php" target="_blank" rel="noopener noreferrer">Computer Networking: A Top-Down Approach</a><p>James Kurose and Keith Ross. The authors provide exercises and companion materials. The full book is sold separately.</p>
+    </div>
+    </li><li id="cs144-resources-dcdbaabd15f2c2"><div>
+    <a href="https://book.systemsapproach.org/" target="_blank" rel="noopener noreferrer">Computer Networks: A Systems Approach</a><p>Larry Peterson and Bruce Davie. Free online edition.</p>
+    </div>
+    </li><li id="cs144-resources-53f82afba32440"><div>
+    <a href="https://cs144.github.io/logistics.pdf" target="_blank" rel="noopener noreferrer">Syllabus and course policies (PDF)</a>
+    </div>
+    </li><li id="cs144-resources-7324813e64e74c"><div>
+    <a href="https://github.com/cs144/imp" target="_blank" rel="noopener noreferrer">Imp · C++ starter code on GitHub</a><p>Use the starter repository from Checkpoint 0. Stanford asks students to keep their solutions private.</p>
+    </div>
+    </li><li id="cs144-resources-37035a092293d5"><div>
+    <a href="https://cs144.github.io/lab_faq.html" target="_blank" rel="noopener noreferrer">Lab FAQ</a>
+    </div>
+    </li><li id="cs144-resources-d482ae3dea655b"><div>
+    <a href="https://docs.google.com/document/d/18hywKDuHFYscoMjId58KZqiFdvroiyz_zQjkGpvCEQU" target="_blank" rel="noopener noreferrer">Collaboration and honor code discussion</a>
+    </div>
+    </li><li id="cs144-resources-40060d184b14b5"><div>
+    <a href="https://cs144.github.io/exams/21fa-midterm.pdf" target="_blank" rel="noopener noreferrer">Fall 2021 midterm · practice exam (PDF)</a>
+    </div>
+    </li><li id="cs144-resources-807ea54acf65f5"><div>
+    <a href="https://cs144.github.io/exams/21fa-midterm-ans.pdf" target="_blank" rel="noopener noreferrer">Fall 2021 midterm · answers (PDF)</a>
+    </div>
+    </li><li id="cs144-resources-0f51b755d83cd2"><div>
+    <a href="https://cs144.github.io/exams/sp23_midterm.pdf" target="_blank" rel="noopener noreferrer">Spring 2023 midterm · practice exam (PDF)</a>
+    </div>
+    </li><li id="cs144-resources-4fab60ccf1af24"><div>
+    <a href="https://cs144.github.io/exams/sp23_midterm-ans.pdf" target="_blank" rel="noopener noreferrer">Spring 2023 midterm · answers (PDF)</a>
+    </div>
+    </li><li id="cs144-resources-d7228387156c74"><div>
+    <a href="https://cs144.github.io/exams/21fa-final.pdf" target="_blank" rel="noopener noreferrer">Fall 2021 final · practice exam (PDF)</a>
+    </div>
+    </li><li id="cs144-resources-473b780445d165"><div>
+    <a href="https://cs144.github.io/exams/21fa-final-ans.pdf" target="_blank" rel="noopener noreferrer">Fall 2021 final · answers (PDF)</a>
+    </div>
+    </li><li id="cs144-resources-6bf12ddef7521d"><div>
+    <a href="https://cs144.github.io/exams/sp23_final.pdf" target="_blank" rel="noopener noreferrer">Spring 2023 final · practice exam (PDF)</a>
+    </div>
+    </li><li id="cs144-resources-6950722c3fc61c"><div>
+    <a href="https://cs144.github.io/exams/sp23_final-ans.pdf" target="_blank" rel="noopener noreferrer">Spring 2023 final · answers (PDF)</a>
+    </div>
+    </li></ul>
+  </section><section><h2 class="section-title"><a href="../distributed-systems/resources/">Distributed Systems</a></h2>
+    
+    
+    <ul class="items"><li id="mit6824-resources-7745211822f7ed"><div>
+    <a href="http://nil.csail.mit.edu/6.824/2020/index.html" target="_blank" rel="noopener noreferrer">Official course website</a>
+    </div>
+    </li><li id="mit6824-resources-47b1db5921f56c"><div>
+    <a href="https://www.youtube.com/playlist?list=PLrw6a1wE39_tb2fErI4-WkMbsvGQk9_UB" target="_blank" rel="noopener noreferrer">YouTube lecture playlist</a>
+    </div>
+    </li><li id="mit6824-resources-9401d50dc88ba6"><div>
+    <a href="https://ocw.mit.edu/courses/res-6-004-principles-of-computer-system-design-an-introduction-spring-2009/resources/mitres6_033_s09_textbook_pdf/" target="_blank" rel="noopener noreferrer">Principles of Computer System Design: An Introduction, Part II</a><p>Jerome H. Saltzer and M. Frans Kaashoek. Selected sections of Chapter 9 are assigned for Lecture 12.</p>
+    </div>
+    </li><li id="mit6824-resources-c79499252bdc0a"><div>
+    <a href="http://nil.csail.mit.edu/6.824/2020/schedule.html" target="_blank" rel="noopener noreferrer">Spring 2020 schedule</a><p>MIT hosts this semester’s archive over HTTP.</p>
+    </div>
+    </li><li id="mit6824-resources-f594decc76d476"><div>
+    <a href="http://nil.csail.mit.edu/6.824/2020/general.html" target="_blank" rel="noopener noreferrer">Course requirements and staff</a>
+    </div>
+    </li><li id="mit6824-resources-bc3e36a4140fae"><div>
+    <a href="http://nil.csail.mit.edu/6.824/2020/questions.html" target="_blank" rel="noopener noreferrer">Paper discussion questions</a>
+    </div>
+    </li><li id="mit6824-resources-64456e3c9e135a"><div>
+    <a href="http://nil.csail.mit.edu/6.824/2020/quizzes.html" target="_blank" rel="noopener noreferrer">Past exams</a>
+    </div>
+    </li><li id="mit6824-resources-597802fd7a8fa3"><div>
+    <a href="http://nil.csail.mit.edu/6.824/2020/labs/lab-mr.html" target="_blank" rel="noopener noreferrer">2020 Go starter code and test instructions</a><p>See the Software section for the original repository and setup instructions.</p>
+    </div>
+    </li><li id="mit6824-resources-ed8b4ed0f29bbd"><div>
+    <a href="https://creativecommons.org/licenses/by/3.0/us/" target="_blank" rel="noopener noreferrer">MIT 6.824 course materials license</a><p>Creative Commons Attribution 3.0 United States. Linked research papers retain their original rights.</p>
+    </div>
+    </li><li id="mit6824-resources-db04da6a79bd59"><div>
+    <a href="https://pdos.csail.mit.edu/6.824/schedule.html" target="_blank" rel="noopener noreferrer">6.5840 · Spring 2026 schedule</a><p>An alternative lab sequence with its own starter code and numbering.</p>
+    </div>
+    </li><li id="mit6824-resources-c5b145faf9978f"><div>
+    <a href="https://pdos.csail.mit.edu/6.824/labs/lab-mr.html" target="_blank" rel="noopener noreferrer">2026 supplement · Lab 1 · MapReduce</a>
+    </div>
+    </li><li id="mit6824-resources-3b53c98aa2380d"><div>
+    <a href="https://pdos.csail.mit.edu/6.824/labs/lab-kvsrv1.html" target="_blank" rel="noopener noreferrer">2026 supplement · Lab 2 · Key/Value Server</a>
+    </div>
+    </li><li id="mit6824-resources-cbc98d64a2acae"><div>
+    <a href="https://pdos.csail.mit.edu/6.824/labs/lab-raft1.html" target="_blank" rel="noopener noreferrer">2026 supplement · Lab 3 · Raft</a>
+    </div>
+    </li><li id="mit6824-resources-d4e114be200420"><div>
+    <a href="https://pdos.csail.mit.edu/6.824/labs/lab-kvraft1.html" target="_blank" rel="noopener noreferrer">2026 supplement · Lab 4 · Fault-Tolerant Key/Value Service</a>
+    </div>
+    </li><li id="mit6824-resources-ad564d63b104d1"><div>
+    <a href="https://pdos.csail.mit.edu/6.824/labs/lab-shard1.html" target="_blank" rel="noopener noreferrer">2026 supplement · Lab 5 · Sharded Key/Value Service</a>
+    </div>
+    </li></ul>
+  </section>
+</div></main>
+<dialog aria-labelledby="search-label"><div class="search-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><label for="query" id="search-label" class="sr-only">Search courses, lectures and resources</label>
+<input id="query" type="search" placeholder="Search courses, lectures and resources" autocomplete="off">
+<button class="icon-btn" aria-label="Close search" data-dismiss><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+<div class="results" aria-live="polite"></div></dialog>
+</body></html>

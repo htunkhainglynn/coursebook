@@ -1,0 +1,12 @@
+.study-preferences,.history{max-width:36rem}
+.study-preferences{margin:28px 0 36px}
+.study-preferences label,.pref-save{display:flex;align-items:center;gap:16px}
+.study-preferences label{justify-content:space-between;border-bottom:1px solid var(--rule);padding:16px 0;font-weight:500}
+.study-preferences input,.study-preferences select{border:1px solid #ccc;background:white;color:inherit;border-radius:7px;font:inherit;padding:8px 10px}
+.study-preferences input{width:6rem;margin-right:4px;text-align:right}
+.study-preferences select{width:8.5rem}
+.study-preferences span{font-size:.94rem;font-weight:400;color:var(--muted)}
+.pref-save{margin-top:24px}
+.history{border-top:1px solid var(--rule);padding:18px 0}
+.history summary{cursor:pointer;font-weight:550}
+.history input{max-width:100%}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resources · Database Systems · Segfault</title><meta name="description" content="Build a database engine in C++ with BusTub. Study how databases store records, execute SQL, coordinate transactions and recover from crashes.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="../../segfault.svg"><link rel="preload" href="../../source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../bit-icons/apple-180.png"><meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../study.css"><link rel="stylesheet" href="../../bit.css">
+
+<script src="../../progress.js"></script><script type="module" src="../../study.js"></script>
+</head><body data-course="15445" data-lecture="">
+<a href="#main" class="skip">Skip to content</a>
+<header class="mobile"><a class="brand" href="../../"><svg width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="none" fill="currentColor"><path d="M1 2h15v3h3v3h3v14H1zM18 1h3v3h-3zm4 4h2v2h-2z"/><path fill="white" d="m5 9 1.6-1.6L12 12.8l-5.4 5.4L5 16.6l3.8-3.8zM12 16h6v2h-6z"/></g></svg>Segfault</a><button data-search class="icon-btn" aria-label="Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></button><button class="icon-btn" id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></header>
+<study-bit hidden></study-bit>
+<div class="scrim" hidden></div>
+<aside id="sidebar" aria-label="Course navigation">
+    <div class="nav-head"><a class="brand" href="../../"><svg width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="none" fill="currentColor"><path d="M1 2h15v3h3v3h3v14H1zM18 1h3v3h-3zm4 4h2v2h-2z"/><path fill="white" d="m5 9 1.6-1.6L12 12.8l-5.4 5.4L5 16.6l3.8-3.8zM12 16h6v2h-6z"/></g></svg>Segfault</a><button class="icon-btn mobile" data-close aria-label="Close navigation"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+    <button class="search-button" data-search><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>Search<kbd>⌘ K</kbd></button>
+    <nav aria-label="Primary">
+      <a href="../../dashboard/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>My study</a>
+      <a href="../../"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All courses</a>
+      <a href="../../settings/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Settings</a>
+      <p class="nav-label">15-445/645</p>
+    <a href="../../database-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zm6 0v16"/></svg>Overview</a>
+    <a href="../../database-systems/lectures/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Lectures</a>
+      <a href="../../database-systems/labs/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10"/></svg>Labs &amp; projects</a><a href="../../database-systems/readings/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2.5-10-2v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2v15"/></svg>Readings</a><a href="../../database-systems/papers/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H5V3zm8 0v6h5M9 13h6m-6 4h5"/></svg>Papers</a><a href="../../database-systems/assignments/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="white"/><path d="m8 13 3 3 5-6"/></svg>Assignments</a><a href="../../database-systems/resources/" aria-current="page"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6q0-2 2-2h5l2 3h9q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20"/></svg>Resources</a>
+      <p class="nav-label">Other courses</p>
+      <a href="../../missing-semester/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3.5 3L6 15m6 0h5"/></svg>Engineering Tools &amp; Practices</a><a href="../../computer-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx=".5"/><path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"/></svg>Computer Systems</a><a href="../../operating-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>Operating Systems</a><a href="../../computer-networking/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0"/></svg>Computer Networking</a><a href="../../distributed-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></svg>Distributed Systems</a>
+    </nav>
+    <div class="aside-bottom"><a href="../../about/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>About Segfault</a></div>
+  </aside>
+<main tabindex="-1" id="main"><div class="inner">
+<div id="storage-warning" role="status" hidden>Browser storage is unavailable. Changes will last only on this page.</div>
+<div id="offline-note" class="note" hidden>Offline · Study records stay on this device. Videos and external resources need an internet connection.</div>
+<div id="running" hidden></div>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">All courses</a><span>/</span><a href="../../database-systems/">Database Systems</a></nav><h1>Resources</h1><div id="timer"></div><section>
+    
+    
+    <ul class="items"><li id="15445-resources-b470070f30f29e"><div>
+    <a href="https://15445.courses.cs.cmu.edu/fall2025/" target="_blank" rel="noopener noreferrer">Official course website</a><span class="archive"><a href="https://web.archive.org/web/20260205005506/https://15445.courses.cs.cmu.edu/fall2025/" target="_blank" rel="noopener noreferrer">Archived copy</a></span>
+    </div>
+    </li><li id="15445-resources-fdfca94861dcca"><div>
+    <a href="https://www.youtube.com/playlist?list=PLSE8ODhjZXjYMAgsGH-GtY5rJYZ6zjsd5" target="_blank" rel="noopener noreferrer">YouTube lecture playlist</a>
+    </div>
+    </li><li id="15445-resources-a07d1b5adf17bc"><div>
+    <a href="https://www.db-book.com/" target="_blank" rel="noopener noreferrer">Database System Concepts, 7th edition</a><p>Avi Silberschatz, Henry F. Korth and S. Sudarshan. The textbook site provides companion materials.</p>
+    </div>
+    </li><li id="15445-resources-70a43175b767cd"><div>
+    <a href="https://15445.courses.cs.cmu.edu/fall2025/syllabus.html" target="_blank" rel="noopener noreferrer">Syllabus</a><span class="archive"><a href="https://web.archive.org/web/20260111153855/https://15445.courses.cs.cmu.edu/fall2025/syllabus.html" target="_blank" rel="noopener noreferrer">Archived copy</a></span>
+    </div>
+    </li><li id="15445-resources-3280f6c321c501"><div>
+    <a href="https://15445.courses.cs.cmu.edu/fall2025/schedule.html" target="_blank" rel="noopener noreferrer">Lecture schedule</a><span class="archive"><a href="https://web.archive.org/web/20260114115309/https://15445.courses.cs.cmu.edu/fall2025/schedule.html" target="_blank" rel="noopener noreferrer">Archived copy</a></span>
+    </div>
+    </li><li id="15445-resources-eb18348584c965"><div>
+    <a href="https://15445.courses.cs.cmu.edu/fall2025/assignments.html" target="_blank" rel="noopener noreferrer">Homework and project schedule</a><span class="archive"><a href="https://web.archive.org/web/20260122141922/https://15445.courses.cs.cmu.edu/fall2025/assignments.html" target="_blank" rel="noopener noreferrer">Archived copy</a></span>
+    </div>
+    </li><li id="15445-resources-8e8cbc1bf099bf"><div>
+    <a href="https://github.com/cmu-db/bustub/releases/tag/v20251119-2025fall" target="_blank" rel="noopener noreferrer">BusTub starter code · Fall 2025</a><p>Use this release for Projects 0–4. Keep your solutions private under CMU’s course policy.</p>
+    </div>
+    </li><li id="15445-resources-1e303213bec0c4"><div>
+    <a href="https://github.com/cmu-db/bustub" target="_blank" rel="noopener noreferrer">BusTub repository</a>
+    </div>
+    </li><li id="15445-resources-0da64b3fc35bc4"><div>
+    <a href="https://www.db-book.com/slides-dir/index.html" target="_blank" rel="noopener noreferrer">Textbook companion slides</a>
+    </div>
+    </li></ul>
+  </section>
+</div></main>
+<dialog aria-labelledby="search-label"><div class="search-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><label for="query" id="search-label" class="sr-only">Search courses, lectures and resources</label>
+<input id="query" type="search" placeholder="Search courses, lectures and resources" autocomplete="off">
+<button class="icon-btn" aria-label="Close search" data-dismiss><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+<div class="results" aria-live="polite"></div></dialog>
+</body></html>
