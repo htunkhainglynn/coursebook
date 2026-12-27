@@ -44,11 +44,11 @@ function earned(){
   const awards=evaluate(stats,data,saved);
   const fresh=awards.filter(a=>a.earned&&!a.at);
   const now=Date.now();
-  for(const item of fresh){item.at=now;saved[item.id]={at:now}}
+  if(!user)for(const item of fresh){item.at=now;saved[item.id]={at:now}}
   if(fresh.length&&!user)put(awardsKey,JSON.stringify(saved));
   return awards;
 }
-let awards=earned();
+const awards=earned();
 let unlocked=[];
 function available(ids){
   return outfit(ids,new Set(awards.filter(a=>a.earned).map(a=>a.id)));
@@ -117,8 +117,8 @@ put(localKey('visit'),String(Date.now()));
 function render(){
   const before=stats;
   stats=activity(data);
-  const previousAwards=awards;
-  awards=earned();
+  // Keep an open collection in sync with incoming records and confirmed award dates.
+  const previousAwards=awards.splice(0,awards.length,...earned());
   unlocked=awards.filter((a,i)=>a.earned&&!previousAwards[i].earned);
   dress();restoreMute();
   if(recall)recall.hidden=!data.completions[target.task]?.done;

@@ -31,7 +31,7 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
 class StudyBit extends HTMLElement {
   static observedAttributes=['hidden','motion','state'];
   connectedCallback(){
-    this.innerHTML=`<button type="button" class="bit-tap" title="Study tips · Drag to move" aria-description="Drag or use the arrow keys to move Bit. Scroll back to the top to send Bit home." aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
+    this.innerHTML=`<button type="button" class="bit-tap" title="Bit" aria-description="Drag or use the arrow keys to move Bit. Scroll back to the top to send Bit home." aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
       <span class="bit-model" aria-hidden="true">${vector}</span></button>
       <div id="bit-help" hidden>
         <button class="bit-close" aria-label="Close Bit’s tip">×</button>
@@ -334,7 +334,7 @@ class StudyBit extends HTMLElement {
     win.setAttribute('aria-labelledby','bit-achievement bit-title');
     win.setAttribute('aria-describedby','bit-quote');
     win.innerHTML=`<button class="bit-close" aria-label="Close celebration">×</button>
-      <button class="bit-stage" aria-label="Celebrate with Bit" title="Celebrate with Bit"></button>
+      <button class="bit-stage" aria-label="Celebrate with Bit" title="Bit"></button>
       <div id="bit-achievement"></div>
       <h2 id="bit-title"></h2>
       <p id="bit-quote" role="status"></p>

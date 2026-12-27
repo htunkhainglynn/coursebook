@@ -13,6 +13,7 @@
 .meter progress{height:6px}
 .study-top .tools{margin-top:26px}
 .study-timer{padding:15px 0 16px;border-block:1px solid var(--rule);margin:20px 0}
+.study-timer>div{min-width:0;overflow-wrap:anywhere}
 .study-timer .tools,.study-timer p{margin:0}
 .study-timer .tools{margin:0 0 5px}
 .study-timer output{display:inline-block;font:500 1rem var(--mono);margin-left:12px}

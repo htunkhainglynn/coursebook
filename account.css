@@ -18,24 +18,49 @@
 .library-list p{margin:0}
 .pdf-reader canvas{display:block;width:100%;margin:20px 0;border:1px solid var(--rule)}
 .guest :is(.check,.mark,[data-time],#timer,.progress,#running,#video-note){display:none!important}
-.collection{width:min(94vw,630px)}
-.collection .practice-body{margin-top:6px}
-.fitting,.filter{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.fitting{justify-content:flex-start;font-size:.9rem}
-.fitting canvas{width:min(42%,172px);height:auto}
-.fitting p{margin:6px 0}
-.filter{padding:12px 0;border-bottom:1px solid var(--rule);font-size:.85rem}
-.collection .trophies{overflow:auto;max-height:44dvh;overscroll-behavior:contain}
-.collection .trophies button{width:100%;min-height:78px}
-.trophies button[data-preview] span:last-child{color:#555}
-.token{width:60px;text-align:center;font-family:var(--mono);flex:none}
-.token svg{display:block;width:100%;height:auto}
-.collection .trophies button[aria-pressed=true]{background:#f4f4f5;border-color:#333}
+.practice.collection{width:min(94vw,680px);max-width:680px;padding:22px;overflow:auto}
+.collection .practice-body{margin-top:12px}
+.fitting,.filter{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fitting{justify-content:flex-start;border-radius:18px;background:#f6f6f8;padding:0 18px 0 4px;font-size:.89rem;line-height:1.42}
+.fitting strong{font-size:1rem}
+.fitting p{margin:4px 0 8px;color:#474653}
+.outfit-stage{flex:0 0 40%;position:relative;height:clamp(116px,20dvh,184px);display:grid;place-items:center;background:radial-gradient(ellipse closest-side at 50% 86%,#4b357b27,transparent 75%) center 97% / 70% 18% no-repeat}
+.outfit-stage :is(canvas,img){position:absolute;object-fit:contain;width:100%;height:100%}
+.filter{padding:14px 0 0;font-size:.85rem}
+.collection .filter small{margin:0;font-variant-numeric:tabular-nums}
+.collection .trophies{overflow:auto;max-height:clamp(160px,calc(84dvh - 20dvh - 166px),510px);overscroll-behavior:contain;scroll-padding:4px}
+.collection .trophies button{width:100%;display:grid;grid-template-columns:100px minmax(0,1fr) 110px;gap:14px;padding:12px;line-height:1.3;--ice:#ebe6ff;--pop:#8354cc}
+.collection .trophies [data-tone=rose]{--ice:#ffdfeb;--pop:#d54575}
+.collection .trophies [data-tone=mint]{--ice:#cef7ed;--pop:#119680}
+.collection .trophies [data-tone=peach]{--ice:#ffeac6;--pop:#e58a24}
+.collection .trophies [data-tone=sky]{--ice:#d5edff;--pop:#3577ce}
+.collection .trophies button:is([aria-pressed=true],.trying){border-color:var(--pop);background:color-mix(in srgb,var(--ice) 30%,white)}
+.collection .trophies button:focus-visible{outline-offset:-3px}
+.collection .reward-info{min-width:0;overflow-wrap:anywhere}
+.collection .reward-meter{font-size:.78rem;color:#363347;font-weight:620;font-variant-numeric:tabular-nums}
+.reward-track{display:block;height:5px;background:#e7e7ec;border-radius:8px;overflow:hidden;margin:4px 0}
+.reward-track i{display:block;background:var(--pop);height:100%;border-radius:inherit}
+.collection .trophies button .reward-name{max-width:100%;text-align:right;font-weight:600;color:#353343}
+.collection .reward-name small{width:fit-content;margin:8px 0 0 auto;background:var(--ice);color:#232137;font-weight:600;padding:5px 9px;border-radius:12px}
+.collection .trophies button[aria-pressed=true] span:last-child:before{content:none}
+.token{display:grid;place-items:center;aspect-ratio:1;position:relative;border-radius:22px;background:radial-gradient(circle at 45% 40%,#fff 3%,var(--ice) 80%)}
+.token img{width:100%;height:auto;filter:drop-shadow(0 5px 3px #39288926)}
+.token:before,.token:after{content:"";position:absolute;top:13%;left:11%;width:10%;aspect-ratio:1;background:var(--pop);clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%)}
+.token:after{top:78%;left:78%;background:#fff;width:14%}
 @media(max-width:600px){
-  .token{width:38px}
-  .filter select{max-width:144px}
-  .collection .trophies{max-height:41dvh}
+  .practice.collection{padding:14px}
+  .collection .study-heading h2{font-size:1.32rem}
+  .collection .filter select{max-width:145px}
+  .collection .filter small{font-size:.73rem}
+  .collection .trophies button{grid-template-columns:78px minmax(0,1fr);gap:4px 10px;padding:10px}
+  .collection .token{width:100%;grid-row:1/3;align-self:start;border-radius:17px}
+  .collection .trophies button .reward-name{grid-column:2;text-align:left;display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px;font-size:.74rem}
+  .collection .reward-name small{margin:0;font-size:.73rem;white-space:nowrap;padding:4px 7px}
+  .collection .trophies{max-height:45dvh}
+  .fitting{gap:2px;padding:9px 9px 9px 0;font-size:.79rem}
+  .outfit-stage{height:115px}
+  .fitting strong{font-size:.9rem}
+  .fitting .plain{font-size:.8rem}
   #account .bit-home{display:none}
-  .fitting p{font-size:.8rem}
   #private-library input{max-width:100%}
 }
