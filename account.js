@@ -97,9 +97,10 @@ export function account(){
     if($('#dashboard')||section)importOffer();
   }else if(configured)$('#account-link').textContent='Sign in';
   if(!section)return;
-  section.innerHTML=`<p class="kicker">Segfault · Account</p><h1>${user?'Your account':'Study with Bit'}</h1>
+  section.innerHTML=`<p class="kicker">Coursebook · Segfault</p><h1>${user?'Your account':'Study with Bit'}</h1>
     <div class="bit-home"></div><p>${user?h(user.email):configured?'Keep your learning history, documents and Bit’s wardrobe together across devices.':'This edition saves your progress on this device. Cloud sign-in is awaiting setup.'}</p>
-    <div class="providers"></div><p role="status">${h(authMessage)}</p>`;
+    <div class="providers"></div><p role="status">${h(authMessage)}</p>
+    <a class="study-caption" href="${sitePath('/privacy/')}"><u>Privacy and your data</u></a>`;
   if(!configured){
     section.insertAdjacentHTML('beforeend',`<p><a class="action" href="${sitePath('/dashboard/')}">Continue to My Study</a></p><a class="plain" href="${sitePath('/settings/#history-tools')}">Back up study history</a>`);
     return;
