@@ -14,7 +14,7 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
     <ellipse cx="130" cy="102" rx="58" ry="66"/>
     <rect x="79" y="56" width="102" height="67" rx="26" fill="#152445" stroke="#8194bc" stroke-width="3"/>
     <path class="eyes" d="M109 80v16m42-16v16" stroke="#60fff2" stroke-width="10" stroke-linecap="round"/>
-    <path class="bit-mouth" d="M124 97q6 7 12 0" stroke="#60fff2" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M124 97q6 7 12 0" stroke="#60fff2" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M130 143l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5z" fill="#ff557e"/>
     <g id="hand"><ellipse cx="60" cy="123" rx="12" ry="20" transform="rotate(-24 60 123)"/><ellipse cx="69" cy="117" rx="6" ry="9"/></g>
     <use href="#hand" transform="translate(260) scale(-1 1)"/>
@@ -23,21 +23,19 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
 class StudyBit extends HTMLElement {
   static observedAttributes=['hidden','motion','state'];
   connectedCallback(){
-    this.innerHTML=`<button type="button" class="bit-tap" title="Study tips and timer · Drag to move" aria-description="Drag or use the arrow keys to move Bit. Scroll back to the top to send Bit home." aria-label="Ask Bit for a study tip or timer controls" aria-expanded="false" aria-controls="bit-help">
+    this.innerHTML=`<button type="button" class="bit-tap" title="Study tips · Drag to move" aria-description="Drag or use the arrow keys to move Bit. Scroll back to the top to send Bit home." aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
       <span class="bit-model" aria-hidden="true">${vector}</span></button>
       <div id="bit-help" hidden>
         <button class="bit-close" aria-label="Close Bit’s tip">×</button>
         <span class="bit-name" aria-hidden="true">Bit</span>
         <p role="status"></p>
-        <small class="bit-listen" hidden>Tap Bit to listen</small>
-        <div class="bit-tools"><div class="bit-timer" hidden>
-          <button data-bit-start>Start timer</button>
-          <div class="bit-session" hidden>
+        <div class="bit-tools">
+          <div class="bit-timer bit-session" hidden>
             <b></b><output class="bit-elapsed" aria-live="off"></output>
-            <div><button data-bit-toggle></button><button data-bit-reset>Reset</button><button data-bit-finish>Finish</button></div>
+            <div><button data-bit-toggle></button><button data-bit-reset>Reset</button><button data-bit-finish title="Stop and save this session">Stop</button></div>
           </div>
+          <button class="bit-action"></button><button class="bit-home-action" hidden>Send home</button>
         </div>
-        <button class="bit-action"></button><button class="bit-home-action" hidden>Send home</button></div>
       </div>`;
     this.button=this.querySelector('button');
     this.sprite=this.querySelector('span');
@@ -48,8 +46,6 @@ class StudyBit extends HTMLElement {
       this.sprite.append(star);
     }
     this.eyes=this.querySelector('.eyes');
-    this.mouth=this.querySelector('.bit-mouth');
-    this.hint=this.querySelector('small');
     this.lookX=this.lookY=0;
     this.panel=this.querySelector('div');
     this.action=/** @type {HTMLButtonElement} */(this.panel.querySelector('.bit-action'));
@@ -63,11 +59,6 @@ class StudyBit extends HTMLElement {
     this.playingVideo=false;
     this.voice=new Audio();
     this.voice.volume=.78;
-    this.voice.onplaying=()=>{if(!this.voice.paused)this.talking(true)};
-    this.voice.onpause=this.voice.onended=this.voice.onwaiting=()=>{
-      if(!this.utterance)this.talking(false);
-    };
-    window.speechSynthesis?.getVoices();
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.stopSpeech()});
     this.reactionStart=-2000;
     this.reactionTime=1550;
@@ -208,67 +199,17 @@ class StudyBit extends HTMLElement {
     this.muted=muted;
     if(muted)this.stopSpeech();
   }
-  talking(active){
-    this.toggleAttribute('data-speaking',active);
-    this.wordTime=performance.now();
-    this.lastDraw=0;
-    this.request();
-  }
   stopSpeech(){
-    this.hint.hidden=true;
+    this.voice.onended=null;
     this.voice.pause();
-    if(this.utterance){
-      this.utterance=null;
-      window.speechSynthesis.cancel();
-    }
-    clearTimeout(this.speechLimit);
-    this.talking(false);
   }
-  get canSpeak(){return !this.muted&&!this.hidden&&!document.hidden&&!this.playingVideo}
-  speak(cue){
+  speak(cue,done=null){
     this.stopSpeech();
-    if(!this.canSpeak||!navigator.onLine)return false;
+    if(!cue||this.muted||this.hidden||document.hidden||this.playingVideo||!navigator.onLine)return false;
     this.voice.src=new URL('./bit-voice/'+cue+'.mp3',import.meta.url).href;
+    this.voice.onended=done;
+    // A blocked or unavailable recording leaves the text and controls intact.
     this.voice.play().catch(()=>{});
-    return true;
-  }
-  readAloud(text,{greeting=false,fallback='',done=null}={}){
-    this.stopSpeech();
-    if(!this.canSpeak)return false;
-    const synth=window.speechSynthesis;
-    if(!synth||!window.SpeechSynthesisUtterance)return !!fallback&&this.speak(fallback);
-    const line=this.utterance=new SpeechSynthesisUtterance(text);
-    const english=synth.getVoices().filter(v=>/^en\b/i.test(v.lang));
-    const preferred=/Samantha|Ava|Zira|Aria|Jenny|Victoria|Karen|Moira|Serena|Female/i;
-    line.voice=english.find(v=>v.localService&&preferred.test(v.name))||
-      english.find(v=>v.localService&&v.default)||english.find(v=>preferred.test(v.name))||null;
-    line.lang=line.voice?.lang||'en-US';
-    line.pitch=1.18;
-    line.rate=1.02;
-    line.volume=.82;
-    // Old callbacks can arrive after the next tip or after a timer action.
-    line.onstart=()=>{
-      if(this.utterance!==line)return;
-      this.hint.hidden=true;
-      this.positionPanel();
-      this.talking(true);
-    };
-    line.onboundary=()=>{if(this.utterance===line)this.wordTime=performance.now()};
-    const finish=(error='')=>{
-      if(this.utterance!==line)return;
-      this.utterance=null;
-      clearTimeout(this.speechLimit);
-      this.talking(false);
-      if(error&&greeting&&!this.panel.hidden){
-        this.hint.hidden=false;
-        this.positionPanel();
-      }else if(error&&fallback)this.speak(fallback);
-      else if(done)done();
-    };
-    line.onend=()=>finish();
-    line.onerror=e=>finish(e.error);
-    this.speechLimit=setTimeout(()=>this.stopSpeech(),Math.max(15000,text.length*150));
-    try{synth.speak(line)}catch{finish('unavailable')}
     return true;
   }
   victoryLap(stage){
@@ -390,7 +331,7 @@ class StudyBit extends HTMLElement {
         win.close();
         advance();
       };
-      const speaking=this.readAloud(message.textContent,{fallback:'next',done:leave});
+      const speaking=this.speak(next?'next':'done',leave);
       departure=setTimeout(leave,speaking?4500:1350);
     };
     pause.onclick=()=>{
@@ -398,8 +339,8 @@ class StudyBit extends HTMLElement {
       stage.disabled=true;
       win.dataset.choice='rest';
       const paused=rest();
-      message.textContent='“Good call. Stretch, sip some water, and I’ll keep your place warm.”';
-      this.readAloud(message.textContent,{fallback:'rest'});
+      message.textContent='“Time to rest. I’ll save your spot.”';
+      this.speak('rest');
       this.react('nap');
       upcoming.textContent=paused?'Timer paused · Progress saved':'Your progress is saved.';
       forward.hidden=true;
@@ -422,40 +363,34 @@ class StudyBit extends HTMLElement {
     stage.append(this.sprite);
     stage.onclick=()=>this.victoryLap(stage);
     win.showModal();
-    this.readAloud(win.querySelector('#bit-achievement').textContent+'! '+quote,{fallback:cue});
+    this.speak(cue);
     this.react(lecture?'lecture':'lab',2400);
   }
   respond(){
-    if(!this.panel.hidden&&!this.hint.hidden){
-      this.react('wave');
-      this.readAloud(this.bubbleText);
-      return;
-    }
     const choices=[];
-    const add=(target,message,label)=>{
-      if(target)choices.push({target,message,label});
+    const add=(target,message,label,cue)=>{
+      if(target)choices.push({target,message,label,cue});
     };
     const reading=document.querySelector('.lesson .pages');
-    if(reading)add(reading,`I found your reading! ${reading.textContent}`,'Show reading');
-    add(document.querySelector('.study-top a.action'), 'Ready for your next study session?','Continue studying');
-    add(document.querySelector('#new-plan'), 'Want to pick a time for your next lecture?','Plan a lecture');
-    add(document.querySelector('.schedule li:has(input:not(:checked)) a'), 'Here’s a lecture you haven’t checked off yet.','Open lecture');
-    add(document.querySelector('.steps a:last-child'), 'Ready to move on? I’ll show you what’s next.','Go to next page');
-    add(document.querySelector('.resume:not([hidden])'),'I saved your place. Want to pick up where you left off?','Resume lecture');
-    add(document.querySelector('[data-search]'),'Hi, I’m Bit! I can find a lecture, lab or paper for you.','Search courses');
-    if(!document.querySelector('#dashboard'))add(document.querySelector('#sidebar a[href$="/dashboard/"]'),'Every little bit counts. Want to see your progress?','My study');
-    add(document.querySelector('.brand'),'Feeling curious? Let’s explore the six courses.','Browse courses');
-    const {target,message,label}=choices[this.round%choices.length];
+    if(reading)add(reading,`I found your reading! ${reading.textContent}`,'Show reading','reading');
+    add(document.querySelector('.study-top a.action'), 'Ready for your next study session?','Continue studying','study');
+    add(document.querySelector('#new-plan'), 'Want to pick a time for your next lecture?','Plan a lecture','plan');
+    add(document.querySelector('.schedule li:has(input:not(:checked)) a'), 'Here’s a lecture you haven’t checked off yet.','Open lecture','open');
+    add(document.querySelector('.steps a:last-child'), 'Ready to move on? I’ll show you what’s next.','Go to next page','forward');
+    add(document.querySelector('.resume:not([hidden])'),'I saved your place. Want to pick up where you left off?','Resume lecture','resume-lecture');
+    add(document.querySelector('[data-search]'),'Hi, I’m Bit! I can find a lecture, lab or paper for you.','Search courses','search');
+    if(!document.querySelector('#dashboard'))add(document.querySelector('#sidebar a[href$="/dashboard/"]'),'Every little bit counts. Want to see your progress?','My study','progress');
+    add(document.querySelector('.brand'),'Feeling curious? Let’s explore the six courses.','Browse courses','browse');
+    const {target,message,label,cue}=choices[this.round%choices.length];
     this.react(['wave','wink','bounce','hug'][this.round++%4]);
-    this.say(message,{label,run:()=>{
+    this.say(message,{label,cue,run:()=>{
       if(target===reading)target.scrollIntoView({block:'center',behavior:this.moving?'smooth':'instant'});
       else target.click();
     }});
   }
-  say(message,{label='',run=null,timeout=0,course='',title=''}={}){
+  say(message,{label='',cue='',run=null,timeout=0,course='',title=''}={}){
     clearTimeout(this.dismissTimer);
     this.homeAction.hidden=!!timeout||!this.hasAttribute('data-side')||!document.querySelector('#dashboard');
-    this.panel.querySelector('.bit-timer').toggleAttribute('hidden',!!timeout);
     this.panel.hidden=false;
     this.button.setAttribute('aria-expanded','true');
     const text=this.panel.querySelector('p');
@@ -471,13 +406,12 @@ class StudyBit extends HTMLElement {
     this.action.onclick=run?()=>{this.dismiss(true);run()}:null;
     if(timeout){
       const close=()=>{
-        if(this.utterance||this.panel.matches(':focus-within,:hover'))this.dismissTimer=setTimeout(close,1000);
+        if(this.panel.matches(':focus-within,:hover'))this.dismissTimer=setTimeout(close,1000);
         else this.dismiss();
       };
       this.dismissTimer=setTimeout(close,timeout);
     }
-    this.bubbleText=[message,course?course.replaceAll(' · ','. ')+'.':'',title].filter(Boolean).join(' ').trim();
-    this.readAloud(this.bubbleText,{greeting:!!timeout});
+    this.speak(cue);
     this.messageScroll=scrollY;
     this.positionPanel();
     this.request();
@@ -505,7 +439,7 @@ class StudyBit extends HTMLElement {
   dismiss(focus=false){
     clearTimeout(this.dismissTimer);
     if(this.panel.hidden)return;
-    if(this.utterance||!this.hint.hidden)this.stopSpeech();
+    this.stopSpeech();
     this.panel.hidden=true;
     this.button.setAttribute('aria-expanded','false');
     if(focus)this.button.focus({preventScroll:true});
@@ -682,20 +616,14 @@ class StudyBit extends HTMLElement {
     const phase=Math.min(1,Math.max(0,(now-this.reactionStart)/this.reactionTime));
     if(phase===1&&this.dataset.reaction)delete this.dataset.reaction;
     if(this.moving&&!this.launch)this.gaze(now);
-    const speaking=this.moving&&this.hasAttribute('data-speaking');
-    const beat=(now-this.wordTime)/1000;
-    const mouth=speaking?Math.max(0,.43+.44*Math.sin(beat*29)+.18*Math.cos(beat*43)):0;
-    if(!this.draw){
-      this.mouth.setAttribute('d',mouth<.12?'M124 97q6 7 12 0':`M124 97q6 -3 12 0q-6 ${5+mouth*15} -12 0Z`);
-    }
     if(this.draw&&(this.launch||!this.moving||!this.lastDraw||now-this.lastDraw>=(this.hasAttribute('data-asleep')?100:40))){
       const reaction=this.hasAttribute('data-asleep')||this.win?.dataset.choice==='rest'?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
       const seated=!this.win&&this.atDesk&&!this.hasAttribute('data-side')?
         (this.launch?ease(clamp(((now-this.launch)/this.flightTime-.55)/.45,0,1)):1):0;
-      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,mouth);
+      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated);
       this.lastDraw=now;
     }
-    if(this.launch||this.lap||(this.moving&&(this.draw||speaking||this.dataset.reaction)))this.request();
+    if(this.launch||this.lap||(this.moving&&(this.draw||this.dataset.reaction)))this.request();
   }
 }
 customElements.define('study-bit',StudyBit);

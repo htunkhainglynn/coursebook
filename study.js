@@ -68,20 +68,22 @@ function render(){
 events.addEventListener('change',render);
 const cheers={
   lecture:[
-    'That idea you just met? You’ll start spotting it everywhere.',
-    'Tiny high five! You know something you didn’t know when you sat down.',
-    'I’m doing two happy hops. One for showing up, one for sticking with it.',
-    'Quick, teach me your favorite part in one sentence!',
-    'A little more of the machine makes sense now. Look at you go!',
-    'One idea at a time. That’s how the tricky stuff starts to click.'
+    ['lecture', 'Lecture complete! Tiny high five!'],
+    ['ideas', 'That idea you just met? You’ll start spotting it everywhere.'],
+    ['hop', 'I’m doing two happy hops. One for showing up, one for sticking with it.'],
+    ['teach', 'Quick, teach me your favorite part in one sentence!'],
+    ['machine', 'A little more of the machine makes sense now. Look at you go!'],
+    ['click', 'One idea at a time. That’s how the tricky stuff starts to click.'],
+    ['cheer', 'Look at you go! I’m so proud of you!']
   ],
   labs:[
-    'You did the work. I brought the confetti!',
-    'That’s an idea you can build with now. Both my hands are cheering!',
-    'My victory spin is for every little thing you figured out along the way.',
-    'Give those hardworking fingers a stretch. They earned it!',
-    'You took an idea off the page and made it work. That’s my favorite part.',
-    'I’m so proud I almost dropped my sparkles. Save this win for a tricky day.'
+    ['lab', 'Lab complete! I brought the confetti!'],
+    ['build', 'That’s an idea you can build with now. Both my hands are cheering!'],
+    ['spin', 'My victory spin is for every little thing you figured out along the way.'],
+    ['stretch', 'Give those hardworking fingers a stretch. They earned it!'],
+    ['favorite', 'You took an idea off the page and made it work. That’s my favorite part.'],
+    ['sparkles', 'I’m so proud I almost dropped my sparkles. Save this win for a tricky day.'],
+    ['cheer', 'Look at you go! I’m so proud of you!']
   ]
 };
 function cheer(item){
@@ -89,9 +91,10 @@ function cheer(item){
   const lines=cheers[item.kind];
   const index=Number(read(key))||0;
   put(key,String((index+1)%lines.length));
+  const [cue,quote]=lines[index]||lines[0];
   const summary=completionSummary(item,tasks,data.completions,stats.days[stats.today]?.completions||[]);
   bit.celebrate({
-    item,course:names[item.course],cue:index%2?'cheer':item.kind==='lecture'?'lecture':'lab',quote:lines[index]||lines[0],...summary,
+    item,course:names[item.course],cue,quote,...summary,
     advance:()=>location.assign(sitePath(summary.next?.url||'/dashboard/')),
     rest:()=>{
       const running=!!active()?.started;
@@ -137,16 +140,17 @@ function greet(){
   bit.react('wave');
   if(!next){
     bit.say('You’re back! Every box is checked. Which favorite should we revisit?',{
-      label:'Browse courses',run:()=>location.assign(sitePath('/')),timeout:12000
+      cue:'complete',label:'Browse courses',run:()=>location.assign(sitePath('/')),timeout:12000
     });
     return;
   }
-  const hello=previous?'Welcome back! Let’s pick up here.':'Hi, I’m Bit! Let’s start here.';
+  const hello=previous?'Welcome back! Let’s pick up here.':'Hi, I’m Bit! Let’s study together!';
   const url=sitePath(next.url);
   const here=location.pathname+location.hash===url;
   const number=next.task?.split(':lecture-')[1];
   const lesson=number?'Lecture '+number:next.kind==='labs'?'Lab':'';
   bit.say(hello,{
+    cue:previous?'welcome':'hello',
     course:[names[next.course],lesson].filter(Boolean).join(' · '),title:next.title,
     label:here?'Got it':next.kind==='lecture'?'Open lecture':next.kind==='labs'?'Open lab':'Open study item',
     run:()=>{if(!here)location.assign(url)},timeout:12000

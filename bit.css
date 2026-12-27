@@ -69,7 +69,6 @@ body:has(study-bit:not([hidden])) main{padding-bottom:calc(106px + env(safe-area
   background:conic-gradient(from 90deg,#fff6 25%,transparent 0 50%,#a69be22b 0 75%,transparent 0) 0 0/22px 22px;
   mask:linear-gradient(145deg,#0008,transparent 38%,#0003 60%,#000 95%)
 }
-#bit-help .bit-listen{display:block;font-size:.78rem;margin:-5px 0 10px;color:#514779}
 #bit-help:before{
   content:"";position:absolute;width:12px;height:12px;background:#ebe8ff;
   border:inherit;border-bottom:0;border-right:0
@@ -92,8 +91,7 @@ body:has(study-bit:not([hidden])) main{padding-bottom:calc(106px + env(safe-area
 .bit-home-action:hover,.bit-close:hover{background:#2e2c4110}
 .bit-close{position:absolute;z-index:1;top:8px;right:9px;width:32px;height:32px;font-size:1.22rem;line-height:1;border-radius:50%;color:#575965}
 .bit-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.bit-timer:has(.bit-session:not([hidden])){flex-basis:100%;margin-bottom:4px}
-.bit-timer:has([data-bit-start]:not([hidden])){order:1}
+.bit-timer{flex-basis:100%;margin-bottom:4px}
 .bit-home-action{order:2}
 .bit-timer button{border-radius:10px;font-size:.81rem;font-weight:600;padding:9px 10px;background:#ffffffba;color:#403779}
 .bit-timer button:hover{background:#e0def6}

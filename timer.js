@@ -147,7 +147,6 @@ let target;
 export function setTimerItem(t){target=t;}
 export function connectTimer(bit){
   const panel=$('.bit-timer',bit);
-  $('[data-bit-start]',panel).onclick=()=>{bit.dismiss(true);editor('start',target)};
   $('[data-bit-toggle]',panel).onclick=()=>toggleTimer();
   $('[data-bit-reset]',panel).onclick=resetTimer;
   $('[data-bit-finish]',panel).onclick=()=>{
@@ -160,8 +159,7 @@ export function renderTimer(){
   const t=active();
   const bit=$('study-bit');
   const panel=$('.bit-timer',bit);
-  $('[data-bit-start]',panel).hidden=!!t;
-  $('.bit-session',panel).hidden=!t;
+  panel.hidden=!t;
   if(t){
     $('b',panel).textContent=t.title;
     $('[data-bit-toggle]',panel).textContent=t.started?'Pause':'Resume';
