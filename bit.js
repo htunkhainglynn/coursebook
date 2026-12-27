@@ -136,7 +136,7 @@ class StudyBit extends HTMLElement {
     clearTimeout(this.nap);
     this.nap=setTimeout(()=>{
       this.nap=0;
-      if(this.drag){this.activity();return}
+      if(this.drag||this.win?.open){this.activity();return}
       this.pointer=null;
       this.setAttribute('data-asleep','');
       this.request();
@@ -182,13 +182,90 @@ class StudyBit extends HTMLElement {
     this.reactionTime=ms;
     this.request();
   }
-  celebrate(kind,message){
-    if(this.hidden||document.hidden)return;
+  celebrate({item,course,quote,done,total,lectures,labs,next,advance,rest}){
+    if(this.hidden||document.hidden||this.win?.open)return;
     this.activity();
     this.settle();
+    this.dismiss();
     this.position();
-    this.react(kind==='lecture'?'lecture':'lab',2400);
-    this.say(message,{timeout:6000});
+    const win=this.win=document.createElement('dialog');
+    win.className='bit-win';
+    win.setAttribute('aria-labelledby','bit-achievement bit-title');
+    win.setAttribute('aria-describedby','bit-quote');
+    win.innerHTML=`<button class="bit-close" aria-label="Close celebration">×</button>
+      <div class="bit-stage"></div>
+      <div id="bit-achievement"></div>
+      <h2 id="bit-title"></h2>
+      <p id="bit-quote" role="status"></p>
+      <div class="bit-progress">
+        <div><strong></strong><span></span></div>
+        <progress></progress>
+        <p></p>
+      </div>
+      <div class="bit-choices">
+        <p class="bit-upcoming"></p>
+        <div><button class="bit-next"></button><button class="bit-rest">Take a break</button></div>
+      </div>`;
+    const lecture=item.kind==='lecture';
+    const label=(n,word)=>n+' '+word+(n===1?'':'s');
+    const message=win.querySelector('#bit-quote');
+    const close=win.querySelector('button');
+    const forward=/** @type {HTMLButtonElement} */(win.querySelector('.bit-next'));
+    const pause=/** @type {HTMLButtonElement} */(win.querySelector('.bit-rest'));
+    const upcoming=win.querySelector('.bit-upcoming');
+    win.querySelector('#bit-achievement').textContent=lecture?'Lecture '+item.task.split('lecture-')[1]+' complete':'Lab complete';
+    win.querySelector('h2').textContent=item.title;
+    message.textContent='“'+quote+'”';
+    win.querySelector('strong').textContent=course;
+    win.querySelector('.bit-progress span').textContent=done+' of '+label(total,lecture?'lecture':'lab');
+    const bar=win.querySelector('progress');
+    bar.max=total;
+    bar.value=done;
+    bar.setAttribute('aria-label',course+(lecture?' lectures':' labs'));
+    win.querySelector('.bit-progress p').textContent='Today · '+[lectures&&label(lectures,'lecture'),labs&&label(labs,'lab')].filter(Boolean).join(' and ');
+    upcoming.textContent=next?'Up next · '+next.title:'All lectures and labs complete!';
+    forward.textContent=next?(next.kind==='lecture'?'Next lecture':'Next lab'):'My Study';
+    let departure;
+    close.onclick=()=>win.close();
+    win.onclick=e=>{
+      if(e.target!==win)return;
+      const box=win.getBoundingClientRect();
+      if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)win.close();
+    };
+    forward.onclick=()=>{
+      win.dataset.choice='next';
+      message.textContent=next?'“Let’s go! I’ll meet you there.”':'“We did it! Let’s see how far you’ve come.”';
+      this.react('wave');
+      forward.disabled=pause.disabled=true;
+      departure=setTimeout(()=>{
+        if(!win.open)return;
+        win.close();
+        advance();
+      },1350);
+    };
+    pause.onclick=()=>{
+      win.dataset.choice='rest';
+      const paused=rest();
+      message.textContent='“Good call. Stretch, sip some water, and I’ll keep your place warm.”';
+      this.react('nap');
+      upcoming.textContent=paused?'Timer paused · Progress saved':'Your progress is saved.';
+      forward.hidden=true;
+      pause.textContent='Back to the page';
+      pause.onclick=()=>win.close();
+    };
+    win.onclose=()=>{
+      clearTimeout(departure);
+      this.button.append(this.sprite);
+      win.remove();
+      this.win=null;
+      delete this.dataset.reaction;
+      this.position();
+      this.request();
+    };
+    this.append(win);
+    win.querySelector('.bit-stage').append(this.sprite);
+    win.showModal();
+    this.react(lecture?'lecture':'lab',2400);
   }
   respond(){
     const choices=[];
@@ -245,11 +322,19 @@ class StudyBit extends HTMLElement {
     const {offsetWidth:w,offsetHeight:h}=this.panel;
     const left=box.left-w-8,right=box.right+8;
     let x=box.left+(box.width-w)/2,y=box.top+(box.height-h)/2;
-    if(left>=12)x=left;
-    else if(right+w<=innerWidth-12)x=right;
-    else y=box.top>innerHeight-box.bottom?box.top-h-8:box.bottom+8;
-    this.panel.style.left=clamp(x,12,innerWidth-w-12)-box.left+'px';
-    this.panel.style.top=clamp(y,12,innerHeight-h-12)-box.top+'px';
+    let edge;
+    if(left>=12){x=left;edge='right'}
+    else if(right+w<=innerWidth-12){x=right;edge='left'}
+    else if(box.top>innerHeight-box.bottom){y=box.top-h-8;edge='bottom'}
+    else{y=box.bottom+8;edge='top'}
+    x=clamp(x,12,innerWidth-w-12);
+    y=clamp(y,12,innerHeight-h-12);
+    this.panel.style.left=x-box.left+'px';
+    this.panel.style.top=y-box.top+'px';
+    this.panel.dataset.edge=edge;
+    this.panel.style.setProperty('--tail-x',clamp(box.left+box.width/2-x,24,w-24)+'px');
+    this.panel.style.setProperty('--tail-y',clamp(box.top+box.height/2-y,24,h-24)+'px');
+    this.panel.style.overflow=this.panel.scrollHeight>this.panel.clientHeight?'auto':'visible';
   }
   dismiss(focus=false){
     clearTimeout(this.dismissTimer);
@@ -395,7 +480,7 @@ class StudyBit extends HTMLElement {
   gaze(now){
     let x=0,y=0;
     if(this.pointer){
-      const box=this.getBoundingClientRect();
+      const box=this.sprite.getBoundingClientRect();
       const dx=this.pointer.x-box.left-box.width*.5;
       const dy=this.pointer.y-box.top-box.height*.43;
       const distance=Math.hypot(dx,dy,box.width*.45);
@@ -430,8 +515,8 @@ class StudyBit extends HTMLElement {
     if(phase===1&&this.dataset.reaction)delete this.dataset.reaction;
     if(this.moving&&!this.launch)this.gaze(now);
     if(this.draw&&(this.launch||!this.moving||!this.lastDraw||now-this.lastDraw>=(this.hasAttribute('data-asleep')?100:40))){
-      const reaction=this.hasAttribute('data-asleep')?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
-      const seated=this.atDesk&&!this.hasAttribute('data-side')?
+      const reaction=this.hasAttribute('data-asleep')||this.win?.dataset.choice==='rest'?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
+      const seated=!this.win&&this.atDesk&&!this.hasAttribute('data-side')?
         (this.launch?ease(clamp(((now-this.launch)/this.flightTime-.55)/.45,0,1)):1):0;
       this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!this.launch,this.lookX,this.lookY,reaction,phase,seated);
       this.lastDraw=now;

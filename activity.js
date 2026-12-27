@@ -240,3 +240,15 @@ export function nextStudy(data,plans,tasks){
   }
   return remaining.find(t=>t.kind==='lecture')||remaining.find(t=>t.kind==='labs')||remaining[0];
 }
+
+// A completion follows the course sequence even when a different study plan is open.
+export function completionSummary(item,tasks,completions,today){
+  const course=Object.values(tasks).filter(t=>t.course===item.course);
+  const series=course.filter(t=>t.kind===item.kind);
+  const unfinished=t=>!completions[t.task]?.done;
+  const later=series.slice(series.findIndex(t=>t.task===item.task)+1).find(unfinished);
+  const next=later||series.find(unfinished)||course.find(t=>['lecture','labs'].includes(t.kind)&&unfinished(t));
+  const count=kind=>today.filter(t=>t.kind===kind).length;
+  return {next,total:series.length,done:series.length-series.filter(unfinished).length,
+    lectures:count('lecture'),labs:count('labs')};
+}

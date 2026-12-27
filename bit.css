@@ -61,30 +61,36 @@ study-bit[data-side] .bit-model i{filter:drop-shadow(0 0 1px white)}
 .bit-tap:focus-visible{outline:2px solid #5746b2;outline-offset:2px}
 .bit-tap[data-pointer]:focus-visible{outline:none}
 body:has(study-bit:not([hidden])) main{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
-#bit-help{
-  position:absolute;max-height:calc(100dvh - 24px);overflow:auto;width:min(272px,calc(100vw - 24px));text-align:left;
-  padding:16px 17px 17px;color:#f9fbff;border:1px solid #565589;border-radius:21px;
-  background:radial-gradient(ellipse at 4% 0%,#25516a,transparent 64%),
-    radial-gradient(ellipse at 100% 112%,#57439b,transparent 65%),#191c3c;
-  box-shadow:inset 0 1px #ffffff29,0 12px 32px -7px #14113455,0 2px 6px #1710331f;
-  font:500 .91rem/1.5 Inter,Arial,sans-serif
+#bit-help,.bit-win{
+  background:#fffefa;color:#20232b;border:1px solid #e2dfd5;
+  box-shadow:0 14px 36px -12px #2e2c4140,0 3px 7px #2e2c410a;
+  font:500 .915rem/1.5 Inter,Arial,sans-serif
 }
-.bit-name{display:flex;gap:7px;align-items:center;color:#a0fff3;letter-spacing:.04em;font-weight:750;font-size:.83rem}
-.bit-name:before{content:"✦";color:#ffe7a0;font-size:1.05rem;line-height:1;text-shadow:7px -5px 0 #ffffff28}
-.bit-name:after{content:"";width:3px;height:3px;border-radius:50%;box-shadow:95px -5px #b9aaff,130px 5px #86fff5,147px -8px #ffe4a4,78px 2px #ffffff80}
-#bit-help p{margin:9px 0 14px;text-wrap:pretty}
+#bit-help{
+  position:absolute;max-height:calc(100dvh - 24px);width:min(276px,calc(100vw - 24px));
+  text-align:left;padding:16px 18px 17px;border-radius:20px
+}
+#bit-help:before{
+  content:"";position:absolute;width:12px;height:12px;background:inherit;
+  border:inherit;border-bottom:0;border-right:0
+}
+#bit-help[data-edge=left]:before{left:0;top:var(--tail-y);translate:-55% -50%;rotate:-45deg}
+#bit-help[data-edge=right]:before{right:0;top:var(--tail-y);translate:55% -50%;rotate:135deg}
+#bit-help[data-edge=top]:before{top:0;left:var(--tail-x);translate:-50% -55%;rotate:45deg}
+#bit-help[data-edge=bottom]:before{bottom:0;left:var(--tail-x);translate:-50% 55%;rotate:225deg}
+.bit-name{display:flex;gap:7px;align-items:center;color:#252533;font:750 .95rem var(--mono);letter-spacing:-.04em}
+.bit-name:before{content:"";width:15px;height:13px;background:#ff547a;clip-path:polygon(0 18%,15% 18%,15% 0,39% 0,39% 18%,61% 18%,61% 0,85% 0,85% 18%,100% 18%,100% 50%,85% 50%,85% 66%,70% 66%,70% 83%,58% 83%,58% 100%,42% 100%,42% 83%,30% 83%,30% 66%,15% 66%,15% 50%,0 50%)}
+#bit-help p{margin:10px 0 15px;text-wrap:pretty;font-weight:450}
 #bit-help:has(strong){width:min(306px,calc(100vw - 24px))}
 #bit-help p small,#bit-help p strong{display:block}
-#bit-help p small{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff32;color:#b4ecef;font-weight:600;font-size:.76rem}
-#bit-help p strong{margin-top:3px;font-size:.96rem;line-height:1.35;font-weight:650}
-#bit-help:has(.bit-action[hidden]) p{margin-bottom:0}
-.bit-action,.bit-home-action{padding:8px 12px;font-weight:650;border-radius:12px;font-size:.83rem;line-height:1.4}
-.bit-action{background:#a2f5e5;color:#112d40}
-.bit-action:hover{background:#d2fff5}
-.bit-home-action{padding-inline:7px;color:#fff}
-.bit-home-action:hover,.bit-close:hover{background:#ffffff24}
-.bit-close{position:absolute;top:7px;right:8px;width:32px;height:32px;font-size:1.2rem;border-radius:50%;color:#e1e3ff}
-#bit-help button:focus-visible{outline-color:white;outline-offset:2px}
+#bit-help p small{margin-top:13px;border-top:1px solid #e8e5dd;padding-top:11px;color:#565961;font-weight:550;font-size:.76rem}
+#bit-help p strong{margin-top:3px;font:600 1.14rem/1.22 var(--serif);letter-spacing:-.02em}
+.bit-action,.bit-home-action,.bit-choices button{padding:9px 13px;font-weight:600;border-radius:12px;font-size:.83rem;line-height:1.4}
+.bit-action,.bit-next{background:#232632;color:white}
+.bit-action:hover,.bit-next:hover{background:#404359}
+.bit-home-action{padding-inline:8px;color:#44434d}
+.bit-home-action:hover,.bit-close:hover{background:#2e2c4110}
+.bit-close{position:absolute;z-index:1;top:8px;right:9px;width:32px;height:32px;font-size:1.22rem;line-height:1;border-radius:50%;color:#575965}
 @keyframes bit-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-8%)}65%{transform:translateY(2%)}}
 @keyframes bit-tilt{0%,100%{rotate:0deg}30%{rotate:-12deg}70%{rotate:9deg}}
 @keyframes bit-pulse{50%{scale:1.1}}
@@ -143,3 +149,56 @@ study-bit[data-asleep] .bit-model svg{rotate:-9deg}
   study-bit[motion=full][data-reaction=lab] svg{animation:bit-roll 1.8s ease-in-out}
   study-bit[motion=full][data-reaction=wake] svg{animation:bit-land .75s ease-out}
 }
+
+/* Move the same model into the dialog, keeping its saved position underneath. */
+study-bit:has(.bit-win[open]) .bit-tap{visibility:hidden}
+html:has(.bit-win[open]){overflow:hidden}
+.bit-win{
+  position:fixed;inset:0;margin:auto;width:min(450px,calc(100vw - 28px));max-width:none;
+  max-height:calc(100dvh - 28px);overscroll-behavior:contain;text-align:center;
+  padding:20px clamp(20px,5vw,34px) 30px;border:1px solid #fff;border-radius:30px;
+  background:radial-gradient(ellipse 77% 44% at 50% 4%,#ffedbf 0%,#fff5df 51%,transparent 100%),#fffefa;
+  box-shadow:0 26px 90px -18px #17172c55,0 5px 20px #29264012
+}
+.bit-win::backdrop{background:#24273842;backdrop-filter:blur(5px)}
+.bit-win .bit-close{top:13px;right:13px;background:#ffffffb8;border:1px solid #27262f13}
+.bit-win .bit-close:hover{background:#fff}
+.bit-stage{position:relative;isolation:isolate;width:min(268px,65vw,34dvh);margin:0 auto 14px;pointer-events:none}
+.bit-stage .bit-model:before{display:none}
+.bit-stage:before{content:"";position:absolute;inset:86% 26% 4%;background:radial-gradient(ellipse,#995b252b,transparent 70%)}
+.bit-stage:after{content:"";position:absolute;inset:16% -12% 12%;border:1px dashed #c48e4538;rotate:-16deg;border-radius:50%;z-index:-1}
+.bit-win #bit-achievement{
+  display:inline-flex;align-items:center;gap:6px;margin:1px 0 9px;font-size:.8rem;font-weight:650;color:#146448
+}
+#bit-achievement:before{content:"";width:17px;height:17px;background:#1f835f;clip-path:polygon(4% 50%,16% 38%,38% 61%,84% 14%,96% 26%,38% 86%)}
+.bit-win h2{font:600 clamp(1.48rem,4vw,1.9rem)/1.1 var(--serif);letter-spacing:-.032em;text-wrap:balance}
+#bit-quote{margin:12px auto 20px;max-width:35ch;text-wrap:balance;color:#51535b;font-size:.97rem;line-height:1.48;font-weight:450}
+.bit-progress{padding:15px 0 0;border-top:1px solid #e7e4da;font-size:.81rem;color:#555761}
+.bit-progress>div,.bit-choices>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bit-progress strong{font-weight:600;color:#222530;text-align:left}
+.bit-progress span{flex:none;font-variant-numeric:tabular-nums}
+.bit-progress progress{height:7px;border-radius:8px;background:#ebece5;margin:9px 0 8px}
+.bit-progress progress::-webkit-progress-bar{background:#ebece5}
+.bit-progress progress::-webkit-progress-value{background:#249977;border-radius:8px}
+.bit-progress progress::-moz-progress-bar{background:#249977;border-radius:8px}
+.bit-upcoming{margin:19px auto 10px;color:#555761;font-size:.81rem;text-wrap:balance}
+.bit-choices button{flex:1;padding:13px 6px;font-size:.9rem;border-radius:14px}
+.bit-next:after{content:" →"}
+.bit-rest{background:#f1efe8;color:#36353d}
+.bit-rest:hover{background:#e9e7dd}
+.bit-win[data-choice=rest] .bit-stage .bit-model:after{content:"z Z";position:absolute;top:9%;left:70%;color:#665c91;font:750 20px/1 Inter,Arial,sans-serif;rotate:10deg}
+.bit-win[data-choice=rest] .eyes{transform-box:fill-box;transform-origin:center;scale:1 .14}
+.bit-win[data-choice=rest] .bit-model i{display:none}
+@media(max-height:640px){
+  .bit-win{padding-block:7px 17px}
+  .bit-stage{width:min(190px,32dvh);margin-bottom:9px}
+  #bit-quote{margin-block:8px 12px}
+  .bit-progress{padding-top:10px}
+  .bit-upcoming{margin-block:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  study-bit[motion=full] .bit-win[open]{animation:bit-arrive .33s ease-out}
+  study-bit[motion=full] .bit-win[open] .bit-stage{animation:bit-land .55s ease-out}
+  study-bit[motion=full] .bit-win[data-choice=rest] .bit-model:after{animation:bit-dream 2.8s ease-in-out infinite}
+}
+@keyframes bit-arrive{from{opacity:0;translate:0 14px;scale:.97}}

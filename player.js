@@ -1,3 +1,4 @@
+import { events } from './store.js';
 import { readyVideo,stopVideo,videoState } from './video.js';
 (() => {
   const container = /** @type {HTMLElement} */ (document.querySelector('.player'));
@@ -12,6 +13,7 @@ import { readyVideo,stopVideo,videoState } from './video.js';
   let cmu = false;
   let frame = original;
   let player;
+  events.addEventListener('rest',()=>{if(!cmu)player?.pauseVideo?.()});
 
   function watchErrors() {
     if (cmu || !window['YT']?.Player || player) return;

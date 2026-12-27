@@ -1,6 +1,6 @@
 import './app.js';
 import './bit.js';
-import { activity,dayInfo,localTime,nextStudy } from './activity.js';
+import { activity,dayInfo,localTime,nextStudy,completionSummary } from './activity.js';
 import { events,data,backup,restore,write,read,put,localKey } from './store.js';
 import { sitePath } from './paths.js';
 import { $,tasks,names,renderTimer,setTimerItem,active,timerKind,clock } from './timer.js';
@@ -58,35 +58,45 @@ function render(){
 events.addEventListener('change',render);
 const cheers={
   lecture:[
-    'Lecture complete! I’m doing two happy hops for you.',
-    'Another lecture in the bag! Tiny high five?',
-    'You kept going, one idea at a time. My little heart is glowing!',
-    'One lecture closer! What’s one thing that clicked today?',
-    'Lecture done! I saved a little sparkle for this moment.',
-    'Look at you showing up again! That lecture is officially ticked off.'
+    'That idea you just met? You’ll start spotting it everywhere.',
+    'Tiny high five! You know something you didn’t know when you sat down.',
+    'I’m doing two happy hops. One for showing up, one for sticking with it.',
+    'Quick, teach me your favorite part in one sentence!',
+    'A little more of the machine makes sense now. Look at you go!',
+    'One idea at a time. That’s how the tricky stuff starts to click.'
   ],
   labs:[
-    'Lab complete! You did the work. I brought the confetti.',
-    'You finished the lab! Both my tiny hands are in the air.',
-    'That lab is yours! My victory spin is dedicated to you.',
-    'Lab done! Give those hardworking fingers a little stretch.',
-    'You turned an idea into something you can do. That’s my favorite part of labs!',
-    'Another lab in the bag! I’m so proud I almost dropped my sparkles.'
+    'You did the work. I brought the confetti!',
+    'That’s an idea you can build with now. Both my hands are cheering!',
+    'My victory spin is for every little thing you figured out along the way.',
+    'Give those hardworking fingers a stretch. They earned it!',
+    'You took an idea off the page and made it work. That’s my favorite part.',
+    'I’m so proud I almost dropped my sparkles. Save this win for a tricky day.'
   ]
 };
-function cheer(kind){
-  const key=localKey('cheer-'+kind);
+function cheer(item){
+  const key=localKey('cheer-'+item.kind);
+  const lines=cheers[item.kind];
   const index=Number(read(key))||0;
-  const lines=cheers[kind];
   put(key,String((index+1)%lines.length));
-  bit.celebrate(kind,lines[index]||lines[0]);
+  const summary=completionSummary(item,tasks,data.completions,stats.days[stats.today]?.completions||[]);
+  bit.celebrate({
+    item,course:names[item.course],quote:lines[index]||lines[0],...summary,
+    advance:()=>location.assign(sitePath(summary.next?.url||'/dashboard/')),
+    rest:()=>{
+      const running=!!active()?.started;
+      if(running)$('[data-pause]')?.click();
+      events.dispatchEvent(new Event('rest'));
+      return running&&!active()?.started;
+    }
+  });
 }
 events.addEventListener('finish',e=>{
   const t=/** @type {CustomEvent} */(e).detail;
   if(window['courseTasks'][t.course].every(k=>data.completions[t.course+':'+k]?.done))react('graduation');
   else if(t.kind==='lecture')react('completed');
   else if(t.kind==='labs')react('lab-completed');
-  if(!bit.hidden&&(t.kind==='lecture'||t.kind==='labs'))cheer(t.kind);
+  if(!bit.hidden&&(t.kind==='lecture'||t.kind==='labs'))cheer(t);
 });
 function videoNote(st){
   const note=$('#video-note');

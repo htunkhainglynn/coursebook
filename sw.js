@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 const worker=/** @type {ServiceWorkerGlobalScope} */(/** @type {unknown} */(self));
-const VERSION='a7e895732a72e18';
+const VERSION='5eb6faa309cdda3';
 const root=new URL(worker.registration.scope).pathname;
 const PRECACHE=["/","/dashboard/","/settings/","/readings/","/activity.js","/app.js","/bit-flight.js","/bit-icons/apple-180.png","/bit-icons/icon-192.png","/bit-icons/icon-512.png","/bit-icons/maskable-512.png","/bit.css","/bit.js","/calendar.css","/calendar.js","/dashboard.js","/inter.woff2","/manifest.webmanifest","/paths.js","/player.js","/preferences.css","/preferences.js","/progress.js","/search.json","/segfault.svg","/source-serif-4.woff2","/store.js","/study.css","/study.js","/style.css","/timer.js","/validate.js","/video.js"].map(path=>root+path.slice(1));
 const cachePrefix='segfault-public-'+root+'-';
