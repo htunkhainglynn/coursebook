@@ -2,22 +2,21 @@ study-bit{position:fixed;z-index:4;top:13px;left:calc(var(--side) - 87px);width:
 .nav-head .brand{white-space:nowrap;font-size:1.46rem}
 .bit-tap,.bit-model,.bit-model svg,.bit-model canvas{display:block;width:100%;aspect-ratio:260/205;height:auto}
 .bit-tap{position:relative;border-radius:50%;touch-action:manipulation}
-.bit-tap:disabled{cursor:default}
 .bit-tap:before{content:"";position:absolute;inset:91% 30% 4%;background:#55418a2b;filter:blur(3px);border-radius:50%}
 .bit-model{position:relative;pointer-events:none}
 .bit-model.has-model svg{display:none}
-study-bit[data-air]{pointer-events:none;visibility:hidden}
+study-bit[data-air]{pointer-events:none;will-change:transform}
+study-bit[data-air] .bit-tap:before{opacity:0}
 body:has(study-bit[hidden]) .bit-home{display:none}
-body>.bit-model{position:fixed;top:0;left:0;z-index:6;will-change:transform}
 .bit-model i{position:absolute;width:8%;aspect-ratio:1;background:#ffaf15;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 36%);transform:translate(-50%,-50%)}
 .bit-model i:nth-of-type(2n){background:#00bfc6;width:5%}
 .bit-model i:nth-of-type(3n){background:#9566ff}
 .bit-model i:nth-of-type(5n){background:#ff648b;width:6%}
-study-bit .bit-model i:nth-of-type(2n){display:none}
+study-bit:not([data-air],[data-reaction]) .bit-model i:nth-of-type(2n){display:none}
 @keyframes glint{0%,100%{scale:.32;opacity:.35}50%{scale:1.13;opacity:1}}
 @media(prefers-reduced-motion:no-preference){
-  study-bit[motion=full] i,body>.bit-model i{animation:glint 1.65s ease-in-out infinite}
-  body>.bit-model i{animation-duration:.85s}
+  study-bit[motion=full] i{animation:glint 1.65s ease-in-out infinite}
+  study-bit[data-air] i,study-bit[data-reaction] i{animation-duration:.85s}
 }
 @media(min-width:801px) and (max-width:1160px){.nav-head .brand{font-size:1.29rem}study-bit{width:76px;top:16px;left:calc(var(--side) - 78px)}}
 @media(max-width:800px){
@@ -25,3 +24,34 @@ study-bit .bit-model i:nth-of-type(2n){display:none}
   .nav-open study-bit,.study-top>.bit-home{display:none}
 }
 @media(max-width:355px){study-bit{width:56px;right:98px;top:9px}header .brand{font-size:1.14rem}}
+
+study-bit[data-side]{left:auto;top:50%;translate:0 -50%;right:-4px;width:clamp(80px,6.5vw,110px)}
+study-bit[data-side] .bit-tap:before{opacity:.55}
+.bit-tap:focus-visible{outline:2px solid #00796d;outline-offset:-6px}
+body:has(study-bit:not([hidden])) main{padding-right:clamp(74px,6.3vw,106px)}
+#bit-help{position:absolute;top:calc(100% + 8px);left:0;width:min(252px,calc(100vw - 24px));text-align:left;padding:15px 18px 12px;background:#f2fffc;color:#152641;border:1px solid #b8e3db;border-radius:5px 18px 18px;box-shadow:0 8px 28px #12243b18;font:500 .91rem/1.5 Inter,Arial,sans-serif}
+#bit-help p{padding-right:18px}
+.bit-action{color:#07655e;padding:8px 0 2px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.bit-close{position:absolute;top:4px;right:5px;width:32px;height:32px;font-size:1.22rem;color:#486069}
+study-bit[data-side] #bit-help,body:has(.bit-home) study-bit:not([data-side]) #bit-help{top:50%;left:auto;right:96%;translate:0 -50%;border-radius:18px 5px 18px 18px}
+@keyframes bit-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-8%)}65%{transform:translateY(2%)}}
+@keyframes bit-tilt{0%,100%{rotate:0deg}30%{rotate:-12deg}70%{rotate:9deg}}
+@keyframes bit-pulse{50%{scale:1.1}}
+@media(prefers-reduced-motion:no-preference){
+  study-bit[motion=full][data-reaction=wave] svg{animation:bit-tilt .72s ease-in-out 2}
+  study-bit[motion=full][data-reaction=bounce] svg{animation:bit-hop .72s ease-in-out 2}
+  study-bit[motion=full][data-reaction=hug] svg{animation:bit-pulse .72s ease-in-out 2}
+  study-bit[motion=full][data-reaction=wink] .eyes{transform-box:fill-box;transform-origin:center;animation:bit-blink .8s ease}
+  study-bit[motion=full] #bit-help{animation:bit-hop .35s ease-out}
+}
+@keyframes bit-blink{40%,55%{scale:1 .12}}
+@media(max-width:1160px){
+  study-bit[data-side]{width:72px;right:-8px}
+  body:has(study-bit:not([hidden])) main{padding-right:62px}
+}
+@media(max-width:800px){
+  body:has(study-bit:not([hidden])) main{padding-right:max(6vw,52px)}
+  study-bit[data-side]{width:62px;right:-7px}
+  study-bit[data-side] #bit-help{width:min(252px,calc(100vw - 66px))}
+  body:has(.bit-home) study-bit:not([data-side]) #bit-help,study-bit:not([data-side]) #bit-help{left:auto;right:-80px;top:calc(100% + 8px);translate:none;border-radius:18px 5px 18px 18px}
+}

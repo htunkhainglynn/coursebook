@@ -1,7 +1,7 @@
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const modelURL='./bit-flight.js';
 const turn=Math.PI*2;
-const duration=2700;
+const duration=1150;
 const ease=x=>x*x*(3-2*x);
 
 // The same silhouette is available immediately, and on devices without WebGL.
@@ -22,8 +22,12 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
 class StudyBit extends HTMLElement {
   static observedAttributes=['hidden','motion','state'];
   connectedCallback(){
-    this.innerHTML=`<button type="button" class="bit-tap" aria-label="Send Bit flying">
-      <span class="bit-model" aria-hidden="true">${vector}</span></button>`;
+    this.innerHTML=`<button type="button" class="bit-tap" title="Ask Bit for a study tip" aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
+      <span class="bit-model" aria-hidden="true">${vector}</span></button>
+      <div id="bit-help" hidden>
+        <button class="bit-close" aria-label="Close Bit’s tip">×</button>
+        <p role="status"></p><button class="bit-action"></button>
+      </div>`;
     this.button=this.querySelector('button');
     this.sprite=this.querySelector('span');
     for(let i=0;i<15;i++){
@@ -34,7 +38,13 @@ class StudyBit extends HTMLElement {
     }
     this.eyes=this.querySelector('.eyes');
     this.lookX=this.lookY=0;
-    this.button.onclick=()=>this.fly();
+    this.panel=this.querySelector('div');
+    this.round=0;
+    this.reactionStart=-2000;
+    this.button.onclick=()=>this.respond();
+    this.querySelector('.bit-close').addEventListener('click',()=>this.dismiss(true));
+    document.addEventListener('pointerdown',e=>{if(e.target instanceof Node&&!this.contains(e.target))this.dismiss()});
+    this.addEventListener('focusout',e=>{if(!(e.relatedTarget instanceof Node)||!this.contains(e.relatedTarget))this.dismiss()});
     addEventListener('pointermove',event=>{
       if(!this.moving||event.pointerType==='touch')return;
       this.pointer={x:event.clientX,y:event.clientY};
@@ -43,9 +53,10 @@ class StudyBit extends HTMLElement {
     const reset=()=>{this.pointer=null;this.request()};
     document.documentElement.addEventListener('pointerleave',reset);
     addEventListener('blur',reset);
-    addEventListener('scroll',()=>this.fly(),{passive:true});
-    addEventListener('resize',()=>{this.position();this.request()});
-    addEventListener('keydown',e=>{if(e.key==='Escape')this.land()});
+    addEventListener('scroll',()=>this.follow(),{passive:true});
+    addEventListener('pageshow',()=>this.position());
+    addEventListener('resize',()=>{this.dismiss();this.settle();this.position();this.request()});
+    addEventListener('keydown',e=>{if(e.key==='Escape'){this.dismiss(true);this.settle()}});
     document.addEventListener('visibilitychange',()=>this.refresh());
     reduced.addEventListener('change',()=>this.refresh());
     this.refresh();
@@ -55,14 +66,8 @@ class StudyBit extends HTMLElement {
     if(this.button&&prev!==next)this.refresh();
   }
   refresh(){
-    this.button.disabled=!this.moving;
-    this.button.setAttribute('aria-label',this.moving?'Send Bit flying':'Bit, study companion');
-    if(!this.moving){
-      this.pointer=null;
-      this.land();
-      this.lookX=this.lookY=0;
-      this.eyes.removeAttribute('transform');
-    }
+    if(this.hidden||document.hidden)this.dismiss();
+    if(!this.moving)this.stopMotion();
     if(this.hidden||document.hidden)return;
     this.position();
     if(!this.loading){
@@ -82,36 +87,98 @@ class StudyBit extends HTMLElement {
     }
     this.request();
   }
-  position(){
-    const slot=document.querySelector('.bit-home')?.getBoundingClientRect();
-    if(slot?.width&&slot.top>=0&&slot.bottom<innerHeight&&innerWidth>800){
-      this.style.cssText=`left:${slot.left}px;top:${slot.top}px;width:${slot.width}px`;
-    }else this.removeAttribute('style');
-  }
-  fly(){
-    if(!this.moving){if(!this.hidden)this.position();return}
-    if(document.querySelector('dialog[open],.nav-open'))return;
-    if(this.launch){
-      this.lastScroll=performance.now();
-      return;
-    }
-    this.origin=this.getBoundingClientRect();
+  stopMotion(){
+    this.pointer=null;
+    this.settle();
     this.lookX=this.lookY=0;
     this.eyes.removeAttribute('transform');
-    this.launch=this.lastScroll=performance.now();
-    this.setAttribute('data-air','');
-    document.body.append(this.sprite);
+    delete this.dataset.reaction;
+  }
+  respond(){
+    const choices=[];
+    const add=(target,message,label)=>{
+      if(target)choices.push({target,message,label});
+    };
+    const reading=document.querySelector('.lesson .pages');
+    if(reading)add(reading,`I found your reading! ${reading.textContent}`,'Show reading');
+    add(document.querySelector('.study-top a.action'), 'Ready for your next study session?','Continue studying');
+    add(document.querySelector('.schedule li:has(input:not(:checked)) a'), 'Here’s a lecture you haven’t checked off yet.','Open lecture');
+    add(document.querySelector('.steps a:last-child'), 'Ready to move on? I’ll show you what’s next.','Go to next page');
+    add(document.querySelector('[data-start]'), 'Let’s do a little focused study together.','Set up timer');
+    add(document.querySelector('.resume:not([hidden])'),'I saved your place. Want to pick up where you left off?','Resume lecture');
+    add(document.querySelector('[data-search]'),'Hi, I’m Bit! I can find a lecture, lab or paper for you.','Search courses');
+    if(!document.querySelector('#dashboard'))add(document.querySelector('#sidebar a[href$="/dashboard/"]'),'Every little bit counts. Want to see your progress?','My study');
+    add(document.querySelector('.brand'),'Feeling curious? Let’s explore the six courses.','Browse courses');
+    const {target,message,label}=choices[this.round%choices.length];
+    this.dataset.reaction=['wave','wink','bounce','hug'][this.round++%4];
+    this.reactionStart=performance.now();
+    this.panel.hidden=false;
+    this.button.setAttribute('aria-expanded','true');
+    this.panel.querySelector('p').textContent=message;
+    const action=/** @type {HTMLButtonElement} */(this.panel.querySelector('.bit-action'));
+    action.textContent=label;
+    action.onclick=()=>{
+      this.dismiss(true);
+      if(target===reading)target.scrollIntoView({block:'center',behavior:this.moving?'smooth':'instant'});
+      else target.click();
+    };
     this.request();
   }
-  land(){
+  dismiss(focus=false){
+    if(this.panel.hidden)return;
+    this.panel.hidden=true;
+    this.button.setAttribute('aria-expanded','false');
+    if(focus)this.button.focus({preventScroll:true});
+  }
+  position(){
+    const limit=Math.min(64,Math.max(1,(document.documentElement.scrollHeight-innerHeight)*.4));
+    const away=scrollY>=(this.hasAttribute('data-side')?Math.min(24,limit):limit);
+    this.toggleAttribute('data-side',away);
+    const slot=!away&&document.querySelector('.bit-home')?.getBoundingClientRect();
+    if(slot&&slot.width&&slot.top>=0&&slot.bottom<innerHeight&&innerWidth>800){
+      this.style.left=slot.left+'px';
+      this.style.top=slot.top+'px';
+      this.style.width=slot.width+'px';
+    }else{
+      this.style.left=this.style.top=this.style.width='';
+    }
+    return away;
+  }
+  follow(){
+    if(this.hidden)return;
+    this.dismiss();
+    const wasAway=this.hasAttribute('data-side');
+    const from=this.getBoundingClientRect();
+    const away=this.position();
+    if(wasAway===away)return;
+    this.settle();
+    if(!this.moving||document.querySelector('dialog[open],.nav-open'))return;
+    this.origin=from;
+    this.lookX=this.lookY=0;
+    this.eyes.removeAttribute('transform');
+    this.launch=performance.now();
+    this.setAttribute('data-air','');
+    this.destination=this.getBoundingClientRect();
+    this.travel(0);
+    this.request();
+  }
+  settle(){
     if(!this.launch)return;
     this.launch=0;
-    this.position();
-    this.sprite.removeAttribute('style');
-    this.sprite.querySelector('svg').removeAttribute('style');
+    this.style.transform='';
+    this.sprite.querySelector('svg').style.transform='';
     this.removeAttribute('data-air');
-    this.button.append(this.sprite);
     this.request();
+  }
+  travel(f){
+    const start=this.origin,end=this.destination;
+    const t=ease(f),arc=Math.sin(Math.PI*t);
+    const width=start.width+(end.width-start.width)*t;
+    const size=width+Math.max(0,Math.min(156,innerWidth*.32)-width)*arc;
+    const x=(start.left-end.left+(start.width-end.width)/2)*(1-t);
+    const y=(start.top-end.top+(start.height-end.height)/2)*(1-t);
+    const drift=Math.min(132,innerWidth*.22)*arc;
+    this.style.transform=`translate3d(${x-drift}px,${y+48*arc}px,0) scale(${size/end.width})`;
   }
   request(){
     if(!this.frame)this.frame=requestAnimationFrame(now=>this.tick(now));
@@ -138,38 +205,24 @@ class StudyBit extends HTMLElement {
   tick(now){
     this.frame=0;
     if(this.hidden||document.hidden)return;
-    if(this.launch&&document.querySelector('dialog[open],.nav-open'))this.land();
-    if(this.launch&&now-this.launch>=duration){
-      const again=now-this.lastScroll<350;
-      this.land();
-      if(again)this.fly();
-    }
+    if(!this.moving)this.stopMotion();
+    if(this.launch&&(now-this.launch>=duration||document.querySelector('dialog[open],.nav-open')))this.settle();
     let spin=0,bank=0;
     if(this.launch){
       const f=Math.max(0,(now-this.launch)/duration);
-      const w=innerWidth,h=innerHeight;
-      if(f>.6)this.position();
-      const start=this.origin,end=this.getBoundingClientRect();
-      const t=ease(f),arc=Math.sin(Math.PI*t);
-      const size=start.width+(end.width-start.width)*t;
-      const width=size+(Math.min(192,w*.37)-size)*arc;
-      const x=start.left+(end.left-start.left)*t+(size-width)/2;
-      const y=start.top+(end.top-start.top)*t+(size-width)*.394;
-      const dx=(start.left>w/2?.07:.84)*(w-width);
-      const dy=(.42+.23*Math.sin(turn*t))*(h-width*.79);
-      const left=x+(dx-x)*arc,top=y+(dy-y)*arc;
-      bank=.27*Math.sin(turn*t);
-      spin=turn*ease(Math.max(0,(f-.61)/.39));
-      this.sprite.style.width=width+'px';
-      this.sprite.style.transform=`translate3d(${left}px,${top}px,0)`;
+      this.travel(f);
+      bank=.22*Math.sin(turn*f);
+      if(!this.hasAttribute('data-side'))spin=turn*ease(f);
       if(!this.draw)this.sprite.querySelector('svg').style.transform=`rotate(${bank}rad) rotateY(${spin}rad)`;
     }
+    const phase=Math.min(1,Math.max(0,(now-this.reactionStart)/1550));
+    if(phase===1&&this.dataset.reaction)delete this.dataset.reaction;
     if(this.moving&&!this.launch)this.gaze(now);
     if(this.draw&&(this.launch||!this.moving||!this.lastDraw||now-this.lastDraw>=40)){
-      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!this.launch,this.lookX,this.lookY);
+      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!this.launch,this.lookX,this.lookY,this.moving&&!this.launch?this.dataset.reaction:null,phase);
       this.lastDraw=now;
     }
-    if(this.launch||(this.draw&&this.moving))this.request();
+    if(this.launch||(this.moving&&(this.draw||this.dataset.reaction)))this.request();
   }
 }
 customElements.define('study-bit',StudyBit);
