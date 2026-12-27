@@ -33,7 +33,6 @@ connectTimer(bit);
 const muteKey=localKey('bit-muted');
 const restoreMute=()=>bit.setMuted(read(muteKey)==='1');
 restoreMute();
-bit.addEventListener('bit-mute',e=>put(muteKey,e.detail?'1':null));
 addEventListener('storage',e=>{if(e.key===muteKey)restoreMute()});
 events.addEventListener('timer-cue',e=>{
   const cue=/** @type {CustomEvent} */(e).detail;
@@ -47,7 +46,7 @@ addEventListener('storage',e=>{if(e.key===placement)restoreBit()});
 restoreBit();
 function bits(){
   bit.hidden=!data.settings.showBit;
-  if(bit.hidden)bit.voice.pause();
+  if(bit.hidden)bit.stopSpeech();
   bit.position();
   bit.setAttribute('motion',data.settings.flight===false?'off':data.settings.motion||'full');
   bit.setAttribute('state',mood());
@@ -121,7 +120,7 @@ events.addEventListener('video',e=>{
   const st=/** @type {CustomEvent} */(e).detail;
   playing=st==='lecture';
   bit.playingVideo=playing||st==='other'||st==='buffering';
-  if(bit.playingVideo)bit.voice.pause();
+  if(bit.playingVideo)bit.stopSpeech();
   bits();videoNote(st);
 });
 render();
@@ -160,12 +159,14 @@ if($('#dashboard')){
   setInterval(()=>{if(!document.hidden){const fresh=activity(data);if(fresh.today!==stats.today||fresh.plans.some((p,i)=>p.status!==stats.plans[i]?.status))render();else bits()}},60000);
 }
 if($('#preferences')){
-  const save=changes=>{
+  const save=(changes,muted)=>{
     const next={...data.settings,...changes};
     delete next.push;
     write('settings',next);
+    put(muteKey,muted?'1':null);
+    bit.setMuted(muted);
   };
-  preferences($('#preferences'),{settings:data.settings,save});
+  preferences($('#preferences'),{settings:data.settings,save,muted:bit.muted});
   $('#history-tools').innerHTML=`<p class="study-caption">Progress stays in this browser. Export a copy to move it to another device.</p>
     <div class="tools"><button class="plain" id="export">Export history</button><label class="plain">Restore history <input type="file" id="import" accept="application/json"></label></div><p role="status" id="restore-status"></p>`;
   $('#export').onclick=()=>{
