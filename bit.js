@@ -56,6 +56,7 @@ class StudyBit extends HTMLElement {
       else this.goHome();
     };
     this.round=0;
+    this.flightCheer=Math.floor(Math.random()*6);
     this.playingVideo=false;
     this.voice=new Audio();
     this.voice.volume=.78;
@@ -230,6 +231,20 @@ class StudyBit extends HTMLElement {
     this.lap={stage,sky,rect,start:performance.now(),duration:2900+Math.random()*700,
       side:Math.random()<.5?1:-1,reach:.8+Math.random()*.2,bend:Math.random()*1.8-1,
       high:Math.random()*.15,low:.71+Math.random()*.19,lastSpark:0};
+    // A quick tap can start the lap while the achievement line is still playing.
+    // Give the line time to finish and use the same player so voices never overlap.
+    const lap=this.lap;
+    const cheer=()=>{
+      if(this.lap!==lap)return;
+      this.flightCheer=this.flightCheer%6+1;
+      this.speak('flight-'+this.flightCheer);
+    };
+    if(this.voice.paused||this.voice.ended)cheer();
+    else{
+      const remaining=this.voice.duration-this.voice.currentTime;
+      lap.duration+=Number.isFinite(remaining)?remaining*1000:3000;
+      this.voice.onended=cheer;
+    }
     delete this.dataset.reaction;
     this.request();
   }
@@ -251,7 +266,7 @@ class StudyBit extends HTMLElement {
     if(t===1){this.landLap(true);return}
     // Ease away from the stage, then sweep a new looping path inside the viewport.
     const arc=Math.sin(t*Math.PI);
-    const phase=turn*t+bend*arc;
+    const phase=turn*t*(lap.duration>5200?2:1)+bend*arc;
     const scale=1-(1-Math.min(.58,130/rect.width))*Math.min(1,arc*2);
     const rx=rect.width*scale/2,ry=rect.height*scale/2;
     const x=clamp(rect.x+rect.width/2+side*Math.sin(phase)*reach*(innerWidth/2-rx-8),rx,innerWidth-rx);
@@ -436,13 +451,14 @@ class StudyBit extends HTMLElement {
     this.panel.style.setProperty('--tail-y',clamp(box.top+box.height/2-y,24,h-24)+'px');
     this.panel.style.overflow=this.panel.scrollHeight>this.panel.clientHeight?'auto':'visible';
   }
-  dismiss(focus=false){
+  dismiss(explicit=false){
     clearTimeout(this.dismissTimer);
+    // Scrolling, dragging and touch gestures hide the bubble without silencing Bit.
+    if(explicit)this.stopSpeech();
     if(this.panel.hidden)return;
-    this.stopSpeech();
     this.panel.hidden=true;
     this.button.setAttribute('aria-expanded','false');
-    if(focus)this.button.focus({preventScroll:true});
+    if(explicit)this.button.focus({preventScroll:true});
   }
   land(){
     const from=this.getBoundingClientRect();
