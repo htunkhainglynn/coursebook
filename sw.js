@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 const worker=/** @type {ServiceWorkerGlobalScope} */(/** @type {unknown} */(self));
-const VERSION='419fe3afa1d1283';
+const VERSION='0a2b9d18257c3ca';
 const root=new URL(worker.registration.scope).pathname;
 const PRECACHE=["/","/dashboard/","/settings/","/readings/","/account/","/account.css","/account.js","/activity.js","/app.js","/awards.js","/bit-flight.js","/bit-icons/apple-180.png","/bit-icons/icon-192.png","/bit-icons/icon-512.png","/bit-icons/maskable-512.png","/bit.css","/bit.js","/calendar.css","/calendar.js","/cloud.js","/dashboard.js","/deployment.js","/gear.js","/inter.woff2","/learning.js","/library.js","/manifest.webmanifest","/original.js","/paths.js","/player.js","/practice.js","/preferences.css","/preferences.js","/progress.js","/questions.js","/reminders.js","/search.json","/segfault.svg","/source-serif-4.woff2","/store.js","/study.css","/study.js","/style.css","/supabase-sdk.js","/timer.js","/validate.js","/video.js","/wardrobe.js"].map(path=>root+path.slice(1));
 const cachePrefix='segfault-public-'+root+'-';

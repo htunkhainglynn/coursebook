@@ -1,1 +1,1 @@
-export default {"url":"","key":"","push":""};
+export default {"url":"https://wqymxjnsnzsjtvrrpwmr.supabase.co","key":"sb_publishable_7U3CvV7Gmvbcw9ZImpFWbA_UDzn0R_F","push":"","authReady":false};

@@ -1,7 +1,7 @@
 import {sitePath} from './paths.js';
 import config from './deployment.js';
 export {config};
-export const configured=!!config.url;
+export const configured=!!config.url&&config.authReady===true;
 const callback=new URL(sitePath('/auth/callback/'),location.origin).href;
 export let client,user,authMessage='';
 const entry=sitePath('/account/');
