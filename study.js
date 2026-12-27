@@ -3,7 +3,7 @@ import './bit.js';
 import { activity,dayInfo,localTime,nextStudy,completionSummary } from './activity.js';
 import { events,data,backup,restore,write,read,put,localKey } from './store.js';
 import { sitePath } from './paths.js';
-import { $,tasks,names,renderTimer,setTimerItem,active,timerKind,clock } from './timer.js';
+import { $,tasks,names,renderTimer,connectTimer,toggleTimer,setTimerItem,active,timerKind,clock } from './timer.js';
 import { dashboard } from './dashboard.js';
 import { preferences } from './preferences.js';
 
@@ -29,14 +29,25 @@ function mood(){
   return !stats.todayMs&&now<data.settings.time?'waiting':'idle';
 }
 const bit=$('study-bit');
+connectTimer(bit);
+const muteKey=localKey('bit-muted');
+const restoreMute=()=>bit.setMuted(read(muteKey)==='1');
+restoreMute();
+bit.addEventListener('bit-mute',e=>put(muteKey,e.detail?'1':null));
+addEventListener('storage',e=>{if(e.key===muteKey)restoreMute()});
+events.addEventListener('timer-cue',e=>{
+  const cue=/** @type {CustomEvent} */(e).detail;
+  bit.speak(cue==='save'&&(flash==='weekly'||flash==='daily')?'goal':cue);
+});
 const placement=localKey('bit-position');
 const restoreBit=()=>bit.restorePin(read(placement));
 bit.addEventListener('bit-placement',e=>put(placement,e.detail));
-addEventListener('pageshow',e=>{if(e.persisted)restoreBit()});
+addEventListener('pageshow',e=>{if(e.persisted){restoreBit();restoreMute()}});
 addEventListener('storage',e=>{if(e.key===placement)restoreBit()});
 restoreBit();
 function bits(){
   bit.hidden=!data.settings.showBit;
+  if(bit.hidden)bit.voice.pause();
   bit.position();
   bit.setAttribute('motion',data.settings.flight===false?'off':data.settings.motion||'full');
   bit.setAttribute('state',mood());
@@ -81,11 +92,11 @@ function cheer(item){
   put(key,String((index+1)%lines.length));
   const summary=completionSummary(item,tasks,data.completions,stats.days[stats.today]?.completions||[]);
   bit.celebrate({
-    item,course:names[item.course],quote:lines[index]||lines[0],...summary,
+    item,course:names[item.course],cue:index%2?'cheer':item.kind==='lecture'?'lecture':'lab',quote:lines[index]||lines[0],...summary,
     advance:()=>location.assign(sitePath(summary.next?.url||'/dashboard/')),
     rest:()=>{
       const running=!!active()?.started;
-      if(running)$('[data-pause]')?.click();
+      if(running)toggleTimer(false);
       events.dispatchEvent(new Event('rest'));
       return running&&!active()?.started;
     }
@@ -106,7 +117,13 @@ function videoNote(st){
   const covered=saved?.coverage?.reduce((v,[a,b])=>v+b-a,0)||0;
   note.textContent=(info[st]||'Use the manual timer for CMU or external viewing.')+(saved?(' Last position '+clock(saved.position*1000)+' · '+clock(covered*1000)+' covered of '+clock(saved.duration*1000)+'.'):'');
 }
-events.addEventListener('video',e=>{const st=/** @type {CustomEvent} */(e).detail;playing=st==='lecture';bits();videoNote(st)});
+events.addEventListener('video',e=>{
+  const st=/** @type {CustomEvent} */(e).detail;
+  playing=st==='lecture';
+  bit.playingVideo=playing||st==='other'||st==='buffering';
+  if(bit.playingVideo)bit.voice.pause();
+  bits();videoNote(st);
+});
 render();
 function greet(){
   if(bit.hidden)return;

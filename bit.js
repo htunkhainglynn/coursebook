@@ -1,6 +1,10 @@
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const modelURL='./bit-flight.js';
 const turn=Math.PI*2;
+const voiceButton=`<button class="bit-voice" aria-label="Bit’s voice">
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
+  </svg></button>`;
 const idleTime=60000;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const ease=x=>x*x*(3-2*x);
@@ -23,12 +27,20 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
 class StudyBit extends HTMLElement {
   static observedAttributes=['hidden','motion','state'];
   connectedCallback(){
-    this.innerHTML=`<button type="button" class="bit-tap" title="Click for a study tip · Drag to move" aria-description="Drag or use the arrow keys to move Bit. Scroll back to the top to send Bit home." aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
+    this.innerHTML=`<button type="button" class="bit-tap" title="Study tips and timer · Drag to move" aria-description="Drag or use the arrow keys to move Bit. Scroll back to the top to send Bit home." aria-label="Ask Bit for a study tip or timer controls" aria-expanded="false" aria-controls="bit-help">
       <span class="bit-model" aria-hidden="true">${vector}</span></button>
       <div id="bit-help" hidden>
-        <button class="bit-close" aria-label="Close Bit’s tip">×</button>
+        <button class="bit-close" aria-label="Close Bit’s tip">×</button>${voiceButton}
         <span class="bit-name" aria-hidden="true">Bit</span>
-        <p role="status"></p><button class="bit-action"></button><button class="bit-home-action" hidden>Send home</button>
+        <p role="status"></p>
+        <div class="bit-tools"><div class="bit-timer" hidden>
+          <button data-bit-start>Start timer</button>
+          <div class="bit-session" hidden>
+            <b></b><output class="bit-elapsed" aria-live="off"></output>
+            <div><button data-bit-toggle></button><button data-bit-reset>Reset</button><button data-bit-finish>Finish</button></div>
+          </div>
+        </div>
+        <button class="bit-action"></button><button class="bit-home-action" hidden>Send home</button></div>
       </div>`;
     this.button=this.querySelector('button');
     this.sprite=this.querySelector('span');
@@ -49,6 +61,16 @@ class StudyBit extends HTMLElement {
       else this.goHome();
     };
     this.round=0;
+    this.playingVideo=false;
+    this.voice=new Audio();
+    this.voice.volume=.78;
+    this.addEventListener('click',event=>{
+      if(!(event.target instanceof Element)||!event.target.closest('.bit-voice'))return;
+      this.setMuted(!this.muted);
+      this.dispatchEvent(new CustomEvent('bit-mute',{detail:this.muted}));
+      if(!this.muted)this.speak(this.win?.open?this.win.dataset.choice||this.win.dataset.cue:'hello');
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.voice.pause()});
     this.reactionStart=-2000;
     this.reactionTime=1550;
     const button=this.button;
@@ -182,7 +204,22 @@ class StudyBit extends HTMLElement {
     this.reactionTime=ms;
     this.request();
   }
-  celebrate({item,course,quote,done,total,lectures,labs,next,advance,rest}){
+  setMuted(muted){
+    this.muted=muted;
+    if(muted)this.voice.pause();
+    for(const button of this.querySelectorAll('.bit-voice')){
+      button.setAttribute('aria-pressed',String(!muted));
+      button.setAttribute('title',muted?'Turn on Bit’s voice':'Mute Bit');
+    }
+  }
+  speak(cue){
+    if(this.muted||this.hidden||document.hidden||this.playingVideo||!navigator.onLine)return false;
+    this.voice.pause();
+    this.voice.src=new URL('./bit-voice/'+cue+'.mp3',import.meta.url).href;
+    this.voice.play().catch(()=>{}); // Blocked playback must never block studying.
+    return true;
+  }
+  celebrate({item,course,quote,cue,done,total,lectures,labs,next,advance,rest}){
     if(this.hidden||document.hidden||this.win?.open)return;
     this.activity();
     this.settle();
@@ -190,9 +227,10 @@ class StudyBit extends HTMLElement {
     this.position();
     const win=this.win=document.createElement('dialog');
     win.className='bit-win';
+    win.dataset.cue=cue;
     win.setAttribute('aria-labelledby','bit-achievement bit-title');
     win.setAttribute('aria-describedby','bit-quote');
-    win.innerHTML=`<button class="bit-close" aria-label="Close celebration">×</button>
+    win.innerHTML=`<button class="bit-close" aria-label="Close celebration">×</button>${voiceButton}
       <div class="bit-stage"></div>
       <div id="bit-achievement"></div>
       <h2 id="bit-title"></h2>
@@ -234,6 +272,7 @@ class StudyBit extends HTMLElement {
     };
     forward.onclick=()=>{
       win.dataset.choice='next';
+      const speaking=this.speak('next');
       message.textContent=next?'“Let’s go! I’ll meet you there.”':'“We did it! Let’s see how far you’ve come.”';
       this.react('wave');
       forward.disabled=pause.disabled=true;
@@ -241,11 +280,12 @@ class StudyBit extends HTMLElement {
         if(!win.open)return;
         win.close();
         advance();
-      },1350);
+      },speaking?2200:1350);
     };
     pause.onclick=()=>{
       win.dataset.choice='rest';
       const paused=rest();
+      this.speak('rest');
       message.textContent='“Good call. Stretch, sip some water, and I’ll keep your place warm.”';
       this.react('nap');
       upcoming.textContent=paused?'Timer paused · Progress saved':'Your progress is saved.';
@@ -255,6 +295,7 @@ class StudyBit extends HTMLElement {
     };
     win.onclose=()=>{
       clearTimeout(departure);
+      this.voice.pause();
       this.button.append(this.sprite);
       win.remove();
       this.win=null;
@@ -264,10 +305,14 @@ class StudyBit extends HTMLElement {
     };
     this.append(win);
     win.querySelector('.bit-stage').append(this.sprite);
+    this.setMuted(this.muted);
     win.showModal();
+    this.speak(cue);
     this.react(lecture?'lecture':'lab',2400);
   }
   respond(){
+    if(this.round===0&&this.voice.paused)this.speak('hello');
+    else if(this.voice.paused)this.speak('help');
     const choices=[];
     const add=(target,message,label)=>{
       if(target)choices.push({target,message,label});
@@ -275,9 +320,9 @@ class StudyBit extends HTMLElement {
     const reading=document.querySelector('.lesson .pages');
     if(reading)add(reading,`I found your reading! ${reading.textContent}`,'Show reading');
     add(document.querySelector('.study-top a.action'), 'Ready for your next study session?','Continue studying');
+    add(document.querySelector('#new-plan'), 'Want to pick a time for your next lecture?','Plan a lecture');
     add(document.querySelector('.schedule li:has(input:not(:checked)) a'), 'Here’s a lecture you haven’t checked off yet.','Open lecture');
     add(document.querySelector('.steps a:last-child'), 'Ready to move on? I’ll show you what’s next.','Go to next page');
-    add(document.querySelector('[data-start]'), 'Let’s do a little focused study together.','Set up timer');
     add(document.querySelector('.resume:not([hidden])'),'I saved your place. Want to pick up where you left off?','Resume lecture');
     add(document.querySelector('[data-search]'),'Hi, I’m Bit! I can find a lecture, lab or paper for you.','Search courses');
     if(!document.querySelector('#dashboard'))add(document.querySelector('#sidebar a[href$="/dashboard/"]'),'Every little bit counts. Want to see your progress?','My study');
@@ -292,6 +337,7 @@ class StudyBit extends HTMLElement {
   say(message,{label='',run=null,timeout=0,course='',title=''}={}){
     clearTimeout(this.dismissTimer);
     this.homeAction.hidden=!!timeout||!this.hasAttribute('data-side')||!document.querySelector('#dashboard');
+    this.panel.querySelector('.bit-timer').toggleAttribute('hidden',!!timeout);
     this.panel.hidden=false;
     this.button.setAttribute('aria-expanded','true');
     const text=this.panel.querySelector('p');

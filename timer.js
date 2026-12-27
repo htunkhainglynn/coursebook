@@ -62,15 +62,29 @@ function chosen(form,source){
   const t=match?source:(tasks[task]||fallback(fields.course.value));
   return {course:fields.course.value,kind:fields.kind.value,title:fields.namedItem('title').value.trim()||t.title,task,url:t.url,...(match?{doc:source.doc}:{})};
 }
+const cue=name=>events.dispatchEvent(new CustomEvent('timer-cue',{detail:name}));
 function publish(t){
   const current=active();
   if(current)throw Error('Finish or discard the current timer first.');
   write('timers',{...t,id:'main',sessionId:crypto.randomUUID(),started:Date.now(),spans:[]});
+  cue('start');
 }
 function closeTimer(t){
   const spans=t.spans.map(s=>[...s]);
   if(t.started&&Date.now()>t.started)spans.push([t.started,Date.now()]);
   return spans;
+}
+export function toggleTimer(announce=true){
+  const t=active();
+  if(!t)return;
+  write('timers',{...t,spans:closeTimer(t),started:t.started?0:Date.now()});
+  if(announce)cue(t.started?'pause':'resume');
+}
+function resetTimer(){
+  const t=active();
+  if(!t||!confirm('Reset this timer to zero? Only the unsaved time on this timer will be lost.'))return;
+  write('timers',{...t,started:t.started?Date.now():0,spans:[]});
+  cue('reset');
 }
 function finish(t){
   const spans=closeTimer(t);
@@ -81,6 +95,7 @@ function finish(t){
   }
   write('sessions',{...t,id:t.sessionId,spans,started:0,source:'timer'},false);
   remove('timers','main');
+  cue('save');
 }
 export function planEditor(plan=null,item=null){
   const settings=data.settings;
@@ -130,8 +145,28 @@ export const edit=id=>editor('edit',data.sessions[id]);
 export const timerKind=t=>({lecture:'lecture',labs:'lab',assignments:'lab',readings:'reading',papers:'reading',debugging:'debugging'})[t?.kind]||'idle';
 let target;
 export function setTimerItem(t){target=t;}
+export function connectTimer(bit){
+  const panel=$('.bit-timer',bit);
+  $('[data-bit-start]',panel).onclick=()=>{bit.dismiss(true);editor('start',target)};
+  $('[data-bit-toggle]',panel).onclick=()=>toggleTimer();
+  $('[data-bit-reset]',panel).onclick=resetTimer;
+  $('[data-bit-finish]',panel).onclick=()=>{
+    const t=active();
+    bit.dismiss(true);
+    if(t)finish(t);
+  };
+}
 export function renderTimer(){
   const t=active();
+  const bit=$('study-bit');
+  const panel=$('.bit-timer',bit);
+  $('[data-bit-start]',panel).hidden=!!t;
+  $('.bit-session',panel).hidden=!t;
+  if(t){
+    $('b',panel).textContent=t.title;
+    $('[data-bit-toggle]',panel).textContent=t.started?'Pause':'Resume';
+  }
+  bit.positionPanel();
   const location=$('#timer')||$('#running');
   $('#running').hidden=location!==$('#running')||!t;
   if(!t&&location.id==='running'){location.innerHTML='';return;}
@@ -142,7 +177,7 @@ export function renderTimer(){
     <p class="timer-tip" id="video-note">${target?.kind==='lecture'?'YouTube time is recorded during playback when available. Use a manual timer for CMU or external viewing.':'Time a study session here or choose an item below.'}</p>`;
   location.innerHTML=`<div class="study-timer"><div>${controls}</div></div>`;
   if(t){
-    $('[data-pause]',location).onclick=()=>write('timers',{...t,spans:closeTimer(t),started:t.started?0:Date.now()});
+    $('[data-pause]',location).onclick=()=>toggleTimer();
     $('[data-finish]',location).onclick=()=>finish(t);
     $('[data-discard]',location).onclick=()=>{if(confirm('Discard this unsaved timer?'))remove('timers','main')};
     tick();
@@ -156,7 +191,9 @@ function tick(){
   const display=$('#elapsed'),t=active();
   if(!display||!t)return;
   const elapsed=sum(closeTimer(t));
-  display.textContent=clock(elapsed)+(t.started?'':' · Paused');
+  const time=clock(elapsed);
+  $('.bit-elapsed').textContent=time;
+  display.textContent=time+(t.started?'':' · Paused');
   if(elapsed>=6*3600000)display.textContent+=' · Review before saving';
 }
 setInterval(()=>{if(!document.hidden)tick()},1000);
@@ -165,4 +202,3 @@ document.addEventListener('click',event=>{
   const btn=/** @type {HTMLElement} */(event.target).closest('[data-time]');
   if(btn)editor('start',tasks[btn.getAttribute('data-time')]);
 });
-events.addEventListener('change',renderTimer);
