@@ -1,3 +1,4 @@
+import {gear} from './gear.js';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const modelURL='./bit-flight.js';
 const turn=Math.PI*2;
@@ -62,6 +63,7 @@ class StudyBit extends HTMLElement {
       if(scrollY>0)window.scrollTo({top:0,behavior:this.moving?'smooth':'instant'});
       else this.goHome();
     };
+    addEventListener('bit-texture',()=>this.request());
     this.round=0;
     this.flightCheer=Math.floor(Math.random()*6);
     this.playingVideo=false;
@@ -214,6 +216,25 @@ class StudyBit extends HTMLElement {
     this.reactionTime=ms;
     this.request();
   }
+  dress(ids){
+    const key=ids.join(' ');
+    if(this.dataset.wear===key)return;
+    this.dataset.wear=key;
+    const head=this.sprite.querySelector('.bit-head');
+    head.querySelectorAll('.garment').forEach(g=>g.remove());
+    for(const item of gear.filter(i=>ids.includes(i.id))){
+      const [x,y,,w]=item.anchor;
+      const image=document.createElementNS('http://www.w3.org/2000/svg','image');
+      image.setAttribute('class','garment');
+      image.setAttribute('href',item.src);
+      image.setAttribute('width',String(41*w));
+      image.setAttribute('height',String(20.5*w));
+      image.setAttribute('x',String(130+41*x-w*20.5));
+      image.setAttribute('y',String(102-41*y-w*10.25));
+      if(item.slot==='pack')head.prepend(image);else head.append(image);
+    }
+    this.request();
+  }
   setMuted(muted){
     this.muted=muted;
     if(muted)this.stopSpeech();
@@ -302,7 +323,7 @@ class StudyBit extends HTMLElement {
     star.style.background=['#ffad13','#00bbb7','#9262ff','#ff5a99'][Math.floor(Math.random()*4)];
     sky.append(star);
   }
-  celebrate({item,course,quote,cue,reward,recall,done,total,lectures,labs,next,advance,rest}){
+  celebrate({item,course,quote,cue,reward,equip,recall,done,total,lectures,labs,next,advance,rest}){
     if(this.hidden||document.hidden||this.win?.open)return;
     this.activity();
     this.settle();
@@ -339,7 +360,12 @@ class StudyBit extends HTMLElement {
     win.querySelector('h2').textContent=item.title;
     message.textContent='“'+quote+'”';
     const badge=win.querySelector('p.bit-reward');
-    if(reward){badge.textContent='Unlocked · '+reward;badge.removeAttribute('hidden')}
+    if(reward){
+      const button=document.createElement('button');
+      button.textContent='Unlocked · '+reward+' →';
+      button.onclick=equip;
+      badge.append(button);badge.removeAttribute('hidden');
+    }
     const quiz=/** @type {HTMLButtonElement} */(win.querySelector('.quick-recall'));
     quiz.hidden=!lecture;
     quiz.onclick=()=>{this.landLap();this.stopSpeech();recall()};
@@ -453,7 +479,7 @@ class StudyBit extends HTMLElement {
       };
       this.dismissTimer=setTimeout(close,timeout);
     }
-    this.speak(cue);
+    if(cue)this.speak(cue);
     this.messageScroll=scrollY;
     this.positionPanel();
     this.request();

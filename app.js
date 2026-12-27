@@ -4,16 +4,17 @@ function one(selector) { return /** @type {T} */ (document.querySelector(selecto
 /** @param {string} selector */
 function all(selector) { return /** @type {NodeListOf<HTMLElement>} */(document.querySelectorAll(selector)); }
 const tasks = /** @type {Record<string,string[]>} */ (window['courseTasks']);
+import {guest} from './cloud.js';
 import {base,sitePath} from './paths.js';
 import { data,events,read,put,write } from './store.js';
 const {course,lecture} = document.body.dataset;
-if (course && lecture) write('resume',{id:course,url:location.pathname.slice(base.length)},false);
+if (!guest && course && lecture) write('resume',{id:course,url:location.pathname.slice(base.length)},false);
 const catalogItems=window['studyCatalog'].tasks;
 const checkboxes = /** @type {NodeListOf<HTMLInputElement>} */(document.querySelectorAll('input[data-task]'));
 function refresh() {
   for (const box of checkboxes) {
     box.checked=!!data.completions[box.dataset.task]?.done;
-    box.disabled=false;
+    box.disabled=guest;
     const label=box.closest('.mark')?.querySelector(':scope > span');
     if (label) label.textContent=box.checked?'Completed':'Mark as complete';
   }

@@ -1,4 +1,4 @@
-export const buckets=['sessions','completions','plans','settings','positions','resume','timers','books','recall'];
+export const buckets=['sessions','completions','plans','settings','positions','resume','timers','books','recall','outfit','documents','mappings','reminders'];
 export const kinds={lecture:'Lectures',labs:'Labs',assignments:'Assignments',readings:'Readings',papers:'Papers',independent:'Independent study',debugging:'Debugging'};
 const idOK=s=>typeof s==='string' && /^[\w][\w.:-]{0,149}$/.test(s) && !Object.hasOwn(Object.prototype,s) && s!=='prototype';
 const time=ms=>Number.isSafeInteger(ms)&&ms>=946684800000&&ms<4102444800000;
@@ -8,8 +8,16 @@ export function valid(bucket,r,now=Date.now()){
   if(!buckets.includes(bucket)||!r||!idOK(r.id)||!Number.isSafeInteger(r.updated)||r.updated<0||r.updated>now+300000)return false;
   if(r.url!=null && (typeof r.url!=='string'||!/^\/(?!\/)[a-zA-Z0-9/._?&#=:%+-]*$/.test(r.url)||r.url.length>600))return false;
   if(r.title!=null && (typeof r.title!=='string'||r.title.length>550))return false;
-  if(r.deleted===true)return bucket!=='settings';
+  if(r.deleted===true)return bucket!=='settings'&&Object.keys(r).every(k=>['id','deleted','updated'].includes(k));
+  const hash=k=>typeof k==='string'&&/^[a-f0-9]{64}$/.test(k);
+  const clock=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+  if(bucket==='reminders')return r.id==='main'&&clock(r.start)&&clock(r.end)&&['daily','missed','lecture','weekly','award'].every(k=>typeof r[k]==='boolean');
+  if(bucket==='outfit')return r.id==='main'&&Array.isArray(r.ids)&&r.ids.length<=7&&r.ids.every(idOK);
+  if(bucket==='documents')return hash(r.id)&&typeof r.title==='string'&&limit(r.pages,100000)&&limit(r.size,50000000);
+  if(bucket==='mappings')return hash(r.document)&&limit(r.page,100000)&&limit(r.end,100000)&&r.end>=r.page&&r.verified===true;
   if(bucket==='settings'){
+    if(r.goalHistory!=null&&(!Array.isArray(r.goalHistory)||!r.goalHistory.every(t=>t&&typeof t.day==='string'&&limit(t.minutes,1440))))return false;
+    if(!clock(r.time)||typeof r.zone!=='string'||!limit(r.weekly,10080))return false;
     try{new Intl.DateTimeFormat('en',{timeZone:r.zone});}catch{return false}
     return r.id==='main' && typeof r.zone==='string' && time(r.since) && days(r.days)
       && limit(r.daily,1440)&&limit(r.weekly,10080)

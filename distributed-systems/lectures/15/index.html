@@ -5,7 +5,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="../../../segfault.svg"><link rel="preload" href="../../../source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../bit-icons/apple-180.png"><meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../../study.css"><link rel="stylesheet" href="../../../bit.css">
+<link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../../account.css"><link rel="stylesheet" href="../../../study.css"><link rel="stylesheet" href="../../../bit.css">
 
 <script src="../../../progress.js"></script><script type="module" src="../../../study.js"></script>
 </head><body data-course="mit6824" data-lecture="15">
@@ -27,12 +27,12 @@
       <p class="nav-label">Other courses</p>
       <a href="../../../missing-semester/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3.5 3L6 15m6 0h5"/></svg>Engineering Tools &amp; Practices</a><a href="../../../computer-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx=".5"/><path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"/></svg>Computer Systems</a><a href="../../../operating-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>Operating Systems</a><a href="../../../database-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.5"/><path d="M3.5 5.5v13c0 4.6 17 4.6 17 0v-13m-17 6.5c0 4.6 17 4.6 17 0"/></svg>Database Systems</a><a href="../../../computer-networking/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0"/></svg>Computer Networking</a>
     </nav>
-    <div class="aside-bottom"><a href="../../../about/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>About Segfault</a></div>
+    <div class="aside-bottom"><a href="../../../account/" id="account-link"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Account</a><a href="../../../about/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>About Segfault</a></div>
   </aside>
 <main tabindex="-1" id="main"><div class="inner lesson">
 <div id="storage-warning" role="status" hidden>Browser storage is unavailable. Changes will last only on this page.</div>
 <div id="offline-note" class="note" hidden>Offline · Study records stay on this device. Videos and external resources need an internet connection.</div>
-<div id="running" hidden></div>
+<div class="sync-line" hidden><button id="sync-status" title="Retry synchronization"></button></div><div id="migration" hidden></div><div id="running" hidden></div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../../../">All courses</a><span>/</span><a href="../../../distributed-systems/">Distributed Systems</a><span>/</span><a href="../../../distributed-systems/lectures/">Lectures</a></nav><div class="kicker">Lecture 15</div>
     <h1>Big Data: Spark</h1>
     <p class="lead">Follow the move from MapReduce to Spark’s dataflow model and see why resilient distributed datasets suit iterative workloads.</p>
@@ -62,17 +62,21 @@
     <section><h2 class="section-title">Research papers</h2>
     <ul class="items"><li><div>
     <a href="http://nil.csail.mit.edu/6.824/2020/papers/zaharia-spark.pdf" target="_blank" rel="noopener noreferrer">Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing (2012)</a><p>Assigned reading for this session.</p>
+    <div class="private-book" data-book="mit6824:papers-74885d45a4a60e"></div>
     <div class="resource-options"><button type="button" data-time="mit6824:papers-74885d45a4a60e" aria-label="Study timer for Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing (2012)">Study timer</button></div></div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing (2012)" data-task="mit6824:papers-74885d45a4a60e"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li></ul></section><section><h2 class="section-title">Assignments</h2>
     <ul class="items"><li><div>
     <a href="http://nil.csail.mit.edu/6.824/2020/questions.html?q=q-spark&amp;lec=15" target="_blank" rel="noopener noreferrer">Lecture 15 · Big Data: Spark discussion question</a><p>Answer MIT’s prompt and write one question of your own.</p>
+    
     <div class="resource-options"><button type="button" data-time="mit6824:assignments-c56ec135658703" aria-label="Study timer for Lecture 15 · Big Data: Spark discussion question">Study timer</button></div></div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Lecture 15 · Big Data: Spark discussion question" data-task="mit6824:assignments-c56ec135658703"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li></ul></section><section><h2 class="section-title">Slides, notes & files</h2>
     <ul class="items"><li><div>
     <a href="http://nil.csail.mit.edu/6.824/2020/notes/l-spark.txt" target="_blank" rel="noopener noreferrer">Lecture notes</a>
+    
     </div>
     </li><li><div>
     <a href="http://nil.csail.mit.edu/6.824/2020/papers/spark-faq.txt" target="_blank" rel="noopener noreferrer">Reading FAQ</a>
+    
     </div>
     </li></ul></section>
     <nav class="steps" aria-label="Lecture navigation"><a href="../../../distributed-systems/lectures/14/"><small>Previous · 14</small>Optimistic Concurrency Control</a><a href="../../../distributed-systems/lectures/16/"><small>Next · 16</small>Cache Consistency: Memcached at Facebook</a></nav>

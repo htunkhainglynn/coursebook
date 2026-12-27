@@ -1,3 +1,4 @@
+import {collection} from './wardrobe.js';
 import {data,write} from './store.js';
 import {dayKey,addDays} from './activity.js';
 import {cardsFor,rateCard,reviewQueue,weekReport,intervals} from './learning.js';
@@ -177,22 +178,7 @@ function pixel(key){
 }
 export function wardrobe(awards,bit,wear){
   const dialog=sheet('Nerdy achievements');
-  const body=$('.practice-body',dialog);
-  body.innerHTML=`<p class="study-caption">Select an unlocked accessory for Bit. Select it again to take it off.</p>
-    <div class="trophies">${awards.map(a=>`<button data-wear="${a.id}" ${a.earned?'':'disabled'}>
-      <span class="pixel">${pixel(a.id)}</span>
-      <span>${a.name}<small>${a.goal}</small></span>
-      <span>${a.earned?a.wear:'Locked'}</span></button>`).join('')}</div>
-    <p class="study-caption" role="status"></p>
-    <p class="study-caption">Double-click Bit for a backflip, or drag Bit quickly from side to side for a surprise.</p>`;
-  const buttons=body.querySelectorAll('button:enabled');
-  const mark=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(bit.dataset.wear===b.dataset.wear)));
-  mark();
-  buttons.forEach(b=>b.onclick=()=>{
-    const id=b.dataset.wear===bit.dataset.wear?'':b.dataset.wear;
-    wear(id);mark();
-    $('[role=status]',body).textContent=id?'Bit is wearing '+b.lastElementChild.textContent.toLowerCase()+'.':'Back to Bit’s original look.';
-  });
+  collection(dialog,awards,bit,wear);
 }
 
 export function studyShelf(el,stats,next,awards,bit,wear){
@@ -201,7 +187,7 @@ export function studyShelf(el,stats,next,awards,bit,wear){
     later.length?'Next review · '+dateLabel(data.recall[later[0].id].due):'No reviews due';
   const tile=(icon,title,detail)=>`<button><span class="pixel">${pixel(icon)}</span><span>${title}<small>${detail}</small></span></button>`;
   el.innerHTML=tile('recall','Quick recall',summary)+tile('week','Weekly retrospective',dateLabel(stats.weekStart)+' – '+dateLabel(addDays(stats.weekStart,6)))+
-    tile('crown','Nerdy achievements',awards.filter(a=>a.earned).length+' of 5 unlocked');
+    tile('crown','Nerdy achievements',awards.filter(a=>a.earned).length+' of '+awards.length+' unlocked');
   const [recall,week,badges]=el.querySelectorAll('button');
   recall.onclick=reviews;
   week.onclick=()=>retrospective(stats,next);

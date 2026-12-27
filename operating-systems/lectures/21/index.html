@@ -5,7 +5,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="../../../segfault.svg"><link rel="preload" href="../../../source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="../../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../../bit-icons/apple-180.png"><meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../../study.css"><link rel="stylesheet" href="../../../bit.css">
+<link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../../account.css"><link rel="stylesheet" href="../../../study.css"><link rel="stylesheet" href="../../../bit.css">
 
 <script src="../../../progress.js"></script><script type="module" src="../../../study.js"></script>
 </head><body data-course="cs162" data-lecture="21">
@@ -27,12 +27,12 @@
       <p class="nav-label">Other courses</p>
       <a href="../../../missing-semester/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3.5 3L6 15m6 0h5"/></svg>Engineering Tools &amp; Practices</a><a href="../../../computer-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx=".5"/><path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"/></svg>Computer Systems</a><a href="../../../database-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.5"/><path d="M3.5 5.5v13c0 4.6 17 4.6 17 0v-13m-17 6.5c0 4.6 17 4.6 17 0"/></svg>Database Systems</a><a href="../../../computer-networking/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0"/></svg>Computer Networking</a><a href="../../../distributed-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></svg>Distributed Systems</a>
     </nav>
-    <div class="aside-bottom"><a href="../../../about/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>About Segfault</a></div>
+    <div class="aside-bottom"><a href="../../../account/" id="account-link"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Account</a><a href="../../../about/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>About Segfault</a></div>
   </aside>
 <main tabindex="-1" id="main"><div class="inner lesson">
 <div id="storage-warning" role="status" hidden>Browser storage is unavailable. Changes will last only on this page.</div>
 <div id="offline-note" class="note" hidden>Offline · Study records stay on this device. Videos and external resources need an internet connection.</div>
-<div id="running" hidden></div>
+<div class="sync-line" hidden><button id="sync-status" title="Retry synchronization"></button></div><div id="migration" hidden></div><div id="running" hidden></div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../../../">All courses</a><span>/</span><a href="../../../operating-systems/">Operating Systems</a><span>/</span><a href="../../../operating-systems/lectures/">Lectures</a></nav><div class="kicker">Lecture 21</div>
     <h1>Filesystems 3: Case Studies (Con't), Buffering, Reliability, and Transactions</h1>
     <p class="lead">Examine why buffering complicates recovery after a crash and how transactions can keep file updates consistent.</p>
@@ -62,17 +62,21 @@
     <section><h2 class="section-title">Assigned readings</h2>
     <ul class="items"><li><div>
     Operating Systems: Principles and Practice, 2nd edition<p class="pages"><strong>pp. 589–640</strong> · Chapter 14</p>
+    <div class="private-book" data-book="cs162:readings-ad364e9221a6d5"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Anderson &amp; Dahlin · Chapter 14" data-task="cs162:readings-ad364e9221a6d5"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li><div>
     <a href="https://pages.cs.wisc.edu/~remzi/OSTEP/dist-nfs.pdf" target="_blank" rel="noopener noreferrer">Operating Systems: Three Easy Pieces</a><p class="pages"><strong>PDF pp. 1–18</strong> · Sun’s Network File System (NFS)</p>
+    <div class="private-book" data-book="cs162:readings-1f79c0fa5a6eaf"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Three Easy Pieces · Sun’s Network File System (NFS)" data-task="cs162:readings-1f79c0fa5a6eaf"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li></ul></section><section><h2 class="section-title">Assignments</h2>
     <ul class="items"><li><div>
     <a href="https://web.archive.org/web/20201211005525/https://cs162.org/static/homeworks/homework6.pdf" target="_blank" rel="noopener noreferrer">Homework 6 · Memory</a><p>Released November 14, 2020. Archived PDF.</p>
+    
     <div class="resource-options"><button type="button" data-time="cs162:assignments-23ae129d5b0963" aria-label="Study timer for Homework 6 · Memory">Study timer</button></div></div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Homework 6 · Memory" data-task="cs162:assignments-23ae129d5b0963"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li></ul></section><section><h2 class="section-title">Slides, notes & files</h2>
     <ul class="items"><li><div>
     <a href="https://web.archive.org/web/20201213075249/https://cs162.org/static/lectures/21.pdf" target="_blank" rel="noopener noreferrer">Lecture slides (PDF)</a><p>UC Berkeley · Fall 2020 archive</p>
+    
     </div>
     </li></ul></section>
     <nav class="steps" aria-label="Lecture navigation"><a href="../../../operating-systems/lectures/20/"><small>Previous · 20</small>Filesystems 2: Filesystem Design (Con't), Filesystem Case Studies</a><a href="../../../operating-systems/lectures/22/"><small>Next · 22</small>Transactions (Con't), End-to-End Arguments, Distributed Decision Making</a></nav>

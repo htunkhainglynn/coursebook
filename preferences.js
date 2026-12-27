@@ -1,3 +1,4 @@
+import {user} from './cloud.js';
 export function preferences(el,{settings,save,muted}) {
   el.innerHTML=`<form class="study-preferences">
     <label>Daily goal <span><input name="daily" type="number" min="1" max="1440" required> min</span></label>
@@ -20,7 +21,7 @@ export function preferences(el,{settings,save,muted}) {
     try {
       save({daily:field('daily').valueAsNumber,weekly:field('weekly').valueAsNumber,
         showBit:mode!=='hidden',motion:mode,flight:mode==='full'},field('voice').value==='off');
-      status.textContent='Saved in this browser';
+      status.textContent=user?'Saved · Syncing changes':'Saved in this browser';
     } catch(error){status.textContent=error.message}
   };
 }

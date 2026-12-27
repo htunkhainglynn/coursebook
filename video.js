@@ -1,4 +1,5 @@
 import { data,write,events,localKey,read,put } from './store.js';
+import { guest } from './cloud.js';
 import { playbackDelta } from './activity.js';
 
 const tab=crypto.randomUUID();
@@ -63,6 +64,7 @@ export function readyVideo(player){
 }
 export function videoState(player,state){
   youtube=player;
+  if(guest)return;
   if(state===1){clearInterval(interval);sample();interval=setInterval(sample,1000)}
   else if(state!==3){stopVideo()}
   else{clearInterval(interval);previous=null;if(session)store();announce('buffering')}

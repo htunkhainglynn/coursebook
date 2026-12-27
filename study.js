@@ -5,7 +5,12 @@ import { events,data,backup,restore,write,read,put,localKey } from './store.js';
 import { sitePath } from './paths.js';
 import { $,tasks,names,renderTimer,connectTimer,toggleTimer,setTimerItem,active,timerKind,clock } from './timer.js';
 import { dashboard } from './dashboard.js';
-import { achievements,memory } from './learning.js';
+import {evaluate,outfit} from './awards.js';
+import {user,guest} from './cloud.js';
+import {account} from './account.js';
+import {library} from './library.js';
+import {awardsKey} from './store.js';
+import {memory} from './learning.js';
 import { quickRecall,studyShelf,wardrobe } from './practice.js';
 import { preferences } from './preferences.js';
 
@@ -31,20 +36,34 @@ function mood(){
   return !stats.todayMs&&now<data.settings.time?'waiting':'idle';
 }
 const bit=$('study-bit');
-const outfit=localKey('bit-wear');
-let awards=achievements(stats,data.completions,window['courseTasks']);
+account();library();
+if($('#account'))new ResizeObserver(()=>bit.position()).observe($('#main .inner'));
+const oldWear=localKey('bit-wear');
+function earned(){
+  const saved=JSON.parse(read(awardsKey)||'{}');
+  const awards=evaluate(stats,data,saved);
+  const fresh=awards.filter(a=>a.earned&&!a.at);
+  const now=Date.now();
+  for(const item of fresh){item.at=now;saved[item.id]={at:now}}
+  if(fresh.length&&!user)put(awardsKey,JSON.stringify(saved));
+  return awards;
+}
+let awards=earned();
 let unlocked=[];
+function available(ids){
+  return outfit(ids,new Set(awards.filter(a=>a.earned).map(a=>a.id)));
+}
 function dress(){
-  const choice=read(outfit);
-  bit.dataset.wear=awards.some(a=>a.earned&&a.id===choice)?choice:'';
-  bit.request();
+  const saved=data.outfit.main;
+  const ids=saved?.ids||[read(oldWear)];
+  bit.dress(available(ids));
 }
 function wear(id){
-  put(outfit,id||null);
-  dress();
+  const ids=(bit.dataset.wear||'').split(' ').filter(Boolean);
+  const next=!id?[]:ids.includes(id)?ids.filter(k=>k!==id):[...ids,id];
+  write('outfit',{id:'main',ids:available(next)});
   bit.react('hug');
 }
-addEventListener('storage',e=>{if(e.key===outfit)dress()});
 let recall;
 if(target?.kind==='lecture'&&$('.lecture-tools')){
   recall=document.createElement('button');
@@ -55,7 +74,7 @@ if(target?.kind==='lecture'&&$('.lecture-tools')){
 }
 connectTimer(bit);
 const muteKey=localKey('bit-muted');
-const restoreMute=()=>bit.setMuted(read(muteKey)==='1');
+const restoreMute=()=>bit.setMuted(data.settings.muted??(read(muteKey)==='1'));
 restoreMute();
 addEventListener('storage',e=>{if(e.key===muteKey)restoreMute()});
 const stretchKey=localKey('last-stretch');
@@ -99,9 +118,9 @@ function render(){
   const before=stats;
   stats=activity(data);
   const previousAwards=awards;
-  awards=achievements(stats,data.completions,window['courseTasks']);
+  awards=earned();
   unlocked=awards.filter((a,i)=>a.earned&&!previousAwards[i].earned);
-  dress();
+  dress();restoreMute();
   if(recall)recall.hidden=!data.completions[target.task]?.done;
   if($('#dashboard')){
     dashboard($('#dashboard'),stats);
@@ -112,6 +131,16 @@ function render(){
   else if(stats.dailyMet&&!before.dailyMet)react('daily');
 }
 events.addEventListener('change',render);
+events.addEventListener('local-change',()=>{
+  const fresh=unlocked;
+  queueMicrotask(()=>{
+    if(!fresh.length||bit.hidden||bit.win?.open||document.hidden||$('dialog[open]'))return;
+    bit.react('lecture',2200);
+    bit.say(fresh[0].name+' · '+fresh[0].description+'. You earned '+fresh[0].wear+'!',{
+      label:'See rewards',run:()=>wardrobe(awards,bit,wear),timeout:11000
+    });
+  });
+});
 const cheers={
   lecture:[
     ['lecture', 'Lecture complete! Tiny high five!'],
@@ -142,6 +171,7 @@ function cheer(item){
   bit.celebrate({
     item,course:names[item.course],cue,quote,...summary,
     reward:unlocked.map(a=>a.name+' · '+a.wear).join(' + '),
+    equip:()=>wardrobe(awards,bit,wear),
     recall:()=>quickRecall(item),
     advance:()=>location.assign(sitePath(summary.next?.url||'/dashboard/')),
     rest:()=>{
@@ -159,11 +189,6 @@ events.addEventListener('finish',e=>{
   else if(t.kind==='labs')react('lab-completed');
   if(bit.hidden)return;
   if(t.kind==='lecture'||t.kind==='labs')cheer(t);
-  else if(unlocked.length&&!document.hidden&&!$('dialog[open]')){
-    bit.say('Unlocked · '+unlocked.map(a=>a.name).join(' + '),{
-      label:'See rewards',run:()=>wardrobe(awards,bit,wear),timeout:10000
-    });
-  }
 });
 function videoNote(st){
   const note=$('#video-note');
@@ -181,8 +206,21 @@ events.addEventListener('video',e=>{
   bits();videoNote(st);
 });
 render();
+if($('#dashboard')){
+  const navigation=/** @type {PerformanceNavigationTiming} */(performance.getEntriesByType('navigation')[0]);
+  if(navigation?.type==='reload'&&history.state?.offset&&!scrollY)scrollTo(0,history.state.offset);
+  addEventListener('pagehide',()=>history.replaceState({...history.state,offset:scrollY},''));
+}
 function greet(){
   if(bit.hidden||!bit.panel.hidden)return;
+  if($('#account')||guest){bit.react('wave');return}
+  const notice=new URLSearchParams(location.search).get('bit');
+  if(notice){
+    bit.react(notice==='award'?'lecture':'wave',2300);
+    bit.say(notice==='weekly'?'Your weekly retrospective is ready.':'Welcome back! Ready to study?',{timeout:7000});
+    history.replaceState(null,'',location.pathname);
+    return;
+  }
   const key=localKey('greeted');
   try{
     if(sessionStorage.getItem(key))return;
@@ -218,14 +256,18 @@ if($('#dashboard')){
 }
 if($('#preferences')){
   const save=(changes,muted)=>{
-    const next={...data.settings,...changes};
+    const next={...data.settings,...changes,muted};
+    if(data.settings.daily!==changes.daily){
+      const old=data.settings.goalHistory||[{day:'1900-01-01',minutes:data.settings.daily}];
+      next.goalHistory=[...old.filter(r=>r.day<stats.today),{day:stats.today,minutes:changes.daily}];
+    }
     delete next.push;
     write('settings',next);
     put(muteKey,muted?'1':null);
     bit.setMuted(muted);
   };
   preferences($('#preferences'),{settings:data.settings,save,muted:bit.muted});
-  $('#history-tools').innerHTML=`<p class="study-caption">Progress stays in this browser. Export a copy to move it to another device.</p>
+  $('#history-tools').innerHTML=`<p class="study-caption">${user?'This account syncs learning records across devices.':'Progress stays in this browser. Export a copy to move it to another device.'}</p>
     <div class="tools"><button class="plain" id="export">Export history</button><label class="plain">Restore history <input type="file" id="import" accept="application/json"></label></div><p role="status" id="restore-status"></p>`;
   $('#export').onclick=()=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(backup())],{type:'application/json'}));a.download='segfault-'+stats.today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);

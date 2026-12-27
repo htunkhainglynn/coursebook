@@ -1,8 +1,8 @@
 /// <reference lib="webworker" />
 const worker=/** @type {ServiceWorkerGlobalScope} */(/** @type {unknown} */(self));
-const VERSION='edf629e404b17fb';
+const VERSION='419fe3afa1d1283';
 const root=new URL(worker.registration.scope).pathname;
-const PRECACHE=["/","/dashboard/","/settings/","/readings/","/activity.js","/app.js","/bit-flight.js","/bit-icons/apple-180.png","/bit-icons/icon-192.png","/bit-icons/icon-512.png","/bit-icons/maskable-512.png","/bit.css","/bit.js","/calendar.css","/calendar.js","/dashboard.js","/inter.woff2","/learning.js","/manifest.webmanifest","/paths.js","/player.js","/practice.js","/preferences.css","/preferences.js","/progress.js","/questions.js","/search.json","/segfault.svg","/source-serif-4.woff2","/store.js","/study.css","/study.js","/style.css","/timer.js","/validate.js","/video.js"].map(path=>root+path.slice(1));
+const PRECACHE=["/","/dashboard/","/settings/","/readings/","/account/","/account.css","/account.js","/activity.js","/app.js","/awards.js","/bit-flight.js","/bit-icons/apple-180.png","/bit-icons/icon-192.png","/bit-icons/icon-512.png","/bit-icons/maskable-512.png","/bit.css","/bit.js","/calendar.css","/calendar.js","/cloud.js","/dashboard.js","/deployment.js","/gear.js","/inter.woff2","/learning.js","/library.js","/manifest.webmanifest","/original.js","/paths.js","/player.js","/practice.js","/preferences.css","/preferences.js","/progress.js","/questions.js","/reminders.js","/search.json","/segfault.svg","/source-serif-4.woff2","/store.js","/study.css","/study.js","/style.css","/supabase-sdk.js","/timer.js","/validate.js","/video.js","/wardrobe.js"].map(path=>root+path.slice(1));
 const cachePrefix='segfault-public-'+root+'-';
 const cacheName=cachePrefix+VERSION;
 const publicPaths=new Set(PRECACHE);
@@ -35,8 +35,6 @@ worker.addEventListener('install',event=>{
 
 worker.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
-    // Retire subscriptions created on this device by previous versions.
-    try { await (await worker.registration.pushManager?.getSubscription())?.unsubscribe(); } catch { /* Unsupported or offline. */ }
     const cache=await caches.open(cacheName);
     for (const name of await caches.keys()) {
       if (name===cacheName || !name.startsWith(cachePrefix)) continue;
@@ -62,7 +60,7 @@ worker.addEventListener('fetch',event=>{
   const request=event.request;
   if (request.method!=='GET' || request.headers.has('range')) return;
   const url=new URL(request.url);
-  if (url.origin!==originURL || !url.pathname.startsWith(root) || url.pathname.startsWith(root+'api/')) return;
+  if (url.searchParams.has('code')||url.pathname.startsWith(root+'auth/')||url.pathname.startsWith(root+'library/')||url.origin!==originURL || !url.pathname.startsWith(root) || url.pathname.startsWith(root+'api/')) return;
   const navigation=request.mode==='navigate' && pagePath(url.pathname);
   if (!navigation && !publicPaths.has(url.pathname)) return;
   if (url.search && !navigation) return;
@@ -82,4 +80,17 @@ worker.addEventListener('fetch',event=>{
         :Response.error());
     }
   })());
+});
+
+worker.addEventListener('push',event=>{
+  const msg=event.data?.json();
+  if(!['daily','missed','lecture','weekly','award','test'].includes(msg?.kind))return;
+  event.waitUntil(worker.registration.showNotification(msg.title,{
+    body:msg.body,icon:root+'bit-icons/icon-192.png',tag:'bit-'+msg.kind,data:{kind:msg.kind}
+  }));
+});
+worker.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  const kind=event.notification.data?.kind||'daily';
+  event.waitUntil(worker.clients.openWindow(root+'dashboard/?bit='+encodeURIComponent(kind)));
 });

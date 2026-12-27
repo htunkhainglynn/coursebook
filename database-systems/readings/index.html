@@ -5,7 +5,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="../../segfault.svg"><link rel="preload" href="../../source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../bit-icons/apple-180.png"><meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../study.css"><link rel="stylesheet" href="../../bit.css">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../account.css"><link rel="stylesheet" href="../../study.css"><link rel="stylesheet" href="../../bit.css">
 
 <script src="../../progress.js"></script><script type="module" src="../../study.js"></script>
 </head><body data-course="15445" data-lecture="">
@@ -27,81 +27,104 @@
       <p class="nav-label">Other courses</p>
       <a href="../../missing-semester/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3.5 3L6 15m6 0h5"/></svg>Engineering Tools &amp; Practices</a><a href="../../computer-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx=".5"/><path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"/></svg>Computer Systems</a><a href="../../operating-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>Operating Systems</a><a href="../../computer-networking/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0"/></svg>Computer Networking</a><a href="../../distributed-systems/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></svg>Distributed Systems</a>
     </nav>
-    <div class="aside-bottom"><a href="../../about/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>About Segfault</a></div>
+    <div class="aside-bottom"><a href="../../account/" id="account-link"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Account</a><a href="../../about/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>About Segfault</a></div>
   </aside>
 <main tabindex="-1" id="main"><div class="inner">
 <div id="storage-warning" role="status" hidden>Browser storage is unavailable. Changes will last only on this page.</div>
 <div id="offline-note" class="note" hidden>Offline · Study records stay on this device. Videos and external resources need an internet connection.</div>
-<div id="running" hidden></div>
+<div class="sync-line" hidden><button id="sync-status" title="Retry synchronization"></button></div><div id="migration" hidden></div><div id="running" hidden></div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">All courses</a><span>/</span><a href="../../database-systems/">Database Systems</a></nav><h1>Readings</h1><section>
     <h3 class="book-title">Database System Concepts, 7th edition</h3><ul class="items"><li id="15445-readings-44f3fd3e91d897"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/01/">Lecture 1</a></span><p class="pages"><strong>pp. 1–64</strong> · Chapters 1–2</p>
+    <div class="private-book" data-book="15445:readings-44f3fd3e91d897"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Chapters 1–2" data-task="15445:readings-44f3fd3e91d897"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-b4e67e81a582e9"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/02/">Lecture 2</a></span><p class="pages"><strong>pp. 65–237</strong> · Chapters 3–5</p>
+    <div class="private-book" data-book="15445:readings-b4e67e81a582e9"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Chapters 3–5" data-task="15445:readings-b4e67e81a582e9"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-0b3e412341ae71"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/03/">Lecture 3</a></span><p class="pages"><strong>pp. 559–570, 588–602</strong> · Sections 12.1–12.4, 13.2–13.3</p>
+    <div class="private-book" data-book="15445:readings-0b3e412341ae71"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 12.1–12.4, 13.2–13.3" data-task="15445:readings-0b3e412341ae71"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-2dd938f5283b4e"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/04/">Lecture 4</a></span><p class="pages"><strong>pp. 588–611</strong> · Sections 13.2–13.5</p>
+    <div class="private-book" data-book="15445:readings-2dd938f5283b4e"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 13.2–13.5" data-task="15445:readings-2dd938f5283b4e"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-b3aab48ea368ac"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/05/">Lecture 5</a></span><p class="pages"><strong>pp. 665–670 (within 14.8), 1176–1182</strong> · Sections 14.8.1, 24.2</p>
+    <div class="private-book" data-book="15445:readings-b3aab48ea368ac"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 14.8.1, 24.2" data-task="15445:readings-b3aab48ea368ac"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-e3809a9fe1317b"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/06/">Lecture 6</a></span><p class="pages"><strong>pp. 521–527, 611–615</strong> · Sections 11.2, 13.6</p>
+    <div class="private-book" data-book="15445:readings-e3809a9fe1317b"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 11.2, 13.6" data-task="15445:readings-e3809a9fe1317b"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-422a2248e2c4d2"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/07/">Lecture 7</a></span><p class="pages"><strong>pp. 658–661, 1190–1203</strong> · Sections 14.5, 24.5</p>
+    <div class="private-book" data-book="15445:readings-422a2248e2c4d2"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 14.5, 24.5" data-task="15445:readings-422a2248e2c4d2"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-04c6c5c9a09320"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/08/">Lecture 8</a></span><p class="pages"><strong>pp. 623–658</strong> · Sections 14.1–14.4</p>
+    <div class="private-book" data-book="15445:readings-04c6c5c9a09320"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 14.1–14.4" data-task="15445:readings-04c6c5c9a09320"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-87e72811cdeb26"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/09/">Lecture 9</a></span><p class="pages"><strong>pp. 623–658, 1175–1176</strong> · Sections 14.1–14.4, 24.1</p>
+    <div class="private-book" data-book="15445:readings-87e72811cdeb26"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 14.1–14.4, 24.1" data-task="15445:readings-87e72811cdeb26"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-7380dee76e1f23"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/10/">Lecture 10</a></span><p class="pages"><strong>pp. 883–894 (within 18.10)</strong> · Section 18.10.2</p>
+    <div class="private-book" data-book="15445:readings-7380dee76e1f23"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Section 18.10.2" data-task="15445:readings-7380dee76e1f23"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-725b90df76c4ef"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/11/">Lecture 11</a></span><p class="pages"><strong>pp. 701–719</strong> · Sections 15.4–15.5</p>
+    <div class="private-book" data-book="15445:readings-725b90df76c4ef"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 15.4–15.5" data-task="15445:readings-725b90df76c4ef"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-d452707b4bd62f"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/12/">Lecture 12</a></span><p class="pages"><strong>pp. 701–724</strong> · Sections 15.4–15.6</p>
+    <div class="private-book" data-book="15445:readings-d452707b4bd62f"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 15.4–15.6" data-task="15445:readings-d452707b4bd62f"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-89b982e59c0043"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/13/">Lecture 13</a></span><p class="pages"><strong>pp. 689–701, 724–731</strong> · Sections 15.1–15.3, 15.7</p>
+    <div class="private-book" data-book="15445:readings-89b982e59c0043"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 15.1–15.3, 15.7" data-task="15445:readings-89b982e59c0043"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-3684e9c35340b4"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/14/">Lecture 14</a></span><p class="pages"><strong>pp. 1039–1093</strong> · Chapter 22</p>
+    <div class="private-book" data-book="15445:readings-3684e9c35340b4"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Chapter 22" data-task="15445:readings-3684e9c35340b4"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-bc0b97642c9e43"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/15/">Lecture 15</a> · <a href="../../database-systems/lectures/16/">Lecture 16</a></span><p class="pages"><strong>pp. 743–794</strong> · Chapter 16</p>
+    <div class="private-book" data-book="15445:readings-bc0b97642c9e43"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Chapter 16" data-task="15445:readings-bc0b97642c9e43"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-60b78fee556382"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/17/">Lecture 17</a></span><p class="pages"><strong>pp. 835–904</strong> · Chapter 18</p>
+    <div class="private-book" data-book="15445:readings-60b78fee556382"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Chapter 18" data-task="15445:readings-60b78fee556382"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-3694e45804758c"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/18/">Lecture 18</a></span><p class="pages"><strong>pp. 835–857, 880–883</strong> · Sections 18.1–18.3, 18.9</p>
+    <div class="private-book" data-book="15445:readings-3694e45804758c"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 18.1–18.3, 18.9" data-task="15445:readings-3694e45804758c"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-fe2ee2db83ac20"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/19/">Lecture 19</a></span><p class="pages"><strong>pp. 861–869</strong> · Sections 18.5–18.6</p>
+    <div class="private-book" data-book="15445:readings-fe2ee2db83ac20"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 18.5–18.6" data-task="15445:readings-fe2ee2db83ac20"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-c8b497b0c3e54c"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/20/">Lecture 20</a></span><p class="pages"><strong>pp. 869–880</strong> · Sections 18.7–18.8</p>
+    <div class="private-book" data-book="15445:readings-c8b497b0c3e54c"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 18.7–18.8" data-task="15445:readings-c8b497b0c3e54c"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-8e2718bae8f30f"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/21/">Lecture 21</a></span><p class="pages"><strong>pp. 907–941</strong> · Sections 19.1–19.8</p>
+    <div class="private-book" data-book="15445:readings-8e2718bae8f30f"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 19.1–19.8" data-task="15445:readings-8e2718bae8f30f"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-894fa4c6e4eb36"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/22/">Lecture 22</a></span><p class="pages"><strong>pp. 907–947</strong> · Sections 19.1–19.9</p>
+    <div class="private-book" data-book="15445:readings-894fa4c6e4eb36"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 19.1–19.9" data-task="15445:readings-894fa4c6e4eb36"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-1e88ad9f707c84"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/23/">Lecture 23</a></span><p class="pages"><strong>pp. 970–989, 1003–1036, 1098–1129</strong> · Sections 20.4–20.5, Chapter 21 and Sections 23.1–23.4</p>
+    <div class="private-book" data-book="15445:readings-1e88ad9f707c84"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 20.4–20.5, Chapter 21 and Sections 23.1–23.4" data-task="15445:readings-1e88ad9f707c84"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li><li id="15445-readings-8352c68a5d461c"><div class="chapter">
     <span class="references"><a href="../../database-systems/lectures/24/">Lecture 24</a></span><p class="pages"><strong>pp. 990–995, 1076–1086</strong> · Sections 20.7, 22.9</p>
+    <div class="private-book" data-book="15445:readings-8352c68a5d461c"></div>
     </div>
     <label class="check"><input type="checkbox" disabled aria-label="Complete Database System Concepts, 7th ed. · Sections 20.7, 22.9" data-task="15445:readings-8352c68a5d461c"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></span></label></li></ul>
     

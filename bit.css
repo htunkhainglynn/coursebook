@@ -248,13 +248,14 @@ html:has(.bit-win[open]){overflow:hidden}
 
 
 .outfit{display:none}
-study-bit[data-wear=glasses] .glasses,study-bit[data-wear=cap] .cap,study-bit[data-wear=crown] .crown,
-study-bit[data-wear=hoodie] .hoodie,study-bit[data-wear=phones] .phones,study-bit[data-studying] .phones,
+study-bit[data-wear~=glasses] .glasses,study-bit[data-wear~=cap] .cap,study-bit[data-wear~=crown] .crown,
+study-bit[data-wear~=hoodie] .hoodie,study-bit[data-wear~=phones] .phones,study-bit[data-studying] .phones,
 study-bit[data-studying]:not([data-air],[data-reaction]) .bit-tap .book{display:inline}
-study-bit[data-wear=phones] .phones{stroke:#e89516}
+study-bit[data-wear~=phones] .phones{stroke:#e89516}
 @keyframes bit-flip{0%{transform:perspective(350px) rotateX(0)}48%{transform:perspective(350px) translateY(-12%) rotateX(180deg)}100%{transform:perspective(350px) rotateX(360deg)}}
 @keyframes bit-dizzy{0%,100%{rotate:0deg}25%{rotate:16deg}75%{rotate:-16deg}}
 @media(prefers-reduced-motion:no-preference){
   study-bit[motion=full][data-reaction=flip] .bit-model svg{animation:bit-flip 1.15s ease-in-out}
   study-bit[motion=full][data-reaction=dizzy] .bit-model svg{animation:bit-dizzy .38s linear 5}
 }
+.bit-reward button{text-decoration:underline;text-underline-offset:3px}

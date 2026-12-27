@@ -1,0 +1,41 @@
+#account{max-width:590px;margin:3vh auto 0}
+#account .bit-home{width:224px;aspect-ratio:260/205;margin:8px auto}
+#account h2,#private-library h2{margin:26px 0 14px}
+.providers,.remind-form,#private-library form,.library-list{display:grid;gap:12px;margin:22px 0}
+.providers .action{justify-content:center;min-height:46px}
+#account details,#private-library details,#migration{margin:24px 0;border-block:1px solid var(--rule);padding:18px 0}
+#account summary,#private-library summary{cursor:pointer}
+#account label{min-width:0}
+#account input[type=checkbox],#private-library input[type=checkbox]{appearance:auto}
+.remind-form input,.remind-form select,.pdf-reader input,.pdf-reader select,.filter select{max-width:100%;padding:6px;border:1px solid var(--rule);border-radius:6px;font:inherit}
+#account .tools,.pdf-reader .tools{flex-wrap:wrap}
+#account .action,.pdf-reader .action{width:fit-content}
+#account [role=status],#private-library [role=status],.sync-line,.private-book{font-size:.86rem;color:#515159}
+.sync-line{text-align:right;margin-bottom:10px}
+.sync-line button:hover{text-decoration:underline}
+#migration ul{max-height:200px;overflow:auto}
+.private-book{margin-top:6px}
+.library-list p{margin:0}
+.pdf-reader canvas{display:block;width:100%;margin:20px 0;border:1px solid var(--rule)}
+.guest :is(.check,.mark,[data-time],#timer,.progress,#running,#video-note){display:none!important}
+.collection{width:min(94vw,630px)}
+.collection .practice-body{margin-top:6px}
+.fitting,.filter{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fitting{justify-content:flex-start;font-size:.9rem}
+.fitting canvas{width:min(42%,172px);height:auto}
+.fitting p{margin:6px 0}
+.filter{padding:12px 0;border-bottom:1px solid var(--rule);font-size:.85rem}
+.collection .trophies{overflow:auto;max-height:44dvh;overscroll-behavior:contain}
+.collection .trophies button{width:100%;min-height:78px}
+.trophies button[data-preview] span:last-child{color:#555}
+.token{width:60px;text-align:center;font-family:var(--mono);flex:none}
+.token svg{display:block;width:100%;height:auto}
+.collection .trophies button[aria-pressed=true]{background:#f4f4f5;border-color:#333}
+@media(max-width:600px){
+  .token{width:38px}
+  .filter select{max-width:144px}
+  .collection .trophies{max-height:41dvh}
+  #account .bit-home{display:none}
+  .fitting p{font-size:.8rem}
+  #private-library input{max-width:100%}
+}

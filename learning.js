@@ -29,25 +29,6 @@ export function reviewQueue(tasks,data,today){
   return {fresh,due:due.sort((a,b)=>byDate(a,b)||Number(!!data.recall[b.id].again)-Number(!!data.recall[a.id].again)),later:later.sort(byDate),learned};
 }
 
-export function achievements(stats,completions,requirements){
-  const complete=course=>requirements[course]?.length>0&&requirements[course].every(k=>completions[course+':'+k]?.done);
-  let run=0,best=0,last='';
-  for(const date of Object.keys(stats.days).sort()){
-    if(stats.days[date].status!=='active')continue;
-    run=last&&addDays(last,1)===date?run+1:1;
-    best=Math.max(best,run);
-    last=date;
-  }
-  const courses=Object.keys(requirements);
-  return [
-    {id:'glasses',name:'Hello, World!',goal:'Finish a lecture',wear:'Glasses',earned:stats.completed.lecture>0},
-    {id:'hoodie',name:'No Segfault',goal:'Finish a lab',wear:'Hoodie',earned:stats.completed.labs>0},
-    {id:'phones',name:'Cache Hit',goal:'Study 7 days in a row',wear:'Gold headphones',earned:best>=7},
-    {id:'cap',name:'Root Access',goal:'Finish Operating Systems',wear:'Graduation cap',earned:complete('cs162')},
-    {id:'crown',name:'Distributed Brain',goal:'Finish all six courses',wear:'Crown',earned:courses.length===6&&courses.every(complete)}
-  ];
-}
-
 export function weekReport(stats,start){
   const days=Array.from({length:7},(_,i)=>stats.days[addDays(start,i)]).filter(Boolean);
   const completed=days.flatMap(day=>day.completions);
