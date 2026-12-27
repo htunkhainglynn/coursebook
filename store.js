@@ -123,7 +123,7 @@ let running,delay;
 export const awardsKey=base+'earned';
 const status=document.getElementById('sync-status');
 function report(text){
-  if(status){status.parentElement.hidden=false;status.textContent=text}
+  if(status){status.parentElement.hidden=false;status.textContent=text;status.toggleAttribute('data-synced',text.startsWith('Synced'))}
 }
 function queueSync(){clearTimeout(delay);delay=setTimeout(sync,850)}
 function pending(){

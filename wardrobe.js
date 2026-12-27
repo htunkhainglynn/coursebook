@@ -1,4 +1,4 @@
-import {items,slots,outfit} from './awards.js';
+import {items,slots,outfit,outfitLimit} from './awards.js';
 import {original} from './original.js';
 import {sitePath} from './paths.js';
 import {events,data} from './store.js';
@@ -35,13 +35,104 @@ function evidence(item){
   return best?names[best.course]+' · '+best.completed+' / '+best.total+' '+kind:'';
 }
 
+// Keep rotation inside this fitting. The floating Bit and its saved outfit stay independent.
+function turntable(body,dialog,bit){
+  const canvas=$('canvas',body),still=$('.outfit-stage img',body),spin=$('[data-spin]',body);
+  const tau=2*Math.PI;
+  let draw,frame,drag,turn,yaw=0,ids=[],start=0;
+  function labelSpin(){
+    spin.textContent=turn?'Stop':bit.moving?'360°':'Turn';
+    spin.setAttribute('aria-label',turn?'Stop rotation':bit.moving?'Rotate Bit 360°':'Turn Bit 90°');
+  }
+  function render(time){
+    frame=0;
+    if(!dialog.open||!draw)return;
+    const move=bit.moving,t=move?time/1000:0;
+    if(turn){
+      const f=move?Math.min(1,Math.max(0,(time-turn.start)/1800)):1;
+      yaw=turn.from+tau*(.5-.5*Math.cos(Math.PI*f));
+      if(f===1){yaw=turn.from;turn=null;labelSpin()}
+    }
+    const phase=Math.min(1,Math.max(0,(time-start)/700));
+    draw(t,'idle',0,yaw+.055-(move?.07*Math.sin(t*1.39):0),false,0,0,move&&!drag&&!turn&&phase<1?'hug':'',phase,0,ids.join(' '),false);
+    if(move)frame=requestAnimationFrame(render);
+  }
+  const request=()=>{if(!frame)frame=requestAnimationFrame(render)};
+  function setAngle(radians){
+    turn=null;labelSpin();
+    yaw=((radians%tau)+tau)%tau;
+    canvas.setAttribute('aria-valuenow',String(Math.round(yaw*360/tau)%360));
+    request();
+  }
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,yaw};
+    setAngle(yaw);
+  };
+  canvas.onpointermove=e=>{
+    if(drag?.id===e.pointerId)setAngle(drag.yaw+(e.clientX-drag.x)*tau/canvas.clientWidth);
+  };
+  canvas.onlostpointercapture=()=>{drag=null};
+  canvas.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    setAngle(yaw+delta*(e.deltaMode===0?.009:.16));
+  },{passive:false});
+  canvas.onkeydown=e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey)return;
+    const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];
+    if(!delta&&e.key!=='Home'&&e.key!=='End')return;
+    e.preventDefault();
+    setAngle(delta?yaw+delta*tau/12:e.key==='End'?359*tau/360:0);
+  };
+  spin.onclick=()=>{
+    if(!bit.moving){setAngle(yaw+tau/4);return}
+    if(turn){setAngle(yaw);return}
+    turn={start:performance.now(),from:yaw};
+    labelSpin();
+    request();
+  };
+  const path='./bit-flight.js';
+  import(path).then(({model})=>{
+    if(!dialog.open)return;
+    draw=model(canvas);
+    if(!draw)return;
+    canvas.hidden=spin.hidden=false;still.hidden=true;
+    setAngle(0);
+  }).catch(()=>{ /* The locally rendered outfit photo stays available. */ });
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const changeMotion=()=>setAngle(yaw);
+  motion.addEventListener('change',changeMotion);
+  dialog.addEventListener('close',()=>{
+    cancelAnimationFrame(frame);
+    motion.removeEventListener('change',changeMotion);
+    draw?.dispose();
+  },{once:true});
+  return selection=>{
+    ids=selection;
+    start=performance.now();
+    if(draw)request();
+    else still.src=ids.length?picture(ids.at(-1)):sitePath('/bit-icons/icon-192.png');
+  };
+}
+
+
 export function collection(dialog,awards,bit,wear){
   const body=$('.practice-body',dialog);
   dialog.classList.add('collection');
   body.innerHTML=`<section class="fitting">
-    <div class="outfit-stage"><canvas aria-label="Bit’s outfit"></canvas><img alt="" hidden></div>
-    <div><strong>Bit’s wardrobe</strong><p role="status">Try on any reward. Tap an unlocked item to wear it.</p>
-    <button class="plain" data-reset>Reset outfit</button></div></section>
+    <div class="outfit-stage">
+      <canvas hidden role="slider" tabindex="0" aria-label="Rotate Bit" aria-description="Drag sideways, scroll, or use the arrow keys. Home faces forward." aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+      <img alt="Bit’s outfit" />
+      <button hidden data-spin title="Rotate Bit" aria-label="Rotate Bit 360°">360°</button>
+    </div>
+    <div class="outfit-tools"><strong>Bit’s wardrobe</strong> <span class="piece-count"></span>
+      <p role="status">Mix up to five pieces. Drag or scroll on Bit to turn.</p>
+      <div><button class="plain" data-clear hidden>Clear preview</button>
+      <button class="plain" data-reset>Reset outfit</button></div>
+    </div></section>
     <div class="filter"><select aria-label="Filter accessories">
      <option value="">All accessories</option><option value="earned">Unlocked</option>
      <option value="recent">Recently unlocked</option><option value="worn">Equipped</option>
@@ -50,27 +141,19 @@ export function collection(dialog,awards,bit,wear){
     </select><small></small></div>
     <div class="trophies"></div>`;
   const list=$('.trophies',dialog),filter=$('select',body),message=$('[role=status]',body);
-  const canvas=$('canvas',body),still=$('img',body);
   const worn=()=>bit.dataset.wear.split(' ').filter(Boolean);
-  let preview=worn(),draw,frame,run=0,trying='';
-  const render=time=>{
-    if(!dialog.open)return;
-    const move=bit.moving,t=move?time/1000:0;
-    draw(t,'idle',.04*Math.sin(t*2),.31*Math.sin(t*1.7),false,0,0,move&&time-run<800?'hug':'',Math.min(1,(time-run)/800),0,preview.join(' '),false);
-    if(move)frame=requestAnimationFrame(render);
-  };
-  const refresh=()=>{
-    cancelAnimationFrame(frame);run=performance.now();
-    canvas.hidden=!draw;still.hidden=!!draw;
-    if(draw)frame=requestAnimationFrame(render);
-    else still.src=trying||preview.length?picture(trying||preview.at(-1)):sitePath('/bit-icons/icon-192.png');
-  };
-  refresh();
-  const path='./bit-flight.js';
-  import(path).then(({model})=>{
-    if(dialog.open){draw=model(canvas);refresh()}
-  }).catch(refresh);
   const all=new Set(awards.map(a=>a.id));
+  const render=turntable(body,dialog,bit);
+  const clear=$('[data-clear]',body);
+  let trying=[];
+  function refresh(){
+    const preview=outfit([...worn(),...trying],all);
+    trying=trying.filter(id=>preview.includes(id));
+    $('.piece-count',body).textContent=preview.length+' / '+outfitLimit;
+    clear.hidden=!trying.length;
+    render(preview);
+    show();
+  }
   function show(){
     const f=filter.value,scroll=list.scrollTop;
     $('.filter small',body).textContent=awards.filter(a=>a.earned).length+' / '+awards.length+' unlocked';
@@ -84,9 +167,12 @@ export function collection(dialog,awards,bit,wear){
       const b=document.createElement('button');
       const on=worn().includes(item.id);
       if(item.earned){b.dataset.wear=item.id;b.setAttribute('aria-pressed',String(on))}
-      else b.dataset.preview=item.id;
+      else{
+        b.dataset.preview=item.id;
+        b.setAttribute('aria-pressed',String(trying.includes(item.id)));
+      }
       b.dataset.tone=item.legendary?'violet':({hello:'mint',safe:'peach',glasses:'peach',manual:'sky',hoodie:'violet',shell:'violet'})[item.id]||tones[item.slot];
-      b.classList.toggle('trying',trying===item.id);
+      b.classList.toggle('trying',trying.includes(item.id));
       const unit=units[item.metric]||(Object.hasOwn(original,item.metric)?'activities':'');
       const progress=item.progress+(unit&&item.goal>1?' '+unit:'');
       const date=item.at?past.format(item.at):'';
@@ -98,17 +184,23 @@ export function collection(dialog,awards,bit,wear){
         <small class="reward-meter">${progress}</small>
         <i class="reward-track" aria-hidden="true"><i style="width:${100*item.value/item.goal}%"></i></i>
         ${detail?`<small>${detail}</small>`:''}<small>${status}</small></span>
-        <span class="reward-name">${item.wear}<small>${on?'Equipped':item.earned?'Equip':trying===item.id?'Trying on':'Preview'}</small></span>`;
+        <span class="reward-name">${item.wear}<small>${on?'Equipped':item.earned?'Equip':trying.includes(item.id)?'Trying on':'Preview'}</small></span>`;
       b.onclick=()=>{
+        const selected=trying.includes(item.id);
+        if(!on&&!selected&&!outfit([...worn(),...trying,item.id],all).includes(item.id)){
+          message.textContent='All five spots are full. Remove a piece or choose another in the same category.';
+          return;
+        }
         if(!item.earned){
-          trying=trying===item.id?'':item.id;
-          preview=trying?outfit([...worn(),trying],all):worn();
-          message.textContent=trying?item.wear+' · '+progress+'. '+item.description+'.':'Back to your outfit.';
+          trying=selected?trying.filter(id=>id!==item.id):[...trying,item.id];
+          message.textContent=selected?item.wear+' removed.':item.wear+' · Preview only. '+item.description+'.';
         }else{
-          trying='';wear(item.id);preview=worn();
+          const keep=outfit([...trying,item.id],all);
+          trying=trying.filter(id=>keep.includes(id));
+          wear(item.id);
           message.textContent=item.wear+(on?' removed.':' equipped.');
         }
-        refresh();show();
+        refresh();
         $('[data-wear="'+item.id+'"],[data-preview="'+item.id+'"]',list)?.focus({preventScroll:true});
       };
       list.append(b);
@@ -117,18 +209,21 @@ export function collection(dialog,awards,bit,wear){
     list.scrollTop=scroll;
   }
   filter.onchange=()=>{list.scrollTop=0;show()};
-  $('[data-reset]',dialog).onclick=()=>{wear('');trying='';preview=[];message.textContent='Back to Bit’s original look.';refresh();show()};
+  clear.onclick=()=>{trying=[];message.textContent='Back to your equipped outfit.';refresh()};
+  $('[data-reset]',dialog).onclick=()=>{trying=[];wear('');message.textContent='Back to Bit’s original look.';refresh()};
   let snapshot;
   const update=()=>{
     if(!dialog.open)return;
     const current=JSON.stringify([awards.map(a=>[a.value,a.at]),worn()]);
     if(snapshot===current)return;
     snapshot=current;
-    if(awards.some(a=>a.earned&&a.id===trying))trying='';
-    preview=trying?outfit([...worn(),trying],all):worn();
-    refresh();show();
+    trying=trying.filter(id=>{
+      const item=items.find(i=>i.id===id);
+      return !awards.some(a=>a.earned&&a.id===(item.parent||id));
+    });
+    refresh();
   };
   events.addEventListener('change',update);
-  dialog.addEventListener('close',()=>{cancelAnimationFrame(frame);draw?.dispose();events.removeEventListener('change',update)});
-  show();
+  dialog.addEventListener('close',()=>events.removeEventListener('change',update),{once:true});
+  update();
 }

@@ -3,6 +3,13 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const modelURL='./bit-flight.js';
 const turn=Math.PI*2;
 const idleTime=60000;
+const tricks={
+  dance:[4200,'Boop, bop, Bit!'],
+  peek:[2700,'Peekaboo! I was hiding behind two tiny hands.'],
+  juggle:[4500,'Three little bits, one very busy robot.'],
+  heart:[2800,'Sending a little love, one pixel at a time.']
+};
+const trickKeys={d:'dance',p:'peek',j:'juggle',h:'heart'};
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const ease=x=>x*x*(3-2*x);
 
@@ -31,11 +38,11 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
 class StudyBit extends HTMLElement {
   static observedAttributes=['hidden','motion','state'];
   connectedCallback(){
-    this.innerHTML=`<button type="button" class="bit-tap" title="Bit" aria-description="Drag or use the arrow keys to move Bit. Scroll back to the top to send Bit home." aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
+    this.innerHTML=`<button type="button" class="bit-tap" title="Bit" aria-description="Hold for a dance. Press D to dance, P for peekaboo, J to juggle or H for hearts. Drag or use arrow keys to move. Scroll to the top to send Bit home." aria-keyshortcuts="D P J H" aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
       <span class="bit-model" aria-hidden="true">${vector}</span></button>
       <div id="bit-help" hidden>
         <button class="bit-close" aria-label="Close Bit’s tip">×</button>
-        <span class="bit-name" aria-hidden="true">Bit</span>
+        <span class="bit-name"><button class="bit-surprise" type="button" aria-label="Play a surprise with Bit" title="Try a trick · Hold Bit to dance"></button>Bit</span>
         <p role="status"></p>
         <div class="bit-tools">
           <div class="bit-timer bit-session" hidden>
@@ -65,6 +72,9 @@ class StudyBit extends HTMLElement {
     };
     addEventListener('bit-texture',()=>this.request());
     this.round=0;
+    let trick=0;
+    const cycle=['heart','peek','juggle','dance'];
+    this.querySelector('.bit-surprise').addEventListener('click',()=>this.trick(cycle[trick++%cycle.length]));
     this.flightCheer=Math.floor(Math.random()*6);
     this.playingVideo=false;
     this.voice=new Audio();
@@ -86,6 +96,12 @@ class StudyBit extends HTMLElement {
       this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,turns:0,direction:0,changed:0,
         fx:(e.clientX-box.left)/box.width,fy:(e.clientY-box.top)/box.height};
       this.dragged=false;
+      this.held=false;
+      this.holdTimer=setTimeout(()=>{
+        if(!this.drag||this.dragged||this.hidden||document.hidden)return;
+        this.held=true;
+        this.trick('dance');
+      },620);
       button.setPointerCapture(e.pointerId);
     };
     button.onpointermove=e=>{
@@ -93,6 +109,8 @@ class StudyBit extends HTMLElement {
       if(!d||d.id!==e.pointerId)return;
       if(!this.dragged){
         if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
+        clearTimeout(this.holdTimer);
+        if(this.held)delete this.dataset.reaction;
         this.dragged=true;
         this.setAttribute('data-dragging','');
       }
@@ -106,20 +124,27 @@ class StudyBit extends HTMLElement {
       }
       this.pin(e.clientX,e.clientY,d.fx,d.fy);
     };
+    button.oncontextmenu=e=>{if(this.drag)e.preventDefault()};
     button.onlostpointercapture=e=>{
       if(this.drag?.id!==e.pointerId)return;
+      clearTimeout(this.holdTimer);
       this.drag=null;
       this.removeAttribute('data-dragging');
       if(this.dragged)this.land();
     };
     button.onclick=e=>{
-      if(!e.detail||!this.dragged)this.respond();
+      if(!e.detail||(!this.dragged&&!this.held))this.respond();
     };
     button.ondblclick=()=>{
-      if(!this.dragged&&this.moving){this.dismiss(true);this.react('flip',1150)}
+      if(!this.dragged&&!this.held&&this.moving){this.dismiss(true);this.react('flip',1150)}
     };
     button.onkeydown=e=>{
       if(e.altKey||e.metaKey||e.ctrlKey)return;
+      const secret=trickKeys[e.key.toLowerCase()];
+      if(secret){
+        if(!e.repeat)this.trick(secret);
+        e.preventDefault();return;
+      }
       const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
       const dy=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
       if(!dx&&!dy)return;
@@ -148,7 +173,11 @@ class StudyBit extends HTMLElement {
     addEventListener('resize',()=>{this.landLap();this.settle();this.position();this.positionPanel();this.request()});
     addEventListener('keydown',e=>{
       button.removeAttribute('data-pointer');
-      if(e.key==='Escape'){this.dismiss(true);this.settle()}
+      if(e.key==='Escape'){
+        clearTimeout(this.holdTimer);
+        if(tricks[this.dataset.reaction])delete this.dataset.reaction;
+        this.dismiss(true);this.settle();
+      }
     });
     document.addEventListener('visibilitychange',()=>this.refresh());
     reduced.addEventListener('change',()=>this.refresh());
@@ -176,6 +205,7 @@ class StudyBit extends HTMLElement {
   }
   refresh(){
     if(this.hidden||document.hidden){
+      clearTimeout(this.holdTimer);
       this.landLap();
       clearTimeout(this.nap);
       this.nap=0;
@@ -208,6 +238,15 @@ class StudyBit extends HTMLElement {
     this.lookX=this.lookY=0;
     this.eyes.removeAttribute('transform');
     delete this.dataset.reaction;
+  }
+  trick(name){
+    if(this.hidden||this.win?.open)return;
+    const [duration,message]=tricks[name];
+    this.activity();
+    this.dismiss(true);
+    this.button.focus({preventScroll:true});
+    if(!this.moving){this.say(message,{timeout:3600});return}
+    this.react(name,duration);
   }
   react(name,ms=1550){
     if(!this.moving)return;
@@ -581,7 +620,7 @@ class StudyBit extends HTMLElement {
     this.toggleAttribute('data-side',away);
     const slot=!away&&document.querySelector('.bit-home')?.getBoundingClientRect();
     this.atDesk=!!slot;
-    if(slot&&slot.width&&slot.top>=0&&slot.bottom<innerHeight&&innerWidth>800){
+    if(slot&&slot.width&&slot.top>=0&&slot.bottom<innerHeight&&(innerWidth>800||slot.y>=64&&document.querySelector('#account'))){
       this.style.left=slot.left+'px';
       this.style.top=slot.top+'px';
       this.style.width=slot.width+'px';

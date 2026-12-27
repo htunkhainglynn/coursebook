@@ -50,13 +50,14 @@ const rules=[
 export const legacy={glasses:['hello','Glasses','eyes'],hoodie:['safe','Hoodie','body'],phones:['cache','Gold headphones','head'],cap:['root','Graduation cap','head'],crown:['brain','Crown','head']};
 export const catalog=rules.map(([id,name,wear,slot,metric,goal,description],i)=>({id,parent:null,name,wear,slot,metric,goal,description,legendary:i>=37}));
 export const items=[...catalog,...Object.entries(legacy).map(([id,[parent,wear,slot]])=>({id,parent,wear,slot}))];
+export const outfitLimit=5;
 export function outfit(ids,earned){
   const worn=new Map();
   for(const id of ids){
     const item=items.find(x=>x.id===id);
     if(!item||!earned.has(item.parent||id))continue;
     const slot=item.slot==='signal'?'head':item.slot;
-    worn.set(slot,id);
+    if(worn.has(slot)||worn.size<outfitLimit)worn.set(slot,id);
   }
   return [...worn.values()];
 }

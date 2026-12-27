@@ -78,7 +78,9 @@ body:has(study-bit:not([hidden])) main{padding-bottom:calc(106px + env(safe-area
 #bit-help[data-edge=top]:before{top:0;left:var(--tail-x);translate:-50% -55%;rotate:45deg}
 #bit-help[data-edge=bottom]:before{bottom:0;left:var(--tail-x);translate:-50% 55%;rotate:225deg}
 .bit-name{display:flex;gap:7px;align-items:center;color:#252533;font:750 .95rem var(--mono);letter-spacing:-.04em}
-.bit-name:before{content:"";width:15px;height:13px;background:#ff547a;clip-path:polygon(0 18%,15% 18%,15% 0,39% 0,39% 18%,61% 18%,61% 0,85% 0,85% 18%,100% 18%,100% 50%,85% 50%,85% 66%,70% 66%,70% 83%,58% 83%,58% 100%,42% 100%,42% 83%,30% 83%,30% 66%,15% 66%,15% 50%,0 50%)}
+.bit-surprise{display:grid;place-items:center;width:30px;height:30px;margin:-6px -2px -6px -7px;border-radius:8px}
+.bit-surprise:is(:hover,:focus-visible){background:#ffffffb3}
+.bit-surprise:before{content:"";width:15px;height:13px;background:#ff547a;clip-path:polygon(0 18%,15% 18%,15% 0,39% 0,39% 18%,61% 18%,61% 0,85% 0,85% 18%,100% 18%,100% 50%,85% 50%,85% 66%,70% 66%,70% 83%,58% 83%,58% 100%,42% 100%,42% 83%,30% 83%,30% 66%,15% 66%,15% 50%,0 50%)}
 #bit-help p{margin:10px 0 15px;text-wrap:pretty;font-weight:450}
 #bit-help:has(strong){width:min(306px,calc(100vw - 24px))}
 #bit-help p small,#bit-help p strong{display:block}
@@ -259,3 +261,26 @@ study-bit[data-wear~=phones] .phones{stroke:#e89516}
   study-bit[motion=full][data-reaction=dizzy] .bit-model svg{animation:bit-dizzy .38s linear 5}
 }
 .bit-reward button{text-decoration:underline;text-underline-offset:3px}
+
+/* Reuse Bit’s sparkle field so tricks never add hit targets or shift the page. */
+@keyframes bit-groove{0%,100%{translate:0 0;rotate:0deg}25%{translate:7% -7%;rotate:14deg}50%{translate:0 3%;rotate:0deg}75%{translate:-7% -7%;rotate:-14deg}}
+@keyframes bit-hearts{from{opacity:0;transform:translate(-50%,0) scale(.25)}25%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--dx)),-280%) scale(1.28)}}
+@keyframes bit-rhythm{0%,100%{scale:.42;opacity:.35}45%{scale:1.25;opacity:1;rotate:15deg}}
+@keyframes bit-hide{50%{translate:0 10%;scale:.9;rotate:-6deg}}
+@media(prefers-reduced-motion:no-preference){
+  study-bit[motion=full][data-reaction=dance] .bit-model svg{animation:bit-groove 1.05s ease-in-out 4}
+  study-bit[motion=full][data-reaction=dance] .bit-model i{animation:bit-rhythm .525s ease-in-out var(--stagger) infinite}
+  study-bit[motion=full][data-reaction=dance] .bit-model i:nth-of-type(3n){
+    width:10%;background:#8866ef;clip-path:polygon(40% 10%,100% 0,100% 30%,64% 34%,64% 85%,49% 100%,12% 100%,0 87%,0 69%,18% 58%,40% 58%)
+  }
+  study-bit[motion=full][data-reaction=dance] .bit-model i:nth-of-type(6n){background:#ff4f87}
+  study-bit[motion=full][data-reaction=heart] .bit-model i{
+    width:9%;background:#ff457e;animation:bit-hearts 1.28s ease-out var(--stagger) 2 both;
+    clip-path:polygon(0 18%,15% 18%,15% 0,39% 0,39% 18%,61% 18%,61% 0,85% 0,85% 18%,100% 18%,100% 50%,85% 50%,85% 66%,70% 66%,70% 83%,58% 83%,58% 100%,42% 100%,42% 83%,30% 83%,30% 66%,15% 66%,15% 50%,0 50%)
+  }
+  study-bit[motion=full][data-reaction=heart] .bit-model i:nth-of-type(2n){background:#a16afe;width:7%}
+  study-bit[motion=full][data-reaction=heart] .bit-model svg{animation:bit-pulse 1.4s ease-in-out 2}
+  study-bit[motion=full][data-reaction=peek] .bit-model svg{animation:bit-hide 1.35s ease-in-out 2}
+  study-bit[motion=full][data-reaction=peek] .eyes{transform-box:fill-box;transform-origin:center;animation:bit-blink 1.35s ease-in-out 2}
+  study-bit[motion=full][data-reaction=juggle] .bit-model:not(.has-model) i:nth-of-type(3n){animation:bit-hop .65s ease-in-out var(--stagger) infinite;border-radius:50%;clip-path:none}
+}
