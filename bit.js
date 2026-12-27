@@ -11,11 +11,18 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
     <stop stop-color="white"/><stop offset=".64" stop-color="#e6f4ff"/><stop offset="1" stop-color="#aaa8e0"/>
   </radialGradient></defs>
   <g class="bit-head" fill="url(#pearl)">
+    <path display="none" class="outfit hoodie" fill="#7861ca" d="M65 97a65 78 0 1 1 130 0l-8 63q-57 26-114 0Z"/>
     <ellipse cx="130" cy="102" rx="58" ry="66"/>
     <rect x="79" y="56" width="102" height="67" rx="26" fill="#152445" stroke="#8194bc" stroke-width="3"/>
     <path class="eyes" d="M109 80v16m42-16v16" stroke="#60fff2" stroke-width="10" stroke-linecap="round"/>
     <path d="M124 97q6 7 12 0" stroke="#60fff2" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M130 143l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5z" fill="#ff557e"/>
+    <g display="none" class="outfit glasses" fill="none" stroke="#ffce6b" stroke-width="3"><circle cx="109" cy="86" r="17"/><circle cx="151" cy="86" r="17"/><path d="M126 84h8"/></g>
+    <path display="none" class="outfit hoodie" fill="#8164db" d="M80 135q50 35 100 0v18q-50 33-100 0Z"/>
+    <path display="none" class="outfit cap" fill="#383460" d="M90 48V26h80v22Q130 62 90 48M63 28l67-22 67 22-67 15Z"/>
+    <path display="none" class="outfit crown" fill="#ffc03b" d="M97 46L90 13l23 16 17-25 17 25 23-16-7 33Z"/>
+    <g display="none" class="outfit phones" stroke="#6350b7" stroke-width="8" fill="none"><path d="M65 90a65 65 0 0 1 130 0"/><path stroke-width="22" stroke-linecap="round" d="M65 77v26m130-26v26"/></g>
+    <path display="none" class="outfit book" fill="#89dbca" stroke="#284d62" stroke-width="3" d="M83 137l47 10 47-10v34l-47 10-47-10zM130 147v34"/>
     <g id="hand"><ellipse cx="60" cy="123" rx="12" ry="20" transform="rotate(-24 60 123)"/><ellipse cx="69" cy="117" rx="6" ry="9"/></g>
     <use href="#hand" transform="translate(260) scale(-1 1)"/>
   </g></svg>`;
@@ -74,7 +81,7 @@ class StudyBit extends HTMLElement {
       }
       this.settle();
       const box=this.getBoundingClientRect();
-      this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,
+      this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,turns:0,direction:0,changed:0,
         fx:(e.clientX-box.left)/box.width,fy:(e.clientY-box.top)/box.height};
       this.dragged=false;
       button.setPointerCapture(e.pointerId);
@@ -87,6 +94,14 @@ class StudyBit extends HTMLElement {
         this.dragged=true;
         this.setAttribute('data-dragging','');
       }
+      const dx=e.clientX-d.lastX;
+      if(Math.abs(dx)>23){
+        const now=performance.now();
+        if(now-d.changed>380)d.turns=0;
+        if(d.direction&&d.direction!==Math.sign(dx))d.turns++;
+        if(d.turns>=3){this.react('dizzy',1900);d.turns=0}
+        d.direction=Math.sign(dx);d.changed=now;d.lastX=e.clientX;
+      }
       this.pin(e.clientX,e.clientY,d.fx,d.fy);
     };
     button.onlostpointercapture=e=>{
@@ -97,6 +112,9 @@ class StudyBit extends HTMLElement {
     };
     button.onclick=e=>{
       if(!e.detail||!this.dragged)this.respond();
+    };
+    button.ondblclick=()=>{
+      if(!this.dragged&&this.moving){this.dismiss(true);this.react('flip',1150)}
     };
     button.onkeydown=e=>{
       if(e.altKey||e.metaKey||e.ctrlKey)return;
@@ -148,7 +166,7 @@ class StudyBit extends HTMLElement {
     clearTimeout(this.nap);
     this.nap=setTimeout(()=>{
       this.nap=0;
-      if(this.drag||this.win?.open){this.activity();return}
+      if(this.drag||this.win?.open||this.hasAttribute('data-studying')){this.activity();return}
       this.pointer=null;
       this.setAttribute('data-asleep','');
       this.request();
@@ -284,7 +302,7 @@ class StudyBit extends HTMLElement {
     star.style.background=['#ffad13','#00bbb7','#9262ff','#ff5a99'][Math.floor(Math.random()*4)];
     sky.append(star);
   }
-  celebrate({item,course,quote,cue,done,total,lectures,labs,next,advance,rest}){
+  celebrate({item,course,quote,cue,reward,recall,done,total,lectures,labs,next,advance,rest}){
     if(this.hidden||document.hidden||this.win?.open)return;
     this.activity();
     this.settle();
@@ -299,12 +317,14 @@ class StudyBit extends HTMLElement {
       <div id="bit-achievement"></div>
       <h2 id="bit-title"></h2>
       <p id="bit-quote" role="status"></p>
+      <p class="bit-reward" hidden></p>
       <div class="bit-progress">
         <div><strong></strong><span></span></div>
         <progress></progress>
         <p></p>
       </div>
       <div class="bit-choices">
+        <button class="quick-recall" hidden>Quick recall · 3 questions</button>
         <p class="bit-upcoming"></p>
         <div><button class="bit-next"></button><button class="bit-rest">Take a break</button></div>
       </div>`;
@@ -318,6 +338,11 @@ class StudyBit extends HTMLElement {
     win.querySelector('#bit-achievement').textContent=lecture?'Lecture '+item.task.split('lecture-')[1]+' complete':'Lab complete';
     win.querySelector('h2').textContent=item.title;
     message.textContent='“'+quote+'”';
+    const badge=win.querySelector('p.bit-reward');
+    if(reward){badge.textContent='Unlocked · '+reward;badge.removeAttribute('hidden')}
+    const quiz=/** @type {HTMLButtonElement} */(win.querySelector('.quick-recall'));
+    quiz.hidden=!lecture;
+    quiz.onclick=()=>{this.landLap();this.stopSpeech();recall()};
     win.querySelector('strong').textContent=course;
     win.querySelector('.bit-progress span').textContent=done+' of '+label(total,lecture?'lecture':'lab');
     const bar=win.querySelector('progress');
@@ -336,6 +361,7 @@ class StudyBit extends HTMLElement {
     };
     forward.onclick=()=>{
       this.landLap();
+      quiz.hidden=true;
       stage.disabled=true;
       win.dataset.choice='next';
       message.textContent=next?'“Let’s go! I’ll meet you there.”':'“We did it! Let’s see how far you’ve come.”';
@@ -351,6 +377,7 @@ class StudyBit extends HTMLElement {
     };
     pause.onclick=()=>{
       this.landLap();
+      quiz.hidden=true;
       stage.disabled=true;
       win.dataset.choice='rest';
       const paused=rest();
@@ -403,13 +430,13 @@ class StudyBit extends HTMLElement {
       else target.click();
     }});
   }
-  say(message,{label='',cue='',run=null,timeout=0,course='',title=''}={}){
+  say(message,{label='',cue='',context='',run=null,timeout=0,course='',title=''}={}){
     clearTimeout(this.dismissTimer);
     this.homeAction.hidden=!!timeout||!this.hasAttribute('data-side')||!document.querySelector('#dashboard');
     this.panel.hidden=false;
     this.button.setAttribute('aria-expanded','true');
     const text=this.panel.querySelector('p');
-    text.textContent=message;
+    text.textContent=message+(context?' '+context:'');
     if(title){
       const caption=document.createElement('small'),name=document.createElement('strong');
       caption.textContent=course;
@@ -472,7 +499,7 @@ class StudyBit extends HTMLElement {
     if(center)this.place([x<innerWidth/2?0:1,this.drop[1]]);
     this.savePin();
     if(center)this.fly(from,'glide');
-    else this.react('land');
+    else if(this.dataset.reaction!=='dizzy')this.react('land');
   }
   goHome(){
     const from=this.getBoundingClientRect();
@@ -556,7 +583,7 @@ class StudyBit extends HTMLElement {
   fly(from,kind){
     this.settle();
     if(!this.moving||document.querySelector('dialog[open],.nav-open'))return;
-    delete this.dataset.reaction;
+    if(this.dataset.reaction!=='dizzy')delete this.dataset.reaction;
     this.origin=from;
     this.lookX=this.lookY=0;
     this.eyes.removeAttribute('transform');
@@ -636,7 +663,7 @@ class StudyBit extends HTMLElement {
       const reaction=this.hasAttribute('data-asleep')||this.win?.dataset.choice==='rest'?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
       const seated=!this.win&&this.atDesk&&!this.hasAttribute('data-side')?
         (this.launch?ease(clamp(((now-this.launch)/this.flightTime-.55)/.45,0,1)):1):0;
-      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated);
+      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'));
       this.lastDraw=now;
     }
     if(this.launch||this.lap||(this.moving&&(this.draw||this.dataset.reaction)))this.request();

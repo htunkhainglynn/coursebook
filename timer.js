@@ -193,6 +193,10 @@ function tick(){
   $('.bit-elapsed').textContent=time;
   display.textContent=time+(t.started?'':' · Paused');
   if(elapsed>=6*3600000)display.textContent+=' · Review before saving';
+  if(t.started&&elapsed>=50*60000){
+    const block=Math.floor(elapsed/(50*60000));
+    events.dispatchEvent(new CustomEvent('stretch',{detail:{session:t.sessionId,block}}));
+  }
 }
 setInterval(()=>{if(!document.hidden)tick()},1000);
 document.addEventListener('visibilitychange',tick);

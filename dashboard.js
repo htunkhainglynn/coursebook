@@ -29,7 +29,7 @@ export function dashboard(el,s){
     ${meter('Today',s.todayMs,settings.daily*60000)}${meter('This week',s.weekMs,settings.weekly*60000)}
     <div class="tools"><a class="action" href="${h(sitePath(next?.url||'/'))}">${!next?'Browse courses':started?'Continue learning':'Start learning'}</a></div>
     <p class="study-caption">${next?h(next.title):'Browse all courses'}</p></div><div class="bit-home" aria-hidden="true"></div></div>
-    <div id="timer"></div><dl class="study-numbers">${counts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <div id="timer"></div><div id="study-shelf"></div><dl class="study-numbers">${counts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <div id="chart-slot"></div>
     <div class="study-heading group-head"><h2>Lecture plans</h2><button class="plain" id="new-plan">Plan a lecture</button></div>
     ${s.plans.length?`<ul class="study-list">${s.plans.map(r=>`<li><div><a href="${h(sitePath(r.url))}">${h(r.title)}</a><small>${timeLabel(r.start)} – ${timeLabel(r.end)} · ${r.status}</small></div><button class="plain" data-edit-plan="${h(r.id)}">Edit</button></li>`).join('')}</ul>`:'<p class="study-caption">No lectures planned. Choose a time window for your next lecture.</p>'}

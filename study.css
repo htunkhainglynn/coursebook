@@ -70,3 +70,61 @@
 .chapter .pages{margin:0;font-variant-numeric:tabular-nums}
 .chapter strong,.pages strong{font-weight:550;color:var(--ink)}
 @media(max-width:620px){.items .chapter{display:grid;gap:3px}}
+
+/* Keep the full weekly report, wardrobe and question bank one click away. */
+#study-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:23px}
+#study-shelf button,.trophies button,.ratings button{display:flex;align-items:center;gap:12px;border:1px solid #e3e1e9;border-radius:14px;padding:15px 13px;font-weight:600;text-align:left;font-size:.92rem}
+#study-shelf button:hover,.trophies button:enabled:hover,.ratings button:hover,.practice-list button:hover{background-color:#f6f5fc}
+.pixel{display:grid;place-items:center;background:#eae7ff;color:#58419c;width:39px;height:39px;border-radius:11px;flex-shrink:0}
+.pixel svg{width:20px;height:20px}
+#study-shelf button:nth-child(2) .pixel,[data-wear=hoodie] .pixel{background:#d6f4ef;color:#135f58}
+#study-shelf button:nth-child(3) .pixel,[data-wear=crown] .pixel,[data-wear=phones] .pixel{background:#fff1cf;color:#9d5308}
+#study-shelf small,.practice small{display:block;font-size:.8rem;line-height:1.4;color:#5a5964;font-weight:450;margin-top:3px}
+.practice{border:1px solid #dddbe6;border-radius:22px;width:min(92vw,540px);color:#1b1c2e;box-shadow:0 14px 60px #18134529}
+.practice::backdrop{background:#28274142;backdrop-filter:blur(6px)}
+.practice-body{margin-top:16px;font-size:.94rem}
+.practice-body .action{margin-top:14px}
+.practice-body h3{margin:22px 0 10px;text-wrap:pretty;font-size:1.4rem}
+.practice-body [tabindex="-1"]:focus{outline:none}
+.practice progress{height:6px;border-radius:8px;margin-bottom:10px}
+.practice progress::-webkit-progress-value{background:#6250c5}
+.practice progress::-moz-progress-bar{background:#6250c5}
+.study-kicker{font:600 .8rem var(--mono);color:#58429b;margin:0 0 12px}
+.practice textarea{width:100%;font:inherit;resize:vertical;padding:12px;border-radius:12px;border:1px solid #d1cfda;min-height:70px;margin-top:6px}
+.model-answer{background:#ebfaf6;border-radius:12px;padding:16px;color:#164e45;margin:10px 0 18px;font-weight:500}
+.ratings,.week-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ratings button{display:block;text-align:center;flex:1;padding:12px 4px}
+.ratings [data-grade=yes]{background:#272639;color:white}
+.ratings [data-grade=yes]:hover{background:#413e61}
+.ratings [data-grade=yes] small{color:#e9e6ff}
+.practice-list{margin-top:18px}
+.practice-list button{display:block;width:100%;text-align:left;padding:11px 4px;border-top:1px solid var(--rule);font-weight:550}
+.practice-list span{float:right}
+.week-nav{font-size:.89rem}
+.week-nav button{width:38px;height:38px;border-radius:10px;font-size:1.2rem;background:#efedf8}
+.week-nav button:disabled{opacity:.36;cursor:default}
+.week-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:linear-gradient(110deg,#e2f8f3,#f2edff);border-radius:14px;padding:16px;margin-top:17px}
+.week-stats b{font-size:1.06rem;font-weight:650}
+.week-topics{list-style:none;padding:0;max-height:34dvh;overflow:auto}
+.week-topics button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left}
+.week-topics b{color:#51418c;font-size:.8rem;font-weight:600;flex:none}
+.week-topics button:hover b{text-decoration:underline}
+.week-topics li{padding:10px 0;border-bottom:1px solid var(--rule);font-weight:500}
+.trophies{display:grid;gap:8px;margin-top:15px}
+.trophies button{padding:11px}
+.trophies button[aria-pressed=true]{border-color:#7761c5;background:#f1ecff}
+.trophies button span:last-child{margin-left:auto;font-size:.8rem;color:#4e388c;text-align:right;max-width:29%}
+.trophies button[aria-pressed=true] span:last-child:before{content:"✓ "}
+.trophies button:disabled{filter:grayscale(1);cursor:default;color:#555}
+.trophies button:disabled .pixel{opacity:.7}
+@media(max-width:1070px){#study-shelf button{flex-direction:column;align-items:flex-start;gap:7px}}
+@media(max-width:640px){
+  #study-shelf{grid-template-columns:1fr;gap:0;border-block:1px solid var(--rule)}
+  #study-shelf button{flex-direction:row;align-items:center;padding:11px 0;gap:12px;border:none;border-radius:0}
+  #study-shelf button+button{border-top:1px solid var(--rule)}
+  #study-shelf button:after{content:"→";margin-left:auto}
+  .week-stats{grid-template-columns:1fr 1fr}
+  .practice{padding:17px}
+  .trophies button{gap:7px;font-size:.87rem}
+  .trophies .pixel{width:32px;height:32px}
+}

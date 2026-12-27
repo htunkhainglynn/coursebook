@@ -5,6 +5,8 @@ import { events,data,backup,restore,write,read,put,localKey } from './store.js';
 import { sitePath } from './paths.js';
 import { $,tasks,names,renderTimer,connectTimer,toggleTimer,setTimerItem,active,timerKind,clock } from './timer.js';
 import { dashboard } from './dashboard.js';
+import { achievements,memory } from './learning.js';
+import { quickRecall,studyShelf,wardrobe } from './practice.js';
 import { preferences } from './preferences.js';
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('./sw.js',import.meta.url),{updateViaCache:'none'}).catch(()=>{
@@ -29,13 +31,46 @@ function mood(){
   return !stats.todayMs&&now<data.settings.time?'waiting':'idle';
 }
 const bit=$('study-bit');
+const outfit=localKey('bit-wear');
+let awards=achievements(stats,data.completions,window['courseTasks']);
+let unlocked=[];
+function dress(){
+  const choice=read(outfit);
+  bit.dataset.wear=awards.some(a=>a.earned&&a.id===choice)?choice:'';
+  bit.request();
+}
+function wear(id){
+  put(outfit,id||null);
+  dress();
+  bit.react('hug');
+}
+addEventListener('storage',e=>{if(e.key===outfit)dress()});
+let recall;
+if(target?.kind==='lecture'&&$('.lecture-tools')){
+  recall=document.createElement('button');
+  recall.className='plain quick-recall';
+  recall.textContent='Quick recall';
+  recall.onclick=()=>quickRecall(target);
+  $('.lecture-tools .mark').after(recall);
+}
 connectTimer(bit);
 const muteKey=localKey('bit-muted');
 const restoreMute=()=>bit.setMuted(read(muteKey)==='1');
 restoreMute();
 addEventListener('storage',e=>{if(e.key===muteKey)restoreMute()});
+const stretchKey=localKey('last-stretch');
+events.addEventListener('stretch',e=>{
+  const {session,block}=/** @type {CustomEvent} */(e).detail;
+  const key=session+':'+block;
+  if(document.hidden||bit.hidden||bit.drag||bit.launch||!bit.panel.hidden||$('dialog[open],.nav-open')||read(stretchKey)===key)return;
+  put(stretchKey,key);
+  bit.activity();
+  bit.react('wake');
+  bit.say('You’ve studied for '+block*50+' minutes. Take a moment to stretch and look away from the screen.',{timeout:18000});
+});
 events.addEventListener('timer-cue',e=>{
   const cue=/** @type {CustomEvent} */(e).detail;
+  if(cue==='reset')put(stretchKey,null);
   bit.speak(cue==='save'&&(flash==='weekly'||flash==='daily')?'goal':cue);
 });
 const placement=localKey('bit-position');
@@ -47,6 +82,9 @@ restoreBit();
 function bits(){
   bit.hidden=!data.settings.showBit;
   if(bit.hidden)bit.stopSpeech();
+  const studying=!!active()?.started;
+  if(studying&&!bit.hasAttribute('data-studying'))bit.activity();
+  bit.toggleAttribute('data-studying',studying);
   bit.position();
   bit.setAttribute('motion',data.settings.flight===false?'off':data.settings.motion||'full');
   bit.setAttribute('state',mood());
@@ -60,8 +98,16 @@ put(localKey('visit'),String(Date.now()));
 function render(){
   const before=stats;
   stats=activity(data);
-  if($('#dashboard'))dashboard($('#dashboard'),stats);
-  renderTimer();bits();
+  const previousAwards=awards;
+  awards=achievements(stats,data.completions,window['courseTasks']);
+  unlocked=awards.filter((a,i)=>a.earned&&!previousAwards[i].earned);
+  dress();
+  if(recall)recall.hidden=!data.completions[target.task]?.done;
+  if($('#dashboard')){
+    dashboard($('#dashboard'),stats);
+    studyShelf($('#study-shelf'),stats,nextStudy(data,stats.plans,tasks),awards,bit,wear);
+  }
+  bits();renderTimer();
   if(stats.weeklyMet&&!before.weeklyMet)react('weekly');
   else if(stats.dailyMet&&!before.dailyMet)react('daily');
 }
@@ -95,6 +141,8 @@ function cheer(item){
   const summary=completionSummary(item,tasks,data.completions,stats.days[stats.today]?.completions||[]);
   bit.celebrate({
     item,course:names[item.course],cue,quote,...summary,
+    reward:unlocked.map(a=>a.name+' · '+a.wear).join(' + '),
+    recall:()=>quickRecall(item),
     advance:()=>location.assign(sitePath(summary.next?.url||'/dashboard/')),
     rest:()=>{
       const running=!!active()?.started;
@@ -109,7 +157,13 @@ events.addEventListener('finish',e=>{
   if(window['courseTasks'][t.course].every(k=>data.completions[t.course+':'+k]?.done))react('graduation');
   else if(t.kind==='lecture')react('completed');
   else if(t.kind==='labs')react('lab-completed');
-  if(!bit.hidden&&(t.kind==='lecture'||t.kind==='labs'))cheer(t);
+  if(bit.hidden)return;
+  if(t.kind==='lecture'||t.kind==='labs')cheer(t);
+  else if(unlocked.length&&!document.hidden&&!$('dialog[open]')){
+    bit.say('Unlocked · '+unlocked.map(a=>a.name).join(' + '),{
+      label:'See rewards',run:()=>wardrobe(awards,bit,wear),timeout:10000
+    });
+  }
 });
 function videoNote(st){
   const note=$('#video-note');
@@ -128,7 +182,7 @@ events.addEventListener('video',e=>{
 });
 render();
 function greet(){
-  if(bit.hidden)return;
+  if(bit.hidden||!bit.panel.hidden)return;
   const key=localKey('greeted');
   try{
     if(sessionStorage.getItem(key))return;
@@ -150,7 +204,7 @@ function greet(){
   const number=next.task?.split(':lecture-')[1];
   const lesson=number?'Lecture '+number:next.kind==='labs'?'Lab':'';
   bit.say(hello,{
-    cue:previous?'welcome':'hello',
+    cue:previous?'welcome':'hello',context:memory(stats),
     course:[names[next.course],lesson].filter(Boolean).join(' · '),title:next.title,
     label:here?'Got it':next.kind==='lecture'?'Open lecture':next.kind==='labs'?'Open lab':'Open study item',
     run:()=>{if(!here)location.assign(url)},timeout:12000

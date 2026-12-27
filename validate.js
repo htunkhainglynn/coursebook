@@ -1,4 +1,4 @@
-export const buckets=['sessions','completions','plans','settings','positions','resume','timers','books'];
+export const buckets=['sessions','completions','plans','settings','positions','resume','timers','books','recall'];
 export const kinds={lecture:'Lectures',labs:'Labs',assignments:'Assignments',readings:'Readings',papers:'Papers',independent:'Independent study',debugging:'Debugging'};
 const idOK=s=>typeof s==='string' && /^[\w][\w.:-]{0,149}$/.test(s) && !Object.hasOwn(Object.prototype,s) && s!=='prototype';
 const time=ms=>Number.isSafeInteger(ms)&&ms>=946684800000&&ms<4102444800000;
@@ -15,6 +15,12 @@ export function valid(bucket,r,now=Date.now()){
       && limit(r.daily,1440)&&limit(r.weekly,10080)
       &&Array.isArray(r.thresholds)&&r.thresholds.length===3&&r.thresholds.every((n,i)=>limit(n,1440)&&(!i||n>r.thresholds[i-1]))
       &&Array.isArray(r.schedule)&&r.schedule.every(e=>e&&time(e.at)&&days(e.days));
+  }
+  if(bucket==='recall'){
+    const due=r.due;
+    return /^[\w-]+:lecture-\d+(?:\.\d+)?:[012]$/.test(r.id)&&typeof r.again==='boolean'&&Number.isInteger(r.step)&&r.step>=0&&r.step<=4&&
+      (r.step===4?due==='':typeof due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(due)&&
+        Number.isFinite(Date.parse(due))&&new Date(due).toISOString().slice(0,10)===due);
   }
   if(bucket==='completions')return typeof r.done==='boolean'&&(r.at===0||time(r.at))&&r.id.includes(':');
   if(bucket==='positions')return Number.isFinite(r.position)&&r.position>=0&&r.position<864000&&Array.isArray(r.coverage)&&r.coverage.every(s=>Array.isArray(s)&&s.length===2&&s.every(Number.isFinite));

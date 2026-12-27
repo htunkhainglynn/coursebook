@@ -238,3 +238,23 @@ html:has(.bit-win[open]){overflow:hidden}
   study-bit[motion=full] .bit-win[data-choice=rest] .bit-model:after{animation:bit-dream 2.8s ease-in-out infinite}
 }
 @keyframes bit-arrive{from{opacity:0}}
+
+.bit-win .bit-reward{font-size:.81rem;color:#594192;margin:-5px 0 12px;font-weight:650}
+.bit-choices .quick-recall{font-size:.84rem;padding:9px 14px;color:#513985;background:#eee9ff;margin:12px 0 0;border:1px solid #d9d0ff}
+.bit-choices .quick-recall:hover{background:#e2d9ff}
+.bit-choices .quick-recall:not([hidden])+.bit-upcoming{margin-top:10px}
+.bit-win:has(.quick-recall:not([hidden])) .bit-stage{width:min(290px,64vw,30dvh)}
+@media(max-height:700px){.bit-win:has(.quick-recall:not([hidden])) .bit-stage{width:min(190px,26dvh)}}
+
+
+.outfit{display:none}
+study-bit[data-wear=glasses] .glasses,study-bit[data-wear=cap] .cap,study-bit[data-wear=crown] .crown,
+study-bit[data-wear=hoodie] .hoodie,study-bit[data-wear=phones] .phones,study-bit[data-studying] .phones,
+study-bit[data-studying]:not([data-air],[data-reaction]) .bit-tap .book{display:inline}
+study-bit[data-wear=phones] .phones{stroke:#e89516}
+@keyframes bit-flip{0%{transform:perspective(350px) rotateX(0)}48%{transform:perspective(350px) translateY(-12%) rotateX(180deg)}100%{transform:perspective(350px) rotateX(360deg)}}
+@keyframes bit-dizzy{0%,100%{rotate:0deg}25%{rotate:16deg}75%{rotate:-16deg}}
+@media(prefers-reduced-motion:no-preference){
+  study-bit[motion=full][data-reaction=flip] .bit-model svg{animation:bit-flip 1.15s ease-in-out}
+  study-bit[motion=full][data-reaction=dizzy] .bit-model svg{animation:bit-dizzy .38s linear 5}
+}
