@@ -23,7 +23,7 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
 class StudyBit extends HTMLElement {
   static observedAttributes=['hidden','motion','state'];
   connectedCallback(){
-    this.innerHTML=`<button type="button" class="bit-tap" title="Click for a study tip · Drag to move" aria-description="Drag or use the arrow keys to move Bit. Press Home to reset." aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
+    this.innerHTML=`<button type="button" class="bit-tap" title="Click for a study tip · Drag to move" aria-description="Drag or use the arrow keys to move Bit. Scroll back to the top to send Bit home." aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
       <span class="bit-model" aria-hidden="true">${vector}</span></button>
       <div id="bit-help" hidden>
         <button class="bit-close" aria-label="Close Bit’s tip">×</button>
@@ -66,19 +66,20 @@ class StudyBit extends HTMLElement {
       if(this.drag?.id!==e.pointerId)return;
       this.drag=null;
       this.removeAttribute('data-dragging');
+      if(this.dragged){
+        this.savePin();
+        if(this.moving){
+          this.dataset.reaction='land';
+          this.reactionStart=performance.now();
+          this.request();
+        }
+      }
     };
     button.onclick=e=>{
       if(!e.detail||!this.dragged)this.respond();
     };
     button.onkeydown=e=>{
       if(e.altKey||e.metaKey||e.ctrlKey)return;
-      if(e.key==='Home'){
-        e.preventDefault();
-        this.dismiss();
-        this.removeAttribute('data-pinned');
-        this.position();
-        return;
-      }
       const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
       const dy=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
       if(!dx&&!dy)return;
@@ -86,6 +87,7 @@ class StudyBit extends HTMLElement {
       this.settle();
       const box=this.getBoundingClientRect();
       this.pin(box.left+box.width/2+dx*24,box.top+box.height/2+dy*24);
+      this.savePin();
     };
     this.querySelector('.bit-close').addEventListener('click',()=>this.dismiss(true));
     document.addEventListener('pointerdown',e=>{if(e.target instanceof Node&&!this.contains(e.target))this.dismiss()});
@@ -184,21 +186,44 @@ class StudyBit extends HTMLElement {
     this.button.setAttribute('aria-expanded','false');
     if(focus)this.button.focus({preventScroll:true});
   }
-  pin(x,y,fx=.5,fy=.5){
-    // Keep the same point under the finger as the large dashboard model shrinks.
+  savePin(){
+    this.dispatchEvent(new CustomEvent('bit-placement',{detail:this.drop?.join(',')??null}));
+  }
+  restorePin(value){
+    // A new lecture can start at the top. Only an upward scroll can clear the drop.
+    const point=value?.split(',').map(Number);
+    this.settle();
     this.dismiss();
-    if(!this.hasAttribute('data-pinned')){
-      this.setAttribute('data-side','');
-      this.setAttribute('data-pinned','');
-      this.style.left=this.style.top=this.style.width='';
+    if(point?.length===2&&point.every(n=>Number.isFinite(n)&&n>=0&&n<=1)){
+      this.float();
+      this.place(point);
+    }else{
+      this.drop=null;
+      this.removeAttribute('data-pinned');
+      this.position();
     }
-    const {offsetWidth:w,offsetHeight:h}=this;
-    this.style.setProperty('--drop-x',x-w*fx+'px');
-    this.style.setProperty('--drop-y',y-h*fy+'px');
+  }
+  float(){
+    this.setAttribute('data-side','');
+    this.setAttribute('data-pinned','');
+    this.style.left=this.style.top=this.style.width='';
+  }
+  place(point){
+    this.drop=point;
+    this.style.setProperty('--drop-x',point[0]);
+    this.style.setProperty('--drop-y',point[1]);
     this.pinScroll=scrollY;
   }
+  pin(x,y,fx=.5,fy=.5){
+    this.dismiss();
+    if(!this.drop)this.float();
+    // Save fractions of the available space so resizing keeps the same edge in reach.
+    const {width:w,height:h}=this.getBoundingClientRect();
+    this.place([clamp((x-w*fx)/Math.max(1,document.documentElement.clientWidth-w),0,1),
+      clamp((y-h*fy)/Math.max(1,innerHeight-h),0,1)]);
+  }
   position(){
-    if(this.hasAttribute('data-pinned'))return true;
+    if(this.drop)return true;
     const limit=Math.min(64,Math.max(1,(document.documentElement.scrollHeight-innerHeight)*.4));
     const away=scrollY>=(this.hasAttribute('data-side')?Math.min(24,limit):limit);
     this.toggleAttribute('data-side',away);
@@ -217,8 +242,12 @@ class StudyBit extends HTMLElement {
     this.dismiss();
     const wasAway=this.hasAttribute('data-side');
     const from=this.getBoundingClientRect();
-    if(this.hasAttribute('data-pinned')){
-      if(!this.drag&&scrollY<this.pinScroll&&scrollY<24)this.removeAttribute('data-pinned');
+    if(this.drop){
+      if(!this.drag&&this.pinScroll>0&&scrollY<=0&&document.documentElement.scrollHeight>innerHeight){
+        this.drop=null;
+        this.removeAttribute('data-pinned');
+        this.savePin();
+      }
       this.pinScroll=scrollY;
     }
     const away=this.position();

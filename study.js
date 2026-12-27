@@ -27,8 +27,14 @@ function mood(){
   if(!dayInfo(stats,stats.today).scheduled||now<'06:00'||now>'22:00')return 'sleeping';
   return !stats.todayMs&&now<data.settings.time?'waiting':'idle';
 }
+const bit=$('study-bit');
+const placement=localKey('bit-position');
+const restoreBit=()=>bit.restorePin(read(placement));
+bit.addEventListener('bit-placement',e=>put(placement,e.detail));
+addEventListener('pageshow',e=>{if(e.persisted)restoreBit()});
+addEventListener('storage',e=>{if(e.key===placement)restoreBit()});
+restoreBit();
 function bits(){
-  const bit=$('study-bit');
   bit.hidden=!data.settings.showBit;
   bit.position();
   bit.setAttribute('motion',data.settings.flight===false?'off':data.settings.motion||'full');
