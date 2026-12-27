@@ -1,7 +1,7 @@
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const modelURL='./bit-flight.js';
 const turn=Math.PI*2;
-const duration=1150;
+const idleTime=60000;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const ease=x=>x*x*(3-2*x);
 
@@ -27,24 +27,37 @@ class StudyBit extends HTMLElement {
       <span class="bit-model" aria-hidden="true">${vector}</span></button>
       <div id="bit-help" hidden>
         <button class="bit-close" aria-label="Close Bit’s tip">×</button>
-        <p role="status"></p><button class="bit-action"></button>
+        <span class="bit-name" aria-hidden="true">Bit</span>
+        <p role="status"></p><button class="bit-action"></button><button class="bit-home-action" hidden>Send home</button>
       </div>`;
     this.button=this.querySelector('button');
     this.sprite=this.querySelector('span');
     for(let i=0;i<15;i++){
       const star=document.createElement('i');
       const a=i*turn/15;
-      star.style.cssText=`left:${50+Math.cos(a)*(i%2?44:40)}%;top:${50+Math.sin(a)*(i%2?46:40)}%;animation-delay:-${i*.31}s`;
+      star.style.cssText=`left:${50+Math.cos(a)*(i%2?44:40)}%;top:${50+Math.sin(a)*(i%2?46:40)}%;--delay:-${i*.31}s;--stagger:${(i%5)*60}ms;--dx:${Math.cos(a)*32}px;--dy:${Math.sin(a)*32}px`;
       this.sprite.append(star);
     }
     this.eyes=this.querySelector('.eyes');
     this.lookX=this.lookY=0;
     this.panel=this.querySelector('div');
+    this.homeAction=/** @type {HTMLButtonElement} */(this.panel.querySelector('.bit-home-action'));
+    this.homeAction.onclick=()=>{
+      this.dismiss(true);
+      if(scrollY>0)window.scrollTo({top:0,behavior:this.moving?'smooth':'instant'});
+      else this.goHome();
+    };
     this.round=0;
     this.reactionStart=-2000;
+    this.reactionTime=1550;
     const button=this.button;
     button.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0||this.drag)return;
+      // Moving Bit can expose a draggable link under the original press.
+      if(e.pointerType==='mouse'){
+        e.preventDefault();
+        button.focus({preventScroll:true});
+      }
       this.settle();
       const box=this.getBoundingClientRect();
       this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,
@@ -66,14 +79,7 @@ class StudyBit extends HTMLElement {
       if(this.drag?.id!==e.pointerId)return;
       this.drag=null;
       this.removeAttribute('data-dragging');
-      if(this.dragged){
-        this.savePin();
-        if(this.moving){
-          this.dataset.reaction='land';
-          this.reactionStart=performance.now();
-          this.request();
-        }
-      }
+      if(this.dragged)this.land();
     };
     button.onclick=e=>{
       if(!e.detail||!this.dragged)this.respond();
@@ -92,6 +98,9 @@ class StudyBit extends HTMLElement {
     this.querySelector('.bit-close').addEventListener('click',()=>this.dismiss(true));
     document.addEventListener('pointerdown',e=>{if(e.target instanceof Node&&!this.contains(e.target))this.dismiss()});
     this.addEventListener('focusout',e=>{if(!(e.relatedTarget instanceof Node)||!this.contains(e.relatedTarget))this.dismiss()});
+    for(const type of ['pointerdown','keydown','scroll','pointermove']){
+      addEventListener(type,()=>this.activity(),{passive:true});
+    }
     addEventListener('pointermove',event=>{
       if(!this.moving||event.pointerType==='touch')return;
       this.pointer={x:event.clientX,y:event.clientY};
@@ -112,8 +121,28 @@ class StudyBit extends HTMLElement {
   attributeChangedCallback(name,prev,next){
     if(this.button&&prev!==next)this.refresh();
   }
+  activity(){
+    if(this.hidden||document.hidden)return;
+    if(this.hasAttribute('data-asleep')){
+      this.removeAttribute('data-asleep');
+      this.react('wake',950);
+      this.request();
+    }
+    clearTimeout(this.nap);
+    this.nap=setTimeout(()=>{
+      this.nap=0;
+      if(this.drag){this.activity();return}
+      this.pointer=null;
+      this.setAttribute('data-asleep','');
+      this.request();
+    },idleTime);
+  }
   refresh(){
-    if(this.hidden||document.hidden)this.dismiss();
+    if(this.hidden||document.hidden){
+      clearTimeout(this.nap);
+      this.nap=0;
+      this.dismiss();
+    }else if(!this.nap&&!this.hasAttribute('data-asleep'))this.activity();
     if(!this.moving)this.stopMotion();
     if(this.hidden||document.hidden)return;
     this.position();
@@ -141,6 +170,18 @@ class StudyBit extends HTMLElement {
     this.eyes.removeAttribute('transform');
     delete this.dataset.reaction;
   }
+  react(name,ms=1550){
+    if(!this.moving)return;
+    this.dataset.reaction=name;
+    this.reactionStart=performance.now();
+    this.reactionTime=ms;
+    this.request();
+  }
+  celebrate(kind){
+    this.activity();
+    this.settle();
+    this.react(kind==='lecture'?'lecture':'lab',2400);
+  }
   respond(){
     const choices=[];
     const add=(target,message,label)=>{
@@ -157,8 +198,8 @@ class StudyBit extends HTMLElement {
     if(!document.querySelector('#dashboard'))add(document.querySelector('#sidebar a[href$="/dashboard/"]'),'Every little bit counts. Want to see your progress?','My study');
     add(document.querySelector('.brand'),'Feeling curious? Let’s explore the six courses.','Browse courses');
     const {target,message,label}=choices[this.round%choices.length];
-    this.dataset.reaction=['wave','wink','bounce','hug'][this.round++%4];
-    this.reactionStart=performance.now();
+    this.react(['wave','wink','bounce','hug'][this.round++%4]);
+    this.homeAction.hidden=!this.hasAttribute('data-side')||!document.querySelector('#dashboard');
     this.panel.hidden=false;
     this.button.setAttribute('aria-expanded','true');
     this.panel.querySelector('p').textContent=message;
@@ -186,11 +227,36 @@ class StudyBit extends HTMLElement {
     this.button.setAttribute('aria-expanded','false');
     if(focus)this.button.focus({preventScroll:true});
   }
+  land(){
+    const from=this.getBoundingClientRect();
+    const x=from.left+from.width/2,y=from.top+from.height/2;
+    const slot=document.querySelector('.bit-home')?.getBoundingClientRect();
+    if(slot?.width&&scrollY<=0&&x>=slot.left&&x<=slot.right&&y>=slot.top&&y<=slot.bottom){
+      this.goHome();
+      return;
+    }
+    const center=x>innerWidth*.2&&x<innerWidth*.8;
+    if(center)this.place([x<innerWidth/2?0:1,this.drop[1]]);
+    this.savePin();
+    if(center)this.fly(from,'glide');
+    else this.react('land');
+  }
+  goHome(){
+    const from=this.getBoundingClientRect();
+    this.clearPin();
+    this.position();
+    this.fly(from,'home');
+  }
+  clearPin(){
+    this.drop=null;
+    this.removeAttribute('data-pinned');
+    this.savePin();
+  }
   savePin(){
     this.dispatchEvent(new CustomEvent('bit-placement',{detail:this.drop?.join(',')??null}));
   }
   restorePin(value){
-    // A new lecture can start at the top. Only an upward scroll can clear the drop.
+    // Opening another lecture at the top must keep the saved position.
     const point=value?.split(',').map(Number);
     this.settle();
     this.dismiss();
@@ -228,6 +294,7 @@ class StudyBit extends HTMLElement {
     const away=scrollY>=(this.hasAttribute('data-side')?Math.min(24,limit):limit);
     this.toggleAttribute('data-side',away);
     const slot=!away&&document.querySelector('.bit-home')?.getBoundingClientRect();
+    this.atDesk=!!slot;
     if(slot&&slot.width&&slot.top>=0&&slot.bottom<innerHeight&&innerWidth>800){
       this.style.left=slot.left+'px';
       this.style.top=slot.top+'px';
@@ -244,27 +311,31 @@ class StudyBit extends HTMLElement {
     const from=this.getBoundingClientRect();
     if(this.drop){
       if(!this.drag&&this.pinScroll>0&&scrollY<=0&&document.documentElement.scrollHeight>innerHeight){
-        this.drop=null;
-        this.removeAttribute('data-pinned');
-        this.savePin();
+        this.clearPin();
       }
       this.pinScroll=scrollY;
     }
     const away=this.position();
     if(wasAway===away)return;
+    this.fly(from,!away&&document.querySelector('#dashboard')?'home':'flight');
+  }
+  fly(from,kind){
     this.settle();
     if(!this.moving||document.querySelector('dialog[open],.nav-open'))return;
+    delete this.dataset.reaction;
     this.origin=from;
     this.lookX=this.lookY=0;
     this.eyes.removeAttribute('transform');
     this.launch=performance.now();
-    this.setAttribute('data-air','');
+    this.flightTime=kind==='glide'?660:kind==='home'?800:1150;
+    this.setAttribute('data-air',kind);
     this.destination=this.getBoundingClientRect();
     this.travel(0);
     this.request();
   }
-  settle(){
+  settle(arrived=false){
     if(!this.launch)return;
+    if(arrived&&this.dataset.air==='glide'&&!this.dataset.reaction)this.react('land');
     this.launch=0;
     this.style.transform='';
     this.sprite.querySelector('svg').style.transform='';
@@ -275,14 +346,15 @@ class StudyBit extends HTMLElement {
     const start=this.origin,end=this.destination;
     const t=ease(f),arc=Math.sin(Math.PI*t);
     const width=start.width+(end.width-start.width)*t;
-    const size=width+Math.max(0,Math.min(156,innerWidth*.32)-width)*arc;
+    const direct=this.dataset.air!=='flight';
+    const size=direct?width*(1+.08*arc):width+Math.max(0,Math.min(156,innerWidth*.32)-width)*arc;
     const x=(start.left-end.left+(start.width-end.width)/2)*(1-t);
     const y=(start.top-end.top+(start.height-end.height)/2)*(1-t);
-    const drift=Math.min(132,innerWidth*.22)*arc;
+    const drift=direct?0:Math.min(132,innerWidth*.22)*arc;
     const cx=end.left+end.width/2,cy=end.top+end.height/2;
     const rx=size/2,ry=rx*end.height/end.width;
     const tx=clamp(cx+x-drift,rx,innerWidth-rx)-cx;
-    const ty=clamp(cy+y+48*arc,ry,innerHeight-ry)-cy;
+    const ty=clamp(cy+y+(direct?-32:48)*arc,ry,innerHeight-ry)-cy;
     this.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${size/end.width})`;
   }
   request(){
@@ -311,20 +383,25 @@ class StudyBit extends HTMLElement {
     this.frame=0;
     if(this.hidden||document.hidden)return;
     if(!this.moving)this.stopMotion();
-    if(this.launch&&(now-this.launch>=duration||document.querySelector('dialog[open],.nav-open')))this.settle();
+    if(this.launch&&now-this.launch>=this.flightTime)this.settle(true);
+    if(this.launch&&document.querySelector('dialog[open],.nav-open'))this.settle();
     let spin=0,bank=0;
     if(this.launch){
-      const f=Math.max(0,(now-this.launch)/duration);
+      const f=Math.max(0,(now-this.launch)/this.flightTime);
       this.travel(f);
       bank=.22*Math.sin(turn*f);
-      if(!this.hasAttribute('data-side'))spin=turn*ease(f);
+      if(this.dataset.air==='glide')bank=Math.sign(this.origin.x-this.destination.x)*.32*Math.sin(Math.PI*f);
+      if(this.dataset.air==='flight'&&!this.hasAttribute('data-side'))spin=turn*ease(f);
       if(!this.draw)this.sprite.querySelector('svg').style.transform=`rotate(${bank}rad) rotateY(${spin}rad)`;
     }
-    const phase=Math.min(1,Math.max(0,(now-this.reactionStart)/1550));
+    const phase=Math.min(1,Math.max(0,(now-this.reactionStart)/this.reactionTime));
     if(phase===1&&this.dataset.reaction)delete this.dataset.reaction;
     if(this.moving&&!this.launch)this.gaze(now);
-    if(this.draw&&(this.launch||!this.moving||!this.lastDraw||now-this.lastDraw>=40)){
-      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!this.launch,this.lookX,this.lookY,this.moving&&!this.launch?this.dataset.reaction:null,phase);
+    if(this.draw&&(this.launch||!this.moving||!this.lastDraw||now-this.lastDraw>=(this.hasAttribute('data-asleep')?100:40))){
+      const reaction=this.hasAttribute('data-asleep')?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
+      const seated=this.atDesk&&!this.hasAttribute('data-side')?
+        (this.launch?ease(clamp(((now-this.launch)/this.flightTime-.55)/.45,0,1)):1):0;
+      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!this.launch,this.lookX,this.lookY,reaction,phase,seated);
       this.lastDraw=now;
     }
     if(this.launch||(this.moving&&(this.draw||this.dataset.reaction)))this.request();

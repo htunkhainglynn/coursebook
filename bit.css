@@ -15,7 +15,7 @@ body:has(study-bit[hidden]) .bit-home{display:none}
 study-bit:not([data-air],[data-reaction]) .bit-model i:nth-of-type(2n){display:none}
 @keyframes glint{0%,100%{scale:.32;opacity:.35}50%{scale:1.13;opacity:1}}
 @media(prefers-reduced-motion:no-preference){
-  study-bit[motion=full] i{animation:glint 1.65s ease-in-out infinite}
+  study-bit[motion=full] i{animation:glint 1.65s ease-in-out var(--delay) infinite}
   study-bit[data-air] i,study-bit[data-reaction] i{animation-duration:.85s}
 }
 @media(min-width:801px) and (max-width:1160px){.nav-head .brand{font-size:1.29rem}study-bit{width:76px;top:16px;left:calc(var(--side) - 78px)}}
@@ -60,10 +60,25 @@ study-bit[data-side] .bit-model i{filter:drop-shadow(0 0 1px white)}
 }
 .bit-tap:focus-visible{outline:2px solid #00796d;outline-offset:-6px}
 body:has(study-bit:not([hidden])) main{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
-#bit-help{position:absolute;max-height:calc(100dvh - 24px);overflow:auto;width:min(252px,calc(100vw - 24px));text-align:left;padding:15px 18px 12px;background:#f2fffc;color:#152641;border:1px solid #b8e3db;border-radius:16px;box-shadow:0 8px 28px #12243b18;font:500 .91rem/1.5 Inter,Arial,sans-serif}
-#bit-help p{padding-right:18px}
-.bit-action{color:#07655e;padding:8px 0 2px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
-.bit-close{position:absolute;top:4px;right:5px;width:32px;height:32px;font-size:1.22rem;color:#486069}
+#bit-help{
+  position:absolute;max-height:calc(100dvh - 24px);overflow:auto;width:min(272px,calc(100vw - 24px));text-align:left;
+  padding:16px 17px 17px;color:#f9fbff;border:1px solid #565589;border-radius:21px;
+  background:radial-gradient(ellipse at 4% 0%,#25516a,transparent 64%),
+    radial-gradient(ellipse at 100% 112%,#57439b,transparent 65%),#191c3c;
+  box-shadow:inset 0 1px #ffffff29,0 12px 32px -7px #14113455,0 2px 6px #1710331f;
+  font:500 .91rem/1.5 Inter,Arial,sans-serif
+}
+.bit-name{display:flex;gap:7px;align-items:center;color:#a0fff3;letter-spacing:.04em;font-weight:750;font-size:.83rem}
+.bit-name:before{content:"✦";color:#ffe7a0;font-size:1.05rem;line-height:1;text-shadow:7px -5px 0 #ffffff28}
+.bit-name:after{content:"";width:3px;height:3px;border-radius:50%;box-shadow:95px -5px #b9aaff,130px 5px #86fff5,147px -8px #ffe4a4,78px 2px #ffffff80}
+#bit-help p{margin:9px 0 14px;text-wrap:pretty}
+.bit-action,.bit-home-action{padding:8px 12px;font-weight:650;border-radius:12px;font-size:.83rem;line-height:1.4}
+.bit-action{background:#a2f5e5;color:#112d40}
+.bit-action:hover{background:#d2fff5}
+.bit-home-action{padding-inline:7px;color:#fff}
+.bit-home-action:hover,.bit-close:hover{background:#ffffff24}
+.bit-close{position:absolute;top:7px;right:8px;width:32px;height:32px;font-size:1.2rem;border-radius:50%;color:#e1e3ff}
+#bit-help button:focus-visible{outline-color:white;outline-offset:2px}
 @keyframes bit-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-8%)}65%{transform:translateY(2%)}}
 @keyframes bit-tilt{0%,100%{rotate:0deg}30%{rotate:-12deg}70%{rotate:9deg}}
 @keyframes bit-pulse{50%{scale:1.1}}
@@ -81,4 +96,44 @@ body:has(study-bit:not([hidden])) main{padding-bottom:calc(106px + env(safe-area
 }
 @media(max-width:800px){
   study-bit[data-side]{--ceiling:68px}
+}
+
+/* A landing pad in the space reserved for Bit on My Study. */
+body:has(.bit-home) study-bit:not([data-side],[data-air]) .bit-tap:before{
+  inset:86% 21% 2%;filter:none;background:radial-gradient(ellipse,#9995db98 8%,#d1caff80 47%,#80e9dd66 62%,transparent 68%)
+}
+body:has(.bit-home) study-bit:not([data-side],[data-air]) .bit-model svg{translate:0 7%}
+@media(min-width:801px){
+  body:has(study-bit[data-pinned]) .bit-home{display:grid;place-items:center}
+  body:has(study-bit[data-pinned]) .bit-home:before{
+    content:"";width:72%;height:16%;align-self:end;border-radius:50%;
+    background:radial-gradient(ellipse,#e0f9f6 12%,#eeeaff 52%,#b6eae9 57%,transparent 63%)
+  }
+  body:has(study-bit[data-dragging]) .bit-home{border-radius:50%;outline:2px dashed #73cfc4;background:#effcfb}
+}
+study-bit[data-asleep] .bit-model i{display:none}
+study-bit[data-asleep] .bit-model:after{
+  content:"z Z";position:absolute;top:4%;left:65%;color:#56519a;font:800 14px/1 Inter,Arial,sans-serif;
+  text-shadow:0 0 4px white,0 0 6px white;rotate:10deg;white-space:nowrap
+}
+study-bit[data-asleep] .eyes{transform-box:fill-box;transform-origin:center;scale:1 .14}
+study-bit[data-asleep] .bit-model svg{rotate:-9deg}
+@keyframes bit-dream{0%,100%{translate:0 10%;opacity:.65}50%{translate:7% -28%;opacity:1}}
+@keyframes bit-cheer{
+  0%{translate:0 0;scale:.25;opacity:0}25%{scale:1.65;opacity:1}
+  78%,100%{translate:var(--dx) var(--dy);scale:.35;opacity:0;rotate:135deg}
+}
+@keyframes bit-confetti{
+  0%{translate:0 0;scale:.4;opacity:0}30%{translate:var(--dx) -23px;scale:1.5;opacity:1;rotate:110deg}
+  100%{translate:calc(var(--dx)*1.25) 26px;rotate:320deg;scale:.6;opacity:0}
+}
+@keyframes bit-roll{0%{rotate:0deg}100%{rotate:360deg}}
+@media(prefers-reduced-motion:no-preference){
+  study-bit[motion=full][data-asleep] .bit-model:after{animation:bit-dream 2.8s ease-in-out infinite}
+  study-bit[motion=full][data-reaction=lecture] i{animation:bit-cheer 1s ease-out var(--stagger) 2 both}
+  study-bit[motion=full][data-reaction=lab] i{animation:bit-confetti 1.03s ease-out var(--stagger) 2 both}
+  study-bit[motion=full][data-reaction=lab] i:nth-of-type(3n){clip-path:none;border-radius:30%;height:10%;width:4%}
+  study-bit[motion=full][data-reaction=lecture] svg{animation:bit-hop .85s ease-in-out 2}
+  study-bit[motion=full][data-reaction=lab] svg{animation:bit-roll 1.8s ease-in-out}
+  study-bit[motion=full][data-reaction=wake] svg{animation:bit-land .75s ease-out}
 }

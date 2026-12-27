@@ -60,6 +60,7 @@ events.addEventListener('finish',e=>{
   if(window['courseTasks'][t.course].every(k=>data.completions[t.course+':'+k]?.done))react('graduation');
   else if(t.kind==='lecture')react('completed');
   else if(t.kind==='labs')react('lab-completed');
+  if(t.kind==='lecture'||t.kind==='labs')bit.celebrate(t.kind);
 });
 function videoNote(st){
   const note=$('#video-note');
