@@ -58,7 +58,8 @@ study-bit[data-side] .bit-model i{filter:drop-shadow(0 0 1px white)}
   .bit-model{transition:scale .2s ease-out}
   study-bit[motion=full]:not([data-air]) .bit-tap:is(:hover,:focus-visible) .bit-model{scale:1.08}
 }
-.bit-tap:focus-visible{outline:2px solid #00796d;outline-offset:-6px}
+.bit-tap:focus-visible{outline:2px solid #5746b2;outline-offset:2px}
+.bit-tap[data-pointer]:focus-visible{outline:none}
 body:has(study-bit:not([hidden])) main{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
 #bit-help{
   position:absolute;max-height:calc(100dvh - 24px);overflow:auto;width:min(272px,calc(100vw - 24px));text-align:left;
@@ -114,7 +115,7 @@ body:has(.bit-home) study-bit:not([data-side],[data-air]) .bit-model svg{transla
     content:"";width:72%;height:16%;align-self:end;border-radius:50%;
     background:radial-gradient(ellipse,#e0f9f6 12%,#eeeaff 52%,#b6eae9 57%,transparent 63%)
   }
-  body:has(study-bit[data-dragging]) .bit-home{border-radius:50%;outline:2px dashed #73cfc4;background:#effcfb}
+  body:has(study-bit[data-dragging]) .bit-home:before{filter:drop-shadow(0 3px 7px #9181e574);scale:1.08}
 }
 study-bit[data-asleep] .bit-model i{display:none}
 study-bit[data-asleep] .bit-model:after{

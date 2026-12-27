@@ -54,6 +54,7 @@ class StudyBit extends HTMLElement {
     const button=this.button;
     button.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0||this.drag)return;
+      button.setAttribute('data-pointer','');
       // Moving Bit can expose a draggable link under the original press.
       if(e.pointerType==='mouse'){
         e.preventDefault();
@@ -113,7 +114,10 @@ class StudyBit extends HTMLElement {
     addEventListener('scroll',()=>this.follow(),{passive:true});
     addEventListener('pageshow',()=>this.position());
     addEventListener('resize',()=>{this.settle();this.position();this.positionPanel();this.request()});
-    addEventListener('keydown',e=>{if(e.key==='Escape'){this.dismiss(true);this.settle()}});
+    addEventListener('keydown',e=>{
+      button.removeAttribute('data-pointer');
+      if(e.key==='Escape'){this.dismiss(true);this.settle()}
+    });
     document.addEventListener('visibilitychange',()=>this.refresh());
     reduced.addEventListener('change',()=>this.refresh());
     this.refresh();
