@@ -41,6 +41,7 @@ class StudyBit extends HTMLElement {
     this.eyes=this.querySelector('.eyes');
     this.lookX=this.lookY=0;
     this.panel=this.querySelector('div');
+    this.action=/** @type {HTMLButtonElement} */(this.panel.querySelector('.bit-action'));
     this.homeAction=/** @type {HTMLButtonElement} */(this.panel.querySelector('.bit-home-action'));
     this.homeAction.onclick=()=>{
       this.dismiss(true);
@@ -111,7 +112,7 @@ class StudyBit extends HTMLElement {
     addEventListener('blur',reset);
     addEventListener('scroll',()=>this.follow(),{passive:true});
     addEventListener('pageshow',()=>this.position());
-    addEventListener('resize',()=>{this.dismiss();this.settle();this.position();this.request()});
+    addEventListener('resize',()=>{this.settle();this.position();this.positionPanel();this.request()});
     addEventListener('keydown',e=>{if(e.key==='Escape'){this.dismiss(true);this.settle()}});
     document.addEventListener('visibilitychange',()=>this.refresh());
     reduced.addEventListener('change',()=>this.refresh());
@@ -177,10 +178,13 @@ class StudyBit extends HTMLElement {
     this.reactionTime=ms;
     this.request();
   }
-  celebrate(kind){
+  celebrate(kind,message){
+    if(this.hidden||document.hidden)return;
     this.activity();
     this.settle();
+    this.position();
     this.react(kind==='lecture'?'lecture':'lab',2400);
+    this.say(message,{timeout:6000});
   }
   respond(){
     const choices=[];
@@ -199,17 +203,40 @@ class StudyBit extends HTMLElement {
     add(document.querySelector('.brand'),'Feeling curious? Let’s explore the six courses.','Browse courses');
     const {target,message,label}=choices[this.round%choices.length];
     this.react(['wave','wink','bounce','hug'][this.round++%4]);
-    this.homeAction.hidden=!this.hasAttribute('data-side')||!document.querySelector('#dashboard');
-    this.panel.hidden=false;
-    this.button.setAttribute('aria-expanded','true');
-    this.panel.querySelector('p').textContent=message;
-    const action=/** @type {HTMLButtonElement} */(this.panel.querySelector('.bit-action'));
-    action.textContent=label;
-    action.onclick=()=>{
-      this.dismiss(true);
+    this.say(message,{label,run:()=>{
       if(target===reading)target.scrollIntoView({block:'center',behavior:this.moving?'smooth':'instant'});
       else target.click();
-    };
+    }});
+  }
+  say(message,{label='',run=null,timeout=0,course='',title=''}={}){
+    clearTimeout(this.dismissTimer);
+    this.homeAction.hidden=!!timeout||!this.hasAttribute('data-side')||!document.querySelector('#dashboard');
+    this.panel.hidden=false;
+    this.button.setAttribute('aria-expanded','true');
+    const text=this.panel.querySelector('p');
+    text.textContent=message;
+    if(title){
+      const caption=document.createElement('small'),name=document.createElement('strong');
+      caption.textContent=course;
+      name.textContent=title;
+      text.append(caption,name);
+    }
+    this.action.hidden=!run;
+    this.action.textContent=label;
+    this.action.onclick=run?()=>{this.dismiss(true);run()}:null;
+    if(timeout){
+      const close=()=>{
+        if(this.panel.matches(':focus-within,:hover'))this.dismissTimer=setTimeout(close,1000);
+        else this.dismiss();
+      };
+      this.dismissTimer=setTimeout(close,timeout);
+    }
+    this.messageScroll=scrollY;
+    this.positionPanel();
+    this.request();
+  }
+  positionPanel(){
+    if(this.panel.hidden)return;
     const box=this.getBoundingClientRect();
     const {offsetWidth:w,offsetHeight:h}=this.panel;
     const left=box.left-w-8,right=box.right+8;
@@ -219,9 +246,9 @@ class StudyBit extends HTMLElement {
     else y=box.top>innerHeight-box.bottom?box.top-h-8:box.bottom+8;
     this.panel.style.left=clamp(x,12,innerWidth-w-12)-box.left+'px';
     this.panel.style.top=clamp(y,12,innerHeight-h-12)-box.top+'px';
-    this.request();
   }
   dismiss(focus=false){
+    clearTimeout(this.dismissTimer);
     if(this.panel.hidden)return;
     this.panel.hidden=true;
     this.button.setAttribute('aria-expanded','false');
@@ -306,7 +333,8 @@ class StudyBit extends HTMLElement {
   }
   follow(){
     if(this.hidden)return;
-    this.dismiss();
+    // The page can finish reporting a checkbox's scroll after the check itself.
+    if(scrollY!==this.messageScroll)this.dismiss();
     const wasAway=this.hasAttribute('data-side');
     const from=this.getBoundingClientRect();
     if(this.drop){

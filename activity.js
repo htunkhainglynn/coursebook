@@ -214,3 +214,29 @@ export function activity(data,now=Date.now()) {
   }
   return stats;
 }
+
+// The greeting and My Study should always point to the same unfinished item.
+export function nextStudy(data,plans,tasks){
+  const catalog=Object.values(tasks);
+  const unfinished=t=>t&&!data.completions[t.task]?.done;
+  const timer=data.timers.main;
+  if(timer&&!timer.deleted&&unfinished(timer))return tasks[timer.task]||timer;
+  const plan=plans.find(p=>(p.status==='open'||p.status==='upcoming')&&unfinished(tasks[p.task]));
+  if(plan)return tasks[plan.task];
+
+  const history=[
+    ...Object.values(data.resume).filter(r=>!r.deleted).map(r=>({item:catalog.find(t=>t.url===r.url),at:r.updated})),
+    ...Object.values(data.sessions).filter(r=>!r.deleted).map(r=>({item:tasks[r.task],at:r.spans.at(-1)[1]})),
+    ...Object.values(data.completions).filter(r=>r.done).map(r=>({item:tasks[r.id],at:r.at}))
+  ];
+  const last=history.filter(r=>r.item).sort((a,b)=>b.at-a.at)[0]?.item;
+  if(unfinished(last))return last;
+  const remaining=catalog.filter(unfinished);
+  if(last){
+    const same=remaining.filter(t=>t.course===last.course);
+    const following=catalog.slice(catalog.indexOf(last)+1).find(t=>t.course===last.course&&t.kind===last.kind&&unfinished(t));
+    const next=following||same.find(t=>t.kind==='lecture')||same.find(t=>t.kind==='labs');
+    if(next)return next;
+  }
+  return remaining.find(t=>t.kind==='lecture')||remaining.find(t=>t.kind==='labs')||remaining[0];
+}

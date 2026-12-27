@@ -1,8 +1,9 @@
+import { nextStudy } from './activity.js';
 import { renderCalendar } from './calendar.js';
 import {sitePath} from './paths.js';
 import { data } from './store.js';
 import { kinds } from './validate.js';
-import { courses,names,tasks,h,$,minutes,edit,planEditor,active,timeLabel,sum } from './timer.js';
+import { courses,names,tasks,h,$,minutes,edit,planEditor,timeLabel,sum } from './timer.js';
 
 function meter(label,value,max){
   return `<div class="meter"><span>${h(label)}</span><small>${minutes(value)} / ${minutes(max)}</small>
@@ -11,9 +12,8 @@ function meter(label,value,max){
 export function dashboard(el,s){
   const {settings,completions}=data;
   const sessions=Object.values(data.sessions).filter(r=>!r.deleted).sort((a,b)=>b.spans.at(-1)[1]-a.spans.at(-1)[1]);
-  const recent=sessions.find(r=>!completions[r.task]?.done);
-  const resume=Object.values(data.resume).sort((a,b)=>b.updated-a.updated).map(r=>Object.values(tasks).find(t=>t.url===r.url)).find(t=>t&&!completions[t.task]?.done);
-  const next=active()||recent||resume||Object.values(tasks).find(t=>t.kind==='lecture'&&!completions[t.task]?.done);
+  const next=nextStudy(data,s.plans,tasks);
+  const started=sessions.length||Object.keys(data.resume).length||Object.values(completions).some(c=>c.done);
   const chart=$('#calendar',el)||document.createElement('div');
   const counts=[['This month',minutes(s.monthMs)],['All time',minutes(s.totalMs)],['Current streak',s.current+' days'],['Longest streak',s.longest+' days'],['Active days',s.activeDays],['Days missed',s.missedDays]];
   const progress=c=>{
@@ -27,7 +27,7 @@ export function dashboard(el,s){
   el.innerHTML=`<div class="study-top"><div>
     <p class="study-caption">${new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:settings.zone}).format(Date.now())} · ${h(settings.zone)}</p>
     ${meter('Today',s.todayMs,settings.daily*60000)}${meter('This week',s.weekMs,settings.weekly*60000)}
-    <div class="tools"><a class="action" href="${h(sitePath(next?.url||'/'))}">${sessions.length||resume?'Continue learning':'Start learning'}</a></div>
+    <div class="tools"><a class="action" href="${h(sitePath(next?.url||'/'))}">${!next?'Browse courses':started?'Continue learning':'Start learning'}</a></div>
     <p class="study-caption">${next?h(next.title):'Browse all courses'}</p></div><div class="bit-home" aria-hidden="true"></div></div>
     <div id="timer"></div><dl class="study-numbers">${counts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <div id="chart-slot"></div>

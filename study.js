@@ -1,8 +1,9 @@
 import './app.js';
 import './bit.js';
-import { activity,dayInfo,localTime } from './activity.js';
+import { activity,dayInfo,localTime,nextStudy } from './activity.js';
 import { events,data,backup,restore,write,read,put,localKey } from './store.js';
-import { $,tasks,renderTimer,setTimerItem,active,timerKind,clock } from './timer.js';
+import { sitePath } from './paths.js';
+import { $,tasks,names,renderTimer,setTimerItem,active,timerKind,clock } from './timer.js';
 import { dashboard } from './dashboard.js';
 import { preferences } from './preferences.js';
 
@@ -55,12 +56,37 @@ function render(){
   else if(stats.dailyMet&&!before.dailyMet)react('daily');
 }
 events.addEventListener('change',render);
+const cheers={
+  lecture:[
+    'Lecture complete! I’m doing two happy hops for you.',
+    'Another lecture in the bag! Tiny high five?',
+    'You kept going, one idea at a time. My little heart is glowing!',
+    'One lecture closer! What’s one thing that clicked today?',
+    'Lecture done! I saved a little sparkle for this moment.',
+    'Look at you showing up again! That lecture is officially ticked off.'
+  ],
+  labs:[
+    'Lab complete! You did the work. I brought the confetti.',
+    'You finished the lab! Both my tiny hands are in the air.',
+    'That lab is yours! My victory spin is dedicated to you.',
+    'Lab done! Give those hardworking fingers a little stretch.',
+    'You turned an idea into something you can do. That’s my favorite part of labs!',
+    'Another lab in the bag! I’m so proud I almost dropped my sparkles.'
+  ]
+};
+function cheer(kind){
+  const key=localKey('cheer-'+kind);
+  const index=Number(read(key))||0;
+  const lines=cheers[kind];
+  put(key,String((index+1)%lines.length));
+  bit.celebrate(kind,lines[index]||lines[0]);
+}
 events.addEventListener('finish',e=>{
   const t=/** @type {CustomEvent} */(e).detail;
   if(window['courseTasks'][t.course].every(k=>data.completions[t.course+':'+k]?.done))react('graduation');
   else if(t.kind==='lecture')react('completed');
   else if(t.kind==='labs')react('lab-completed');
-  if(t.kind==='lecture'||t.kind==='labs')bit.celebrate(t.kind);
+  if(!bit.hidden&&(t.kind==='lecture'||t.kind==='labs'))cheer(t.kind);
 });
 function videoNote(st){
   const note=$('#video-note');
@@ -72,7 +98,36 @@ function videoNote(st){
 }
 events.addEventListener('video',e=>{const st=/** @type {CustomEvent} */(e).detail;playing=st==='lecture';bits();videoNote(st)});
 render();
-if(previous&&Date.now()-previous>1800000)react('returning');
+function greet(){
+  if(bit.hidden)return;
+  const key=localKey('greeted');
+  try{
+    if(sessionStorage.getItem(key))return;
+    sessionStorage.setItem(key,'1');
+  }catch{
+    if(previous&&Date.now()-previous<1800000)return;
+  }
+  const next=nextStudy(data,stats.plans,tasks);
+  bit.react('wave');
+  if(!next){
+    bit.say('You’re back! Every box is checked. Which favorite should we revisit?',{
+      label:'Browse courses',run:()=>location.assign(sitePath('/')),timeout:12000
+    });
+    return;
+  }
+  const hello=previous?'Welcome back! Let’s pick up here.':'Hi, I’m Bit! Let’s start here.';
+  const url=sitePath(next.url);
+  const here=location.pathname+location.hash===url;
+  const number=next.task?.split(':lecture-')[1];
+  const lesson=number?'Lecture '+number:next.kind==='labs'?'Lab':'';
+  bit.say(hello,{
+    course:[names[next.course],lesson].filter(Boolean).join(' · '),title:next.title,
+    label:here?'Got it':next.kind==='lecture'?'Open lecture':next.kind==='labs'?'Open lab':'Open study item',
+    run:()=>{if(!here)location.assign(url)},timeout:12000
+  });
+}
+if(document.hidden)document.addEventListener('visibilitychange',greet,{once:true});
+else greet();
 if($('.player'))import('./player.js');
 if($('#dashboard')){
   setInterval(()=>{if(!document.hidden){const fresh=activity(data);if(fresh.today!==stats.today||fresh.plans.some((p,i)=>p.status!==stats.plans[i]?.status))render();else bits()}},60000);
