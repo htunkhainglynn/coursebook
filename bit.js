@@ -2,6 +2,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const modelURL='./bit-flight.js';
 const turn=Math.PI*2;
 const duration=1150;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const ease=x=>x*x*(3-2*x);
 
 // The same silhouette is available immediately, and on devices without WebGL.
@@ -22,7 +23,7 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
 class StudyBit extends HTMLElement {
   static observedAttributes=['hidden','motion','state'];
   connectedCallback(){
-    this.innerHTML=`<button type="button" class="bit-tap" title="Ask Bit for a study tip" aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
+    this.innerHTML=`<button type="button" class="bit-tap" title="Click for a study tip · Drag to move" aria-description="Drag or use the arrow keys to move Bit. Press Home to reset." aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
       <span class="bit-model" aria-hidden="true">${vector}</span></button>
       <div id="bit-help" hidden>
         <button class="bit-close" aria-label="Close Bit’s tip">×</button>
@@ -41,7 +42,51 @@ class StudyBit extends HTMLElement {
     this.panel=this.querySelector('div');
     this.round=0;
     this.reactionStart=-2000;
-    this.button.onclick=()=>this.respond();
+    const button=this.button;
+    button.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0||this.drag)return;
+      this.settle();
+      const box=this.getBoundingClientRect();
+      this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,
+        fx:(e.clientX-box.left)/box.width,fy:(e.clientY-box.top)/box.height};
+      this.dragged=false;
+      button.setPointerCapture(e.pointerId);
+    };
+    button.onpointermove=e=>{
+      const d=this.drag;
+      if(!d||d.id!==e.pointerId)return;
+      if(!this.dragged){
+        if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
+        this.dragged=true;
+        this.setAttribute('data-dragging','');
+      }
+      this.pin(e.clientX,e.clientY,d.fx,d.fy);
+    };
+    button.onlostpointercapture=e=>{
+      if(this.drag?.id!==e.pointerId)return;
+      this.drag=null;
+      this.removeAttribute('data-dragging');
+    };
+    button.onclick=e=>{
+      if(!e.detail||!this.dragged)this.respond();
+    };
+    button.onkeydown=e=>{
+      if(e.altKey||e.metaKey||e.ctrlKey)return;
+      if(e.key==='Home'){
+        e.preventDefault();
+        this.dismiss();
+        this.removeAttribute('data-pinned');
+        this.position();
+        return;
+      }
+      const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
+      const dy=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
+      if(!dx&&!dy)return;
+      e.preventDefault();
+      this.settle();
+      const box=this.getBoundingClientRect();
+      this.pin(box.left+box.width/2+dx*24,box.top+box.height/2+dy*24);
+    };
     this.querySelector('.bit-close').addEventListener('click',()=>this.dismiss(true));
     document.addEventListener('pointerdown',e=>{if(e.target instanceof Node&&!this.contains(e.target))this.dismiss()});
     this.addEventListener('focusout',e=>{if(!(e.relatedTarget instanceof Node)||!this.contains(e.relatedTarget))this.dismiss()});
@@ -122,6 +167,15 @@ class StudyBit extends HTMLElement {
       if(target===reading)target.scrollIntoView({block:'center',behavior:this.moving?'smooth':'instant'});
       else target.click();
     };
+    const box=this.getBoundingClientRect();
+    const {offsetWidth:w,offsetHeight:h}=this.panel;
+    const left=box.left-w-8,right=box.right+8;
+    let x=box.left+(box.width-w)/2,y=box.top+(box.height-h)/2;
+    if(left>=12)x=left;
+    else if(right+w<=innerWidth-12)x=right;
+    else y=box.top>innerHeight-box.bottom?box.top-h-8:box.bottom+8;
+    this.panel.style.left=clamp(x,12,innerWidth-w-12)-box.left+'px';
+    this.panel.style.top=clamp(y,12,innerHeight-h-12)-box.top+'px';
     this.request();
   }
   dismiss(focus=false){
@@ -130,7 +184,21 @@ class StudyBit extends HTMLElement {
     this.button.setAttribute('aria-expanded','false');
     if(focus)this.button.focus({preventScroll:true});
   }
+  pin(x,y,fx=.5,fy=.5){
+    // Keep the same point under the finger as the large dashboard model shrinks.
+    this.dismiss();
+    if(!this.hasAttribute('data-pinned')){
+      this.setAttribute('data-side','');
+      this.setAttribute('data-pinned','');
+      this.style.left=this.style.top=this.style.width='';
+    }
+    const {offsetWidth:w,offsetHeight:h}=this;
+    this.style.setProperty('--drop-x',x-w*fx+'px');
+    this.style.setProperty('--drop-y',y-h*fy+'px');
+    this.pinScroll=scrollY;
+  }
   position(){
+    if(this.hasAttribute('data-pinned'))return true;
     const limit=Math.min(64,Math.max(1,(document.documentElement.scrollHeight-innerHeight)*.4));
     const away=scrollY>=(this.hasAttribute('data-side')?Math.min(24,limit):limit);
     this.toggleAttribute('data-side',away);
@@ -149,6 +217,10 @@ class StudyBit extends HTMLElement {
     this.dismiss();
     const wasAway=this.hasAttribute('data-side');
     const from=this.getBoundingClientRect();
+    if(this.hasAttribute('data-pinned')){
+      if(!this.drag&&scrollY<this.pinScroll&&scrollY<24)this.removeAttribute('data-pinned');
+      this.pinScroll=scrollY;
+    }
     const away=this.position();
     if(wasAway===away)return;
     this.settle();
@@ -178,7 +250,11 @@ class StudyBit extends HTMLElement {
     const x=(start.left-end.left+(start.width-end.width)/2)*(1-t);
     const y=(start.top-end.top+(start.height-end.height)/2)*(1-t);
     const drift=Math.min(132,innerWidth*.22)*arc;
-    this.style.transform=`translate3d(${x-drift}px,${y+48*arc}px,0) scale(${size/end.width})`;
+    const cx=end.left+end.width/2,cy=end.top+end.height/2;
+    const rx=size/2,ry=rx*end.height/end.width;
+    const tx=clamp(cx+x-drift,rx,innerWidth-rx)-cx;
+    const ty=clamp(cy+y+48*arc,ry,innerHeight-ry)-cy;
+    this.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${size/end.width})`;
   }
   request(){
     if(!this.frame)this.frame=requestAnimationFrame(now=>this.tick(now));
