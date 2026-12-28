@@ -148,6 +148,11 @@ events.addEventListener('local-change',()=>{
 });
 const cheers={
   lecture:[
+    ['victory-another','Another lecture down! Look at you go!'],
+    ['victory-spark','That just clicked! I saw the spark!'],
+    ['victory-upgrade','Brain upgrade complete! Dance break!'],
+    ['victory-earned','You earned this little victory dance!'],
+    ['proud','One step closer. I’m proud of you!'],
     ['lecture', 'Lecture complete! Tiny high five!'],
     ['ideas', 'That idea you just met? You’ll start spotting it everywhere.'],
     ['hop', 'I’m doing two happy hops. One for showing up, one for sticking with it.'],
@@ -157,25 +162,42 @@ const cheers={
     ['cheer', 'Look at you go! I’m so proud of you!']
   ],
   labs:[
+    ['victory-built','Lab complete! You built that!'],
+    ['victory-history','Woohoo! That lab is history!'],
+    ['victory-highfive','You did it! High five with both hands!'],
+    ['victory-noises','You made it work! Happy robot noises!'],
+    ['fault','Somewhere, a segmentation fault just lost a battle!'],
     ['lab', 'Lab complete! I brought the confetti!'],
     ['build', 'That’s an idea you can build with now. Both my hands are cheering!'],
     ['spin', 'My victory spin is for every little thing you figured out along the way.'],
     ['stretch', 'Give those hardworking fingers a stretch. They earned it!'],
     ['favorite', 'You took an idea off the page and made it work. That’s my favorite part.'],
     ['sparkles', 'I’m so proud I almost dropped my sparkles. Save this win for a tricky day.'],
-    ['cheer', 'Look at you go! I’m so proud of you!']
   ]
 };
+// Draw without replacement, including across page loads and the end of a round.
+function drawCelebration(name,choices){
+  const key=localKey('party-'+name);
+  const [last,...remaining]=(read(key)||'').split('|');
+  const pool=choices.filter(id=>remaining.includes(id)&&id!==last);
+  if(!pool.length)pool.push(...choices);
+  const options=pool.filter(id=>id!==last);
+  const next=options[Math.floor(Math.random()*options.length)];
+  put(key,[next,...pool.filter(id=>id!==next)].join('|'));
+  return next;
+}
 function cheer(item){
-  const key=localKey('cheer-'+item.kind);
-  const extra=item.kind==='labs'?['fault','Somewhere, a segmentation fault just lost a battle!']:['proud','One step closer. I’m proud of you!'];
-  const lines=[...cheers[item.kind],extra];
-  const index=Number(read(key))||0;
-  put(key,String((index+1)%lines.length));
-  const [cue,quote]=lines[index]||lines[0];
+  const lines=cheers[item.kind];
+  const cue=drawCelebration('voice-'+item.kind,lines.map(([id])=>id));
+  const [,quote]=lines.find(([id])=>id===cue);
+  const routine={
+    groove:drawCelebration('groove',['dance','shuffle','disco']),
+    trick:drawCelebration('trick',['scorpion','flip','spin','dab']),
+    exclamation:drawCelebration('flight',['whee','victory-yippee','victory-wedidit','victory-tada','victory-boops'])
+  };
   const summary=completionSummary(item,tasks,data.completions,stats.days[stats.today]?.completions||[]);
   bit.celebrate({
-    item,course:names[item.course],cue,quote,...summary,
+    item,course:names[item.course],cue,quote,routine,...summary,
     reward:unlocked.map(a=>a.name+' · '+a.wear).join(' + '),
     equip:()=>wardrobe(awards,bit,wear),
     recall:()=>quickRecall(item),

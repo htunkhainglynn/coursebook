@@ -1,14 +1,16 @@
-// A lecture victory begins at Bit's current dock. The flight, poses and particles
+import {scenery} from './scenery.js';
+
+// A victory begins at Bit's current dock. The flight, poses and particles
 // share the same animation clock, so a slow frame can't put them out of step.
 const tau=Math.PI*2;
-const colors=['#ff4279','#ff990d','#7955ef','#00bab4','#408afa'];
+const colors=['#ff619f','#ffda65','#97fcff','#76ffc1','#ffd7fb'];
 const mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
 export const duration=5000;
 const beats=[0,950,2090,3240,4540,duration];
-const poses=['lecture','dance','scorpion','soar','lecture'];
 
-export function encore(win,sprite,stage,origin,finish){
+export function encore(win,sprite,stage,origin,finish,{groove,trick,exclamation}){
+  const poses=['lecture',groove,trick,'soar','lecture'];
   const w=innerWidth,h=innerHeight;
   const target=stage.getBoundingClientRect();
   const width=Math.min(328,w*.67,h*.39);
@@ -26,7 +28,14 @@ export function encore(win,sprite,stage,origin,finish){
   canvas.height=Math.round(h*density);
   const ctx=canvas.getContext('2d');
   ctx?.scale(density,density);
-  sky.append(canvas,sprite);
+  sky.dataset.groove=groove;
+  sky.dataset.trick=trick;
+  const stageY=floor+width*.29;
+  const backdrop=scenery(w,h,stageY,width,win.dataset.celebration==='lab');
+  sky.append(backdrop,canvas,sprite);
+  for(const layer of [backdrop,canvas]){
+    layer.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.89},{opacity:0}],{duration,fill:'both'});
+  }
   win.append(sky);
   sprite.style.width=target.width+'px';
 
@@ -42,10 +51,12 @@ export function encore(win,sprite,stage,origin,finish){
       y=mix(startY,floor,u)-Math.min(startY*.6,h*.27)*arc*arc;
       tilt=side*.34*Math.sin(t*tau);
     }else if(part===1){
-      x+=side*width*.11*arc*Math.sin(t*tau*2);
+      const stride=groove==='shuffle'?.28:groove==='disco'?.055:.11;
+      x+=side*width*stride*arc*Math.sin(t*tau*2);
       y-=width*.065*Math.abs(Math.sin(t*tau*2));
     }else if(part===2){
-      y+=width*.048*arc;
+      const lift=trick==='flip'?.52:trick==='spin'?.21:trick==='dab'?0:-.048;
+      y-=width*lift*arc;
       tilt=.08*Math.sin(tau*t);
     }else if(part===3){
       // Sweep a sideways figure eight and hover in the middle before landing.
@@ -84,6 +95,21 @@ export function encore(win,sprite,stage,origin,finish){
   function fireworks(ms){
     if(!ctx)return;
     ctx.clearRect(0,0,w,h);
+    // Soft beams pivot on either side of the stage.
+    for(const sign of [-1,1]){
+      ctx.save();
+      ctx.translate(cx+sign*w*.45,h*.67);
+      ctx.rotate(-sign*(.37+.28*Math.cos(ms/520)));
+      const beam=ctx.createLinearGradient(0,0,0,-h*.7);
+      beam.addColorStop(0,'#e8fcff9c');
+      beam.addColorStop(.35,'#ffecff30');
+      beam.addColorStop(1,'#f5efff00');
+      ctx.fillStyle=beam;
+      ctx.beginPath();
+      ctx.moveTo(-4,0);ctx.lineTo(-h*.105,-h*.7);
+      ctx.lineTo(h*.105,-h*.7);ctx.lineTo(4,0);
+      ctx.fill();ctx.restore();
+    }
     // Concentric sparks slow as they open, then fall under gravity.
     bursts.forEach(([start,x,y],index)=>{
       const age=(ms-start)/1100;
@@ -154,7 +180,7 @@ export function encore(win,sprite,stage,origin,finish){
       ctx.translate(cx,floor+width*.29);
       ctx.scale(1,.16);
       const light=ctx.createRadialGradient(0,0,0,0,0,width*.55);
-      light.addColorStop(0,'#684cd070');light.addColorStop(1,'#c9bfff00');
+      light.addColorStop(0,'#15084cce');light.addColorStop(1,'#15084c00');
       ctx.fillStyle=light;
       ctx.beginPath();ctx.arc(0,0,width*.55,0,tau);ctx.fill();
       ctx.restore();
@@ -162,6 +188,7 @@ export function encore(win,sprite,stage,origin,finish){
   }
   let lastPaint=-100;
   return {
+    exclamation,
     frame(){
       const ms=Math.min(duration,Number(flight.currentTime)||0);
       const pose=path(ms);

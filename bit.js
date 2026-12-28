@@ -531,10 +531,10 @@ class StudyBit extends HTMLElement {
     delete this.win.dataset.intro;
     if(land&&this.win.open){
       if(focus)this.buttonStage.focus({preventScroll:true});
-      this.react('lecture',1350);
+      this.react(this.win.dataset.celebration,1350);
     }
   }
-  celebrate({item,course,quote,cue,reward,equip,recall,done,total,lectures,labs,next,advance,rest}){
+  celebrate({item,course,quote,cue,routine,reward,equip,recall,done,total,lectures,labs,next,advance,rest}){
     if(this.hidden||document.hidden||this.win?.open)return;
     const origin=this.getBoundingClientRect();
     this.activity();
@@ -645,9 +645,9 @@ class StudyBit extends HTMLElement {
     const stage=this.buttonStage=/** @type {HTMLButtonElement} */(win.querySelector('.bit-stage'));
     stage.append(this.sprite);
     stage.onclick=()=>this.victoryLap(stage);
-    const show=lecture&&this.moving;
+    const show=this.moving;
     if(show){
-      win.dataset.lecture='';
+      win.dataset.celebration=lecture?'lecture':'lab';
       win.dataset.intro='';
       const skip=document.createElement('button');
       skip.className='bit-skip';
@@ -658,7 +658,7 @@ class StudyBit extends HTMLElement {
     win.showModal();
     this.speak(cue);
     this.react(lecture?'lecture':'lab',show?encoreDuration:2400);
-    if(show)this.intro=encore(win,this.sprite,stage,origin,()=>this.finishIntro());
+    if(show)this.intro=encore(win,this.sprite,stage,origin,()=>this.finishIntro(),routine);
   }
   respond(){
     const choices=[];
@@ -1078,7 +1078,7 @@ class StudyBit extends HTMLElement {
     const show=this.intro?.frame();
     if(show?.pose==='soar'&&!this.intro.cheered&&this.voice.ended){
       this.intro.cheered=true;
-      this.speak('whee');
+      this.speak(this.intro.exclamation);
     }
     const phase=show?show.t:Math.min(1,Math.max(0,(now-this.reactionStart)/this.reactionTime));
     if(!show&&phase===1&&this.dataset.reaction)delete this.dataset.reaction;

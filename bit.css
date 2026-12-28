@@ -405,13 +405,15 @@ study-bit[motion=full][data-effect=love] .bit-prop{top:48%;animation:bit-breathe
 .bit-show>canvas{position:absolute;inset:0;width:100%;height:100%}
 .bit-show .bit-model i:nth-of-type(even){display:none}
 @media(prefers-reduced-motion:no-preference){
-  study-bit[motion=full] .bit-win[data-lecture][open],
-  study-bit[motion=full] .bit-win[data-lecture][open] .bit-stage{animation:none}
-  study-bit[motion=full] .bit-win[data-lecture]:not([data-intro])>:not(.bit-stage,.bit-close,.bit-sky){
+  study-bit[motion=full] .bit-win[data-celebration][open],
+  study-bit[motion=full] .bit-win[data-celebration][open] .bit-stage{animation:none}
+  study-bit[motion=full] .bit-win[data-celebration]:not([data-intro])>:not(.bit-stage,.bit-close,.bit-sky){
     animation:bit-results .32s ease-out
   }
-  .bit-show[data-pose=dance] .bit-model svg{animation:bit-groove .57s ease-in-out 2}
-  .bit-show[data-pose=scorpion] .bit-model svg{animation:bit-roll 1.15s ease-in-out}
+  study-bit[motion=full] .bit-show:is([data-pose=dance],[data-pose=shuffle],[data-pose=disco]) .bit-model svg{animation:bit-groove .57s ease-in-out 2}
+  study-bit[motion=full] .bit-show[data-pose=dab] .bit-model svg{animation:bit-dab 1.15s both}
+  study-bit[motion=full] .bit-show[data-pose=flip] .bit-model svg{animation:bit-flip 1.15s ease-in-out}
+  study-bit[motion=full] .bit-show:is([data-pose=scorpion],[data-pose=spin]) .bit-model svg{animation:bit-roll 1.15s ease-in-out}
 }
 @keyframes bit-results{from{translate:0 10px}}
 @media(pointer:coarse){
