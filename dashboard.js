@@ -28,7 +28,10 @@ export function dashboard(el,s){
     <p class="study-caption">${new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:settings.zone}).format(Date.now())} · ${h(settings.zone)}</p>
     ${meter('Today',s.todayMs,settings.daily*60000)}${meter('This week',s.weekMs,settings.weekly*60000)}
     <div class="tools"><a class="action" href="${h(sitePath(next?.url||'/'))}">${!next?'Browse courses':started?'Continue learning':'Start learning'}</a></div>
-    <p class="study-caption">${next?h(next.title):'Browse all courses'}</p></div><div class="bit-home" aria-hidden="true"></div></div>
+    <p class="study-caption">${next?h(next.title):'Browse all courses'}</p></div>
+    <div class="bit-home"><small class="bit-hint">Double-tap to dab · Hold to dance</small>
+      <button class="plain bit-return" type="button">Bring Bit home</button>
+    </div></div>
     <div id="timer"></div><div id="study-shelf"></div><dl class="study-numbers">${counts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <div id="chart-slot"></div>
     <div class="study-heading group-head"><h2>Lecture plans</h2><button class="plain" id="new-plan">Plan a lecture</button></div>

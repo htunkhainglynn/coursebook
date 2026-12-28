@@ -10,11 +10,12 @@ const tricks={
   juggle:[4500,'One, two, three! Still got ’em!'],
   heart:[2800,'A little heart for you!'],
   dab:[2600,'Whee! Nailed it!'],
+  spin:[4900,'My victory spin is for every little thing you figured out along the way.'],
   flip:[1150,'Up we go!'],
   dizzy:[2400,'Everything’s spinning!'],
   tumble:[3500,'Whoa, whoa… I’m okay!']
 };
-const trickKeys={d:'dance',p:'peek',j:'juggle',h:'heart',b:'dab'};
+const trickKeys={d:'dance',p:'peek',j:'juggle',h:'heart',b:'dab',s:'spin'};
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const ease=x=>x*x*(3-2*x);
 
@@ -43,7 +44,7 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
 class StudyBit extends HTMLElement {
   static observedAttributes=['hidden','motion','state'];
   connectedCallback(){
-    this.innerHTML=`<button type="button" class="bit-tap" title="Bit" aria-description="Hold for a dance. Press D to dance, P for peekaboo, J to juggle, H for hearts or B to jump and dab. Drag or use arrow keys to move. Scroll to the top to send Bit home." aria-keyshortcuts="D P J H B" aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
+    this.innerHTML=`<button type="button" class="bit-tap" title="Bit" aria-description="Hold for a dance. Press D to dance, P for peekaboo, J to juggle, H for hearts, B to dab or S to spin. Double-tap to dab or tap with two fingers to spin. Drag or use arrow keys to move. Scroll to the top to send Bit home." aria-keyshortcuts="D P J H B S" aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
       <span class="bit-model" aria-hidden="true">${vector}</span></button>
       <div id="bit-help" hidden>
         <button class="bit-close" aria-label="Close Bit’s tip">×</button>
@@ -70,15 +71,16 @@ class StudyBit extends HTMLElement {
     this.panel=this.querySelector('div');
     this.action=/** @type {HTMLButtonElement} */(this.panel.querySelector('.bit-action'));
     this.homeAction=/** @type {HTMLButtonElement} */(this.panel.querySelector('.bit-home-action'));
-    this.homeAction.onclick=()=>{
+    this.returnHome=()=>{
       this.dismiss(true);
       if(scrollY>0)window.scrollTo({top:0,behavior:this.moving?'smooth':'instant'});
       else this.goHome();
     };
+    this.homeAction.onclick=this.returnHome;
     addEventListener('bit-texture',()=>this.request());
     this.round=0;
     let trick=0;
-    const cycle=['heart','peek','juggle','dance','dab'];
+    const cycle=['heart','peek','juggle','dance','dab','spin','flip'];
     this.querySelector('.bit-surprise').addEventListener('click',()=>this.trick(cycle[trick++%cycle.length]));
     this.nextTumble=0;
     this.flightCheer=Math.floor(Math.random()*6);
@@ -90,7 +92,16 @@ class StudyBit extends HTMLElement {
     this.reactionTime=1550;
     const button=this.button;
     button.onpointerdown=e=>{
-      if(!e.isPrimary||e.button!==0||this.drag)return;
+      if(!e.isPrimary){
+        if(e.pointerType==='touch'&&this.drag?.touch&&!this.held&&!this.dragged&&e.timeStamp-this.drag.start<240){
+          clearTimeout(this.holdTimer);
+          this.held=true;
+          this.drag.pair=true;
+          this.trick('spin');
+        }
+        return;
+      }
+      if(e.button!==0||this.drag)return;
       button.setAttribute('data-pointer','');
       // Moving Bit can expose a draggable link under the original press.
       if(e.pointerType==='mouse'){
@@ -99,7 +110,8 @@ class StudyBit extends HTMLElement {
       }
       this.settle();
       const box=this.getBoundingClientRect();
-      this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,turns:0,direction:0,changed:0,
+      this.touchInput=e.pointerType==='touch';
+      this.drag={touch:this.touchInput,start:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,turns:0,direction:0,changed:0,
         fx:(e.clientX-box.left)/box.width,fy:(e.clientY-box.top)/box.height};
       this.dragged=false;
       this.held=false;
@@ -112,10 +124,11 @@ class StudyBit extends HTMLElement {
     };
     button.onpointermove=e=>{
       const d=this.drag;
-      if(!d||d.id!==e.pointerId)return;
+      if(!d||d.pair||d.id!==e.pointerId)return;
       if(!this.dragged){
         if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
         clearTimeout(this.holdTimer);
+        this.cancelTap();
         if(this.held)delete this.dataset.reaction;
         this.dragged=true;
         this.setAttribute('data-dragging','');
@@ -138,14 +151,21 @@ class StudyBit extends HTMLElement {
       if(this.drag?.id!==e.pointerId)return;
       clearTimeout(this.holdTimer);
       this.drag=null;
-      this.removeAttribute('data-dragging');
       if(this.dragged)this.land();
+      this.removeAttribute('data-dragging');
     };
     button.onclick=e=>{
-      if(!e.detail||(!this.dragged&&!this.held))this.respond();
+      if(e.detail&&(this.dragged||this.held))return;
+      if(!e.detail||!this.touchInput){this.respond();return}
+      // Wait briefly so a double tap doesn't start two spoken tips.
+      if(this.pendingTap){this.trick('dab');return}
+      this.pendingTap=setTimeout(()=>{
+        this.pendingTap=0;
+        if(!this.drag&&!this.hidden&&!document.hidden)this.respond();
+      },300);
     };
     button.ondblclick=()=>{
-      if(!this.dragged&&!this.held&&this.moving){this.trick('flip')}
+      if(!this.touchInput&&!this.dragged&&!this.held&&this.moving){this.trick('flip')}
     };
     button.onkeydown=e=>{
       if(e.altKey||e.metaKey||e.ctrlKey)return;
@@ -583,7 +603,12 @@ class StudyBit extends HTMLElement {
     this.panel.style.setProperty('--tail-y',clamp(box.top+box.height/2-y,24,h-24)+'px');
     this.panel.style.overflow=this.panel.scrollHeight>this.panel.clientHeight?'auto':'visible';
   }
+  cancelTap(){
+    clearTimeout(this.pendingTap);
+    this.pendingTap=0;
+  }
   dismiss(explicit=false){
+    this.cancelTap();
     clearTimeout(this.dismissTimer);
     // Scrolling, dragging and touch gestures hide the bubble without silencing Bit.
     if(explicit)this.stopSpeech();
@@ -660,7 +685,8 @@ class StudyBit extends HTMLElement {
     this.toggleAttribute('data-side',away);
     const slot=!away&&document.querySelector('.bit-home')?.getBoundingClientRect();
     this.atDesk=!!slot;
-    if(slot&&slot.width&&slot.top>=0&&slot.bottom<innerHeight&&(innerWidth>800||slot.y>=64&&document.querySelector('#account'))){
+    const dashboard=slot&&document.querySelector('#dashboard');
+    if(slot&&slot.width&&slot.top>=0&&(dashboard||slot.bottom<innerHeight&&(innerWidth>800||slot.y>=64))){
       this.style.left=slot.left+'px';
       this.style.top=slot.top+'px';
       this.style.width=slot.width+'px';
@@ -672,6 +698,7 @@ class StudyBit extends HTMLElement {
   follow(){
     if(this.hidden)return;
     // The page can finish reporting a checkbox's scroll after the check itself.
+    this.cancelTap();
     if(scrollY!==this.messageScroll)this.dismiss();
     const wasAway=this.hasAttribute('data-side');
     const from=this.getBoundingClientRect();

@@ -21,7 +21,7 @@ study-bit:not([data-air],[data-reaction]) .bit-model i:nth-of-type(2n){display:n
 @media(min-width:801px) and (max-width:1160px){.nav-head .brand{font-size:1.29rem}study-bit{width:76px;top:16px;left:calc(var(--side) - 78px)}}
 @media(max-width:800px){
   study-bit{width:71px;left:auto;right:105px;top:4px}
-  .nav-open study-bit,.study-top>.bit-home{display:none}
+  .nav-open study-bit{display:none}
 }
 @media(max-width:355px){study-bit{width:56px;right:98px;top:9px}header .brand{font-size:1.14rem}}
 
@@ -135,14 +135,12 @@ body:has(.bit-home) study-bit:not([data-side],[data-air]) .bit-tap:before{
   inset:86% 21% 2%;filter:none;background:radial-gradient(ellipse,#9995db98 8%,#d1caff80 47%,#80e9dd66 62%,transparent 68%)
 }
 body:has(.bit-home) study-bit:not([data-side],[data-air]) .bit-model svg{translate:0 7%}
-@media(min-width:801px){
-  body:has(study-bit[data-pinned]) .bit-home{display:grid;place-items:center}
-  body:has(study-bit[data-pinned]) .bit-home:before{
-    content:"";width:72%;height:16%;align-self:end;border-radius:50%;
-    background:radial-gradient(ellipse,#e0f9f6 12%,#eeeaff 52%,#b6eae9 57%,transparent 63%)
-  }
-  body:has(study-bit[data-dragging]) .bit-home:before{filter:drop-shadow(0 3px 7px #9181e574);scale:1.08}
+body:has(study-bit[data-pinned]:not([hidden])) .bit-home{display:grid;place-items:center}
+body:has(study-bit[data-pinned]:not([hidden])) .bit-home:before{
+  content:"";width:72%;height:16%;align-self:end;border-radius:50%;
+  background:radial-gradient(ellipse,#e0f9f6 12%,#eeeaff 52%,#b6eae9 57%,transparent 63%)
 }
+body:has(study-bit[data-dragging]) .bit-home:before{filter:drop-shadow(0 3px 7px #9181e574);scale:1.08}
 study-bit[data-asleep] .bit-model i{display:none}
 study-bit[data-asleep] .bit-model:after{
   content:"z Z";position:absolute;top:4%;left:65%;color:#56519a;font:800 14px/1 Inter,Arial,sans-serif;
@@ -325,4 +323,12 @@ study-bit[data-wear~=phones] .phones{stroke:#e89516}
   study-bit[motion=full][data-reaction=dab] .bit-model svg{animation:bit-dab 2.6s both}
   study-bit[motion=full][data-reaction=dab] :where(#hand,.other-hand){transform-box:fill-box;transform-origin:center;animation:bit-cover 2.6s both}
   study-bit[motion=full][data-reaction=dab] .other-hand{animation-name:bit-reach}
+}
+
+@keyframes bit-victory{to{transform:perspective(350px) rotateY(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+  study-bit[motion=full][data-reaction=spin] .bit-model svg{animation:bit-victory 4.9s ease-in-out}
+  study-bit[motion=full][data-reaction=spin] .bit-model:not(.has-model) i:nth-of-type(3n){
+    top:50%!important;left:50%!important;width:10%;animation:bit-stars 2.45s linear var(--delay) 3
+  }
 }

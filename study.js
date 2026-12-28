@@ -37,7 +37,10 @@ function mood(){
 }
 const bit=$('study-bit');
 account();library();
-if($('#account'))new ResizeObserver(()=>bit.position()).observe($('#main .inner'));
+if($('#account')||$('#dashboard'))new ResizeObserver(()=>{
+  bit.position();
+  bit.positionPanel();
+}).observe($('#main .inner'));
 const oldWear=localKey('bit-wear');
 function earned(){
   const saved=JSON.parse(read(awardsKey)||'{}');
@@ -124,6 +127,7 @@ function render(){
   if(recall)recall.hidden=!data.completions[target.task]?.done;
   if($('#dashboard')){
     dashboard($('#dashboard'),stats);
+    $('.bit-return').onclick=bit.returnHome;
     studyShelf($('#study-shelf'),stats,nextStudy(data,stats.plans,tasks),awards,bit,wear);
   }
   bits();renderTimer();
