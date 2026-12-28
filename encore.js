@@ -9,7 +9,7 @@ const ease=t=>t*t*(3-2*t);
 export const duration=5000;
 const beats=[0,950,2090,3240,4540,duration];
 
-export function encore(win,sprite,stage,origin,finish,{groove,trick,exclamation}){
+export function encore(win,sprite,stage,origin,finish,{theme,groove,trick,exclamation}){
   const poses=['lecture',groove,trick,'soar','lecture'];
   const w=innerWidth,h=innerHeight;
   const target=stage.getBoundingClientRect();
@@ -28,10 +28,11 @@ export function encore(win,sprite,stage,origin,finish,{groove,trick,exclamation}
   canvas.height=Math.round(h*density);
   const ctx=canvas.getContext('2d');
   ctx?.scale(density,density);
+  sky.dataset.theme=theme;
   sky.dataset.groove=groove;
   sky.dataset.trick=trick;
   const stageY=floor+width*.29;
-  const backdrop=scenery(w,h,stageY,width,win.dataset.celebration==='lab');
+  const backdrop=scenery(w,h,stageY,width,theme);
   sky.append(backdrop,canvas,sprite);
   for(const layer of [backdrop,canvas]){
     layer.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.89},{opacity:0}],{duration,fill:'both'});

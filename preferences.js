@@ -5,7 +5,7 @@ export function preferences(el,{settings,save,muted}) {
     <label>Daily goal <span><input name="daily" type="number" min="1" max="1440" required> min</span></label>
     <label>Weekly goal <span><input name="weekly" type="number" min="1" max="10080" required> min</span></label>
     <label>Bit <select name="bit"><option value="full">Animated</option><option value="off">Still</option><option value="hidden">Hidden</option></select></label>
-    <label>Bit’s voice <select name="voice"><option value="on">On</option><option value="off">Off</option></select></label>
+    <label>Bit’s voice &amp; music <select name="voice"><option value="on">On</option><option value="off">Off</option></select></label>
     <div class="pref-save"><button class="action">Save changes</button><span role="status"></span></div>
   </form>`;
   const form=el.querySelector('form');

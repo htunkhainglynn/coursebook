@@ -1,5 +1,6 @@
 import './app.js';
 import './bit.js';
+import {themes} from './scenery.js';
 import { activity,dayInfo,localTime,nextStudy,completionSummary } from './activity.js';
 import { events,data,backup,restore,write,read,put,localKey } from './store.js';
 import { sitePath } from './paths.js';
@@ -103,7 +104,7 @@ addEventListener('storage',e=>{if(e.key===placement)restoreBit()});
 restoreBit();
 function bits(){
   bit.hidden=!data.settings.showBit;
-  if(bit.hidden)bit.stopSpeech();
+  if(bit.hidden)bit.stopAudio();
   const studying=!!active()?.started;
   if(studying&&!bit.hasAttribute('data-studying'))bit.activity();
   bit.toggleAttribute('data-studying',studying);
@@ -190,11 +191,13 @@ function cheer(item){
   const lines=cheers[item.kind];
   const cue=drawCelebration('voice-'+item.kind,lines.map(([id])=>id));
   const [,quote]=lines.find(([id])=>id===cue);
-  const routine={
+  const routine=sound=>({
+    theme:drawCelebration('theme',themes),
+    music:sound&&drawCelebration('music',['sparkle','bounce','island']),
     groove:drawCelebration('groove',['dance','shuffle','disco']),
     trick:drawCelebration('trick',['scorpion','flip','spin','dab']),
     exclamation:drawCelebration('flight',['whee','victory-yippee','victory-wedidit','victory-tada','victory-boops'])
-  };
+  });
   const summary=completionSummary(item,tasks,data.completions,stats.days[stats.today]?.completions||[]);
   bit.celebrate({
     item,course:names[item.course],cue,quote,routine,...summary,
@@ -230,7 +233,7 @@ events.addEventListener('video',e=>{
   const st=/** @type {CustomEvent} */(e).detail;
   playing=st==='lecture';
   bit.playingVideo=playing||st==='playing'||st==='other'||st==='buffering';
-  if(bit.playingVideo)bit.stopSpeech();
+  if(bit.playingVideo)bit.stopAudio();
   bits();videoNote(st);
 });
 render();

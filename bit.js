@@ -102,8 +102,9 @@ class StudyBit extends HTMLElement {
     this.flightCheer=Math.floor(Math.random()*6);
     this.playingVideo=false;
     this.voice=new Audio();
+    this.music=new Audio();
     this.voice.volume=.78;
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.stopSpeech()});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.stopAudio()});
     this.reactionStart=-2000;
     this.reactionTime=1550;
     const button=this.button;
@@ -435,7 +436,11 @@ class StudyBit extends HTMLElement {
   }
   setMuted(muted){
     this.muted=muted;
-    if(muted)this.stopSpeech();
+    if(muted)this.stopAudio();
+  }
+  stopAudio(){
+    this.music.pause();
+    this.stopSpeech();
   }
   stopSpeech(){
     this.voice.onended=null;
@@ -523,6 +528,7 @@ class StudyBit extends HTMLElement {
   }
   finishIntro(land=true){
     if(!this.intro)return;
+    this.music.pause();
     this.intro.stop();
     this.intro=null;
     const skip=this.win.querySelector('.bit-skip');
@@ -656,9 +662,18 @@ class StudyBit extends HTMLElement {
       win.append(skip);
     }
     win.showModal();
-    this.speak(cue);
+    const sound=this.speak(cue);
     this.react(lecture?'lecture':'lab',show?encoreDuration:2400);
-    if(show)this.intro=encore(win,this.sprite,stage,origin,()=>this.finishIntro(),routine);
+    if(show){
+      const showPlan=routine(sound);
+      this.intro=encore(win,this.sprite,stage,origin,()=>this.finishIntro(),showPlan);
+      if(sound){
+        // The track is mixed below speech in the file, even on mobile browsers
+        // where the device controls the volume of every audio element.
+        this.music.src=new URL('./bit-music/'+showPlan.music+'.mp3',import.meta.url).href;
+        this.music.play().catch(()=>{});
+      }
+    }
   }
   respond(){
     const choices=[];
