@@ -159,6 +159,7 @@ async function send(){
     if(read(awardsKey)!==unlocked){put(awardsKey,unlocked);changed=true}
     if(changed)signal();
   }while(pending().length);
+  put(localKey('last-sync'),String(Date.now()));
   report(conflicts?'Synced · newer records kept':'Synced');
   return true;
 }
@@ -179,5 +180,11 @@ if(user){
   addEventListener('focus',sync);
   addEventListener('storage',e=>{if(e.key===awardsKey)signal()});
   setInterval(()=>{if(!document.hidden&&navigator.onLine)sync()},90000);
-  await Promise.race([sync(),new Promise(resolve=>setTimeout(resolve,3500))]);
+  // Reuse this account's recent snapshot on study pages while checking for newer records.
+  const age=Date.now()-Number(read(localKey('last-sync')));
+  const recent=age>=0&&age<90000&&!!read(awardsKey);
+  const refresh=sync();
+  if(!recent||document.querySelector('#account,#preferences,#private-library')){
+    await Promise.race([refresh,new Promise(resolve=>setTimeout(resolve,3500))]);
+  }
 }

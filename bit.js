@@ -45,7 +45,7 @@ const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
   </g></svg>`;
 
 class StudyBit extends HTMLElement {
-  static observedAttributes=['hidden','motion','state'];
+  static observedAttributes=['hidden','motion','state','data-studying'];
   connectedCallback(){
     this.innerHTML=`<button type="button" class="bit-tap" title="Bit" aria-description="Drag or use arrow keys to move. Scroll to the top to send Bit home." aria-keyshortcuts="D P J H B S" aria-label="Ask Bit for a study tip" aria-expanded="false" aria-controls="bit-help">
       <span class="bit-model" aria-hidden="true">${vector}</span></button>
@@ -285,17 +285,22 @@ class StudyBit extends HTMLElement {
       this.react('wake',950);
       this.request();
     }
-    clearTimeout(this.nap);
-    this.nap=setTimeout(()=>{
+    this.lastActivity=performance.now();
+    if(this.nap)return;
+    const sleep=()=>{
+      const remaining=idleTime-(performance.now()-this.lastActivity);
+      if(remaining>0){this.nap=setTimeout(sleep,remaining);return}
       this.nap=0;
       if(this.drag||this.win?.open||this.hasAttribute('data-studying')){this.activity();return}
       this.pointer=null;
       this.setAttribute('data-asleep','');
       this.request();
-    },idleTime);
+    };
+    this.nap=setTimeout(sleep,idleTime);
   }
   refresh(){
     if(this.hidden||document.hidden){
+      clearTimeout(this.blinkTimer);
       clearTimeout(this.holdTimer);
       this.landLap();
       clearTimeout(this.nap);
@@ -765,8 +770,10 @@ class StudyBit extends HTMLElement {
     this.setAttribute('data-side','');
     this.setAttribute('data-pinned','');
     this.style.left=this.style.top=this.style.width='';
+    this.request();
   }
   place(point){
+    this.aimedAt=null;
     this.drop=point;
     this.style.setProperty('--drop-x',point[0]);
     this.style.setProperty('--drop-y',point[1]);
@@ -781,6 +788,7 @@ class StudyBit extends HTMLElement {
       clamp((y-h*fy)/Math.max(1,innerHeight-h),0,1)]);
   }
   position(){
+    this.aimedAt=null;
     if(this.drop)return true;
     const limit=Math.min(64,Math.max(1,(document.documentElement.scrollHeight-innerHeight)*.4));
     const away=scrollY>=(this.hasAttribute('data-side')?Math.min(24,limit):limit);
@@ -803,6 +811,11 @@ class StudyBit extends HTMLElement {
     this.cancelTap();
     if(scrollY!==this.messageScroll)this.dismiss();
     const wasAway=this.hasAttribute('data-side');
+    // Once docked we only need geometry near the return threshold.
+    if(wasAway&&scrollY>24){
+      if(this.drop)this.pinScroll=scrollY;
+      return;
+    }
     const from=this.getBoundingClientRect();
     if(this.drop){
       if(!this.drag&&this.pinScroll>0&&scrollY<=0&&document.documentElement.scrollHeight>innerHeight){
@@ -818,6 +831,7 @@ class StudyBit extends HTMLElement {
     this.settle();
     if(!this.moving||document.querySelector('dialog[open],.nav-open'))return;
     if(this.dataset.reaction!=='dizzy')delete this.dataset.reaction;
+    this.aimedAt=null;
     this.origin=from;
     this.lookX=this.lookY=0;
     this.eyes.removeAttribute('transform');
@@ -853,26 +867,29 @@ class StudyBit extends HTMLElement {
     this.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${size/end.width})`;
   }
   request(){
+    if(this.blinkTimer){clearTimeout(this.blinkTimer);this.blinkTimer=0}
     if(!this.frame)this.frame=requestAnimationFrame(now=>this.tick(now));
   }
   gaze(now){
-    let x=0,y=0;
-    if(this.pointer){
+    // A stationary pointer keeps the same target while the eyes ease into place.
+    if(this.pointer&&this.pointer!==this.aimedAt){
       const box=this.sprite.getBoundingClientRect();
       const dx=this.pointer.x-box.left-box.width*.5;
       const dy=this.pointer.y-box.top-box.height*.43;
       const distance=Math.hypot(dx,dy,box.width*.45);
-      x=dx/distance;
-      y=dy/distance;
+      this.targetX=dx/distance;
+      this.targetY=dy/distance;
     }
+    this.aimedAt=this.pointer;
+    const x=this.pointer?this.targetX:0,y=this.pointer?this.targetY:0;
     const blend=1-Math.exp(-Math.min(50,now-(this.lastGaze||0))/65);
     this.lastGaze=now;
     this.lookX+=(x-this.lookX)*blend;
     this.lookY+=(y-this.lookY)*blend;
     if(!this.draw){
       this.eyes.setAttribute('transform',`translate(${8*this.lookX} ${6*this.lookY})`);
-      if(Math.hypot(this.lookX-x,this.lookY-y)>.002)this.request();
     }
+    return Math.hypot(this.lookX-x,this.lookY-y)>.002;
   }
   tick(now){
     this.frame=0;
@@ -892,15 +909,23 @@ class StudyBit extends HTMLElement {
     }
     const phase=Math.min(1,Math.max(0,(now-this.reactionStart)/this.reactionTime));
     if(phase===1&&this.dataset.reaction)delete this.dataset.reaction;
-    if(this.moving&&!this.launch)this.gaze(now);
-    if(this.draw&&(this.launch||!this.moving||!this.lastDraw||now-this.lastDraw>=(this.hasAttribute('data-asleep')?100:40))){
+    const tracking=this.moving&&!this.launch&&!this.lap&&this.gaze(now);
+    const active=tracking||this.launch||this.lap||this.dataset.reaction;
+    const interval=active?16:this.hasAttribute('data-asleep')?98:32;
+    if(this.draw&&(!this.moving||!this.lastDraw||now-this.lastDraw>=interval||this.wasActive&&!active)){
+      this.wasActive=!!active;
       const reaction=this.hasAttribute('data-asleep')||this.win?.dataset.choice==='rest'?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
       const seated=!this.win&&this.atDesk&&!this.hasAttribute('data-side')?
         (this.launch?ease(clamp(((now-this.launch)/this.flightTime-.55)/.45,0,1)):1):0;
-      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'),this.moving?this.dataset.effect:null);
+      const compact=!this.win&&!this.launch&&(!this.atDesk||this.hasAttribute('data-side'));
+      const nextBlink=this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'),this.moving?this.dataset.effect:null,compact);
       this.lastDraw=now;
+      if(nextBlink&&this.moving&&!active){
+        this.blinkTimer=setTimeout(()=>this.request(),nextBlink);
+        return;
+      }
     }
-    if(this.launch||this.lap||(this.moving&&(this.draw||this.dataset.reaction)))this.request();
+    if(this.moving&&(this.draw||active))this.request();
   }
 }
 customElements.define('study-bit',StudyBit);

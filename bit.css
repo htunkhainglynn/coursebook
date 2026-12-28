@@ -51,6 +51,7 @@ study-bit[data-side] .bit-model i{filter:drop-shadow(0 0 1px white)}
   study-bit[motion=full][data-reaction=land] .bit-model{animation:bit-land .63s ease-out}
   study-bit[motion=full][data-reaction=land] .bit-tap:after{animation:bit-flare .67s ease-out}
   .bit-model{transition:scale .2s ease-out}
+  .bit-tap .bit-model{transition:scale .2s ease-out,transform .24s ease-out}
   study-bit[motion=full]:not([data-air]) .bit-tap:is(:hover,:focus-visible) .bit-model{scale:1.08}
 }
 /* Keyboard focus uses pixel corners, leaving the character and its glow clear. */
@@ -345,9 +346,12 @@ study-bit[data-wear~=phones] .phones{stroke:#e89516}
   study-bit[motion=full][data-reaction=laugh] .bit-model svg{animation:bit-giggle 3.4s ease-in-out}
 }
 
-.tiny-room{position:absolute;inset:0;width:100%;height:100%;border-radius:9%;box-shadow:0 5px 0 #70569220;pointer-events:none}
-body:has(#dashboard) study-bit:not([data-side],[data-air],[data-pinned]) .bit-tap:after{opacity:.18}
+.tiny-room{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body:has(#dashboard) study-bit:not([data-side],[data-air],[data-pinned]) .bit-tap:after{opacity:0}
+body:has(#dashboard) study-bit:not([data-side],[data-air],[data-asleep]) .bit-tap:before{inset:84% 29% 9%;background:radial-gradient(ellipse,#7365b042,transparent 70%)}
 body:has(#dashboard) study-bit:not([data-side],[data-air],[data-pinned]) .bit-model{transform:scale(.87) translateY(4%)}
+body:has(#dashboard) study-bit:not([data-side],[data-air],[data-reaction]) .bit-model i{width:4%;opacity:.65}
+body:has(#dashboard) study-bit:not([data-side],[data-air],[data-reaction]) .bit-model i:nth-of-type(4n+1){display:none}
 .bit-prop{position:absolute;pointer-events:none;top:5%;left:50%;translate:-50%;font:700 clamp(18px,3vw,32px) monospace;white-space:nowrap;color:#fa407b;text-shadow:0 2px 0 white;z-index:2}
 study-bit:is([data-effect=error],[data-effect=note],[data-effect=arcade],[data-effect=terminal]) .bit-prop{font-size:13px;padding:4px;background:#332f56;color:#ffe7ae;text-shadow:none;border-radius:6px;max-width:100%;white-space:normal}
 study-bit[data-effect=pat] canvas,study-bit[data-effect=love] canvas{filter:drop-shadow(0 0 9px #ff79b0)}
@@ -373,7 +377,7 @@ study-bit[data-effect=bed] .bit-model{animation:bed-bit 3.2s ease-in-out}
 @keyframes hang-bit{35%,80%{rotate:180deg}}
 @keyframes bit-pixels{45%{scale:.2;opacity:.25;filter:drop-shadow(80px 80px #fa5) drop-shadow(-160px -90px #8ff)}}
 @keyframes room-blink{50%{opacity:.25}}
-@keyframes cat-visit{0%,70%,100%{translate:26px 0}78%,94%{translate:0 0}}
+@keyframes cat-visit{0%,70%,100%{translate:8px 0;opacity:0}78%,94%{translate:0 0;opacity:1}}
 @keyframes bit-gift{to{translate:-50% -36%;scale:1.18;rotate:9deg}}
 @keyframes orbit-bit{to{rotate:360deg}}
 @keyframes toy{from{rotate:-14deg}to{rotate:14deg;translate:-50% -12%}}

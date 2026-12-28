@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 const worker=/** @type {ServiceWorkerGlobalScope} */(/** @type {unknown} */(self));
-const VERSION='daaecb6d0b352c7';
+const VERSION='0f0a17a7822f465';
 const root=new URL(worker.registration.scope).pathname;
 const PRECACHE=["/","/dashboard/","/settings/","/readings/","/account/","/account.css","/account.js","/activity.js","/app.js","/awards.js","/bit-flight.js","/bit-icons/apple-180.png","/bit-icons/icon-192.png","/bit-icons/icon-512.png","/bit-icons/maskable-512.png","/bit.css","/bit.js","/calendar.css","/calendar.js","/closet/abstraction.webp","/closet/accepted.webp","/closet/agent.webp","/closet/bare.webp","/closet/boot.webp","/closet/brain.webp","/closet/builder.webp","/closet/cache.webp","/closet/cap.webp","/closet/century.webp","/closet/cite.webp","/closet/cold.webp","/closet/commit.webp","/closet/consensus.webp","/closet/consistent.webp","/closet/constant.webp","/closet/crown.webp","/closet/daemon.webp","/closet/debug.webp","/closet/deep.webp","/closet/glasses.webp","/closet/hello.webp","/closet/hoodie.webp","/closet/hot.webp","/closet/knowledge.webp","/closet/literature.webp","/closet/long.webp","/closet/machine.webp","/closet/make.webp","/closet/manual.webp","/closet/memory.webp","/closet/missing-bit.webp","/closet/packet.webp","/closet/panic.webp","/closet/passed.webp","/closet/phones.webp","/closet/query.webp","/closet/recover.webp","/closet/root.webp","/closet/safe.webp","/closet/shell.webp","/closet/source.webp","/closet/stack.webp","/closet/storage.webp","/closet/turing.webp","/closet/undefined.webp","/closet/warm.webp","/cloud.js","/companion.js","/dashboard.js","/deployment.js","/gear.js","/github.svg","/google.png","/inter.woff2","/learning.js","/library.js","/manifest.webmanifest","/motion.js","/original.js","/paths.js","/player.js","/practice.js","/preferences.css","/preferences.js","/progress.js","/questions.js","/reminders.js","/room.js","/search.json","/segfault.svg","/source-serif-4.woff2","/store.js","/study.css","/study.js","/style.css","/supabase-sdk.js","/timer.js","/validate.js","/video.js","/wardrobe.js"].map(path=>root+path.slice(1));
 const cachePrefix='segfault-public-'+root+'-';
@@ -64,22 +64,21 @@ worker.addEventListener('fetch',event=>{
   const navigation=request.mode==='navigate' && pagePath(url.pathname);
   if (!navigation && !publicPaths.has(url.pathname)) return;
   if (url.search && !navigation) return;
-  event.respondWith((async()=>{
+  // Let scripts, fonts and HTML load without waiting for a disk write.
+  const cache=caches.open(cacheName).catch(()=>null);
+  const network=fetch(request);
+  event.waitUntil(network.then(async response=>{
+    const copy=response.clone();
+    const target=await cache;
+    if(target&&await cacheable(copy,url.pathname))await target.put(url.pathname,copy);
+  }).catch(()=>{}));
+  event.respondWith(network.catch(async()=>{
     // Search parameters identify a lecture in the client, never in the cached HTML.
-    const cache=await caches.open(cacheName).catch(()=>null);
-    try {
-      const response=await fetch(request);
-      if (cache && await cacheable(response,url.pathname)) {
-        await cache.put(url.pathname,response.clone()).catch(()=>{});
-      }
-      return response;
-    } catch {
-      const saved=await cache?.match(url.pathname);
-      return saved || (navigation
-        ?new Response(unavailable,{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}})
-        :Response.error());
-    }
-  })());
+    const saved=await (await cache)?.match(url.pathname);
+    return saved || (navigation
+      ?new Response(unavailable,{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}})
+      :Response.error());
+  }));
 });
 
 worker.addEventListener('push',event=>{
