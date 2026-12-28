@@ -63,10 +63,9 @@ function available(ids){
 function dress(){
   const saved=data.outfit.main;
   const ids=saved?.ids||[read(oldWear)];
-  const {lab,size,count}=growth(awards,journal.wins);
+  const {size,count}=growth(awards,journal.wins);
   bit.dataset.stage=rankOf(journal.wins).id;
   bit.dataset.growth=String(count);
-  bit.toggleAttribute('data-lab',lab);
   bit.style.setProperty('--growth',String(size));
   bit.request();
   bit.dress(withGifts(available(ids)));

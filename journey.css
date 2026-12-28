@@ -20,7 +20,7 @@
 #journey .jgroup{margin:24px 0 12px}
 .jcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px;margin:14px 0 28px}
 .jcards article{border:1px solid #e3e1ea;border-radius:12px;padding:18px;background:white}
-.jcards svg{display:block;width:96px;height:60px;margin:8px auto 20px}
+.jcards img{display:block;width:118px;height:auto;margin:0 auto 12px;filter:drop-shadow(0 4px 3px #30214d21)}
 #journey .jrow{padding:20px 0;border-bottom:1px solid var(--rule)}
 .jtools,.jchecks{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .jrow .jtools{flex-shrink:0;max-width:35%}
@@ -64,7 +64,11 @@ dialog.performance{position:fixed;inset:0;width:100%;height:100%;max-height:none
 #journey .jguest{text-align:center;font-size:.815rem}
 #journey .jbadge{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
 #journey .jbadge small{margin:2px 0}
-.jbadge svg{width:100%;height:auto}
+.jbadge img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:18px;background:linear-gradient(145deg,#f2f0ff,#ece6ff)}
+.jbadge:nth-child(3n) img{background:linear-gradient(145deg,#eafff5,#c3f2ea)}
+.jbadge:nth-child(3n+1) img{background:linear-gradient(145deg,#fff8e1,#ffe0cf)}
+#journey .jbadge{padding-block:13px}
+#journey .jbadge .jb{white-space:nowrap}
 
 body:has(#journey .jhero) main{padding-block:clamp(16px,4vh,46px) 24px}
 .jhero{text-align:center;max-width:540px;margin:auto}
@@ -76,19 +80,19 @@ body:has(#journey .jhero) main{padding-block:clamp(16px,4vh,46px) 24px}
 .jhero[data-rank=super]{--aura:#ffd9e6}
 .jhero[data-rank=legend]{--aura:#ffe3a2}
 #journey .jsky .bit-home,.jstill{width:min(100%,clamp(190px,39svh,352px));margin:auto;aspect-ratio:260/205}
-.jstill svg{width:100%}
-.jstill svg{scale:var(--growth)}
-.jranks{display:grid;grid-template-columns:repeat(5,1fr);position:relative;isolation:isolate}
-.jranks:before{content:'';position:absolute;left:10%;right:10%;height:2px;top:20px;background:#e7e5ef;z-index:-1}
+.jstill img{width:100%;scale:var(--growth)}
+.jranks{--size:clamp(46px,13vw,60px);display:grid;grid-template-columns:repeat(5,1fr);position:relative;isolation:isolate}
+.jranks:before{content:'';position:absolute;left:10%;right:10%;height:2px;top:calc(var(--size)/2);background:#e7e5ef;z-index:-1}
 .jranks button{display:grid;justify-items:center;gap:8px;font-size:clamp(.64rem,2.8vw,.81rem);font-weight:550;color:#656071;letter-spacing:-.02em}
-.jranks span{display:grid;place-items:center;width:41px;height:41px;border-radius:50%;box-shadow:0 0 0 5px white;background:var(--tint);color:var(--gem)}
+.jranks span{display:flex;align-items:center;justify-content:center;width:var(--size);height:var(--size);border-radius:50%;box-shadow:0 0 0 5px white;background:var(--tint);color:var(--gem)}
+.jranks img{width:110%;max-width:none;filter:drop-shadow(0 2px 1px #40357233)}
 .jranks [data-id=baby]{--gem:#8b64da;--tint:#eee8fc}
 .jranks [data-id=byte]{--gem:#09987c;--tint:#d7f9ee}
 .jranks [data-id=kernel]{--gem:#4868cf;--tint:#e2ecff}
 .jranks [data-id=super]{--gem:#d7437a;--tint:#ffe4ed}
 .jranks [data-id=legend]{--gem:#d48900;--tint:#fff1cc}
 .jranks [aria-pressed=true]{font-weight:700;color:#211834}
-.jranks [aria-pressed=true] span{background:var(--gem);color:white;outline:2px solid var(--gem);outline-offset:3px}
+.jranks [aria-pressed=true] span{outline:2px solid var(--gem);outline-offset:3px}
 .jranks button:hover span{transform:translateY(-2px)}
 .jnext,.jbig{max-width:420px;margin:22px auto 0}
 #journey .jnext p{font-size:.85rem;text-wrap:balance}
@@ -97,14 +101,15 @@ body:has(#journey .jhero) main{padding-block:clamp(16px,4vh,46px) 24px}
 #journey progress::-webkit-progress-bar{background:#efecf8}
 .jnext .jtools{justify-content:center;margin:16px 0 0}
 .jbig{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;border-top:1px solid var(--rule);padding:17px 0 5px}
-.jbig span:first-child{color:#e88c00;font-size:1.4rem;line-height:38px;min-width:38px;background:#fff4d7;border-radius:13px;text-align:center}
+.jbig span:first-child{background:#fff4d7;border-radius:13px}
+.jbig img{display:block;width:48px;height:46px;object-fit:contain}
 .jbig span:last-child{margin-left:auto;font-size:1.5rem;color:var(--plum)}
 #journey .jbig b{font-size:.9rem}
 #journey .jbig small{margin:0;font-size:.795rem}
 #journey .jbig:hover b{color:var(--plum)}
 @media(max-width:400px){
  .jranks{margin-inline:-3vw}
- #journey .jbadge{grid-template-columns:45px 1fr auto;gap:6px}
+ #journey .jbadge{grid-template-columns:55px 1fr auto;gap:6px}
  #journey .jnext :is(.action,.jb){padding-inline:10px;font-size:.8rem}
 }
 @media(max-height:740px){

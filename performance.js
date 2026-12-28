@@ -1,17 +1,20 @@
 import {scenery,themes} from './scenery.js';
 import {moves} from './journey-rules.js';
-import {vector} from './bit.js';
+import {sitePath} from './paths.js';
 import {h} from './timer.js';
 
 const poses={jet:'soar',portal:'spin',float:'wave',clones:'dance',rebuild:'hug',nova:'spin',terminal:'lecture',burst:'lecture'};
 const tau=2*Math.PI;
 // The preview owns one renderer. Copies use the current frame, including the outfit.
-export function perform(bit,preset,title,after=()=>{}){
+export function previewMoves(bit,preset,title){
+  perform(bit,preset,title,undefined,true);
+}
+export function perform(bit,preset,title,after=()=>{},preview=false){
   if(!bit.moving||document.querySelector('dialog[open]')){after();return}
   const dialog=document.createElement('dialog');
   dialog.className='performance';
   dialog.setAttribute('aria-label',title);
-  dialog.innerHTML=`<canvas></canvas><strong>${h(title)}</strong><button>Skip animation</button><span></span>`;
+  dialog.innerHTML=`<canvas></canvas><strong>${h(title)}</strong><button type="button">${preview?'Done':'Skip animation'}</button><span></span>`;
   const w=innerWidth,height=innerHeight,side=Math.min(w*.78,height*.54,510);
   const stage=scenery(w,height,height*.68+side*.19,side,themes[Math.floor(Math.random()*themes.length)]);
   const screen=dialog.querySelector('canvas'),label=dialog.querySelector('span');
@@ -22,7 +25,7 @@ export function perform(bit,preset,title,after=()=>{}){
   const ctx=screen.getContext('2d');
   ctx.scale(screen.width/w,screen.height/height);
   const canvas=document.createElement('canvas');
-  let draw,frame,start,fallback;
+  let draw,frame,last,fallback,elapsed=0;
   bit.dismiss(true);
   const music=new Audio();
   if(!bit.muted&&!bit.playingVideo&&navigator.onLine){
@@ -42,11 +45,15 @@ export function perform(bit,preset,title,after=()=>{}){
     if(!dialog.open)return;
     if(!bit.moving){close();return}
     if(bit.playingVideo||bit.muted)music.pause();
-    start??=now;
-    const time=Math.max(0,now-start)/1300;
-    const move=preset.steps[Math.floor(time)];
+    // Slow first frames (especially GPU startup) must not consume the preview.
+    const delta=Math.max(0,now-(last??now));
+    last=now;
+    elapsed+=preview?Math.min(delta,100):delta;
+    const duration=preview?2300:1300;
+    const step=Math.floor(elapsed/duration);
+    const move=preset.steps[preview?step%preset.steps.length:step];
     if(!move){close();return}
-    const t=time%1,pulse=Math.sin(t*Math.PI),wave=Math.sin(t*tau);
+    const t=Math.min(1,elapsed%duration/(preview?1950:duration)),pulse=Math.sin(t*Math.PI),wave=Math.sin(t*tau);
     const name=move==='transform'?'Mastery unlocked':moves[move];
     if(label.textContent!==name)label.textContent=name;
     ctx.clearRect(0,0,w,height);
@@ -94,7 +101,7 @@ export function perform(bit,preset,title,after=()=>{}){
     ctx.globalAlpha=move==='rebuild'?Math.min(1,t*2):1;
     if(draw){
       const changing=move==='transform';
-      draw(now/1000,'idle',0,changing?tau*t*t*(3-2*t):0,false,0,0,changing?'heart':poses[move]||move,t,0,changing&&t<.5?'':preset.wear.join(' '),false,'encore',false,changing&&t<.5?preset.from:preset.rank||bit.dataset.stage,bit.hasAttribute('data-lab'));
+      draw(now/1000,'idle',0,changing?tau*t*t*(3-2*t):0,false,0,0,changing?'heart':poses[move]||move,t,0,changing&&t<.5?'':preset.wear.join(' '),false,'encore',false,changing&&t<.5?preset.from:preset.rank||bit.dataset.stage);
     }
     const source=draw?canvas:fallback;
     if(source){
@@ -116,6 +123,6 @@ export function perform(bit,preset,title,after=()=>{}){
     const img=new Image();
     img.onload=()=>{fallback=img;paint(performance.now())};
     img.onerror=close;
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="260" height="205" '));
+    img.src=sitePath('/closet/rank-'+(preset.rank||bit.dataset.stage||'baby')+'.webp');
   });
 }

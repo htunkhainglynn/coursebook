@@ -31,14 +31,25 @@ export const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
   </radialGradient></defs>
   <g class="bit-head" fill="url(#pearl)">
     <path display="none" class="outfit hoodie" fill="#7861ca" d="M65 97a65 78 0 1 1 130 0l-8 63q-57 26-114 0Z"/>
+    <g display="none" class="rank-sprout">
+      <ellipse fill="#8cdb30" cx="114" cy="27" rx="23" ry="11" transform="rotate(25 114 27)"/>
+      <ellipse fill="#14c891" cx="146" cy="22" rx="23" ry="11" transform="rotate(-37 146 22)"/>
+    </g>
+    <g display="none" class="rank-cat" fill="#5ff4fd" stroke="#463398" stroke-width="7" stroke-linejoin="round">
+      <path d="M72 59L75 19L112 45Z M188 59L185 19L148 45Z"/>
+      <rect x="60" y="68" width="16" height="36" rx="8"/><rect x="184" y="68" width="16" height="36" rx="8"/>
+    </g>
+    <g display="none" class="rank-butterfly" fill="#ff8bd7" stroke="#be388a" stroke-width="5">
+      <path d="M78 99Q1 85 19 37Q56 37 78 99M182 99Q259 85 241 37Q204 37 182 99"/>
+      <path fill="#96c9ff" d="M77 99Q9 86 21 123Q55 134 77 99M183 99Q251 86 239 123Q205 134 183 99"/>
+    </g>
     <g display="none" class="rank-wings" fill="var(--rim,#ffad19)">
       <path d="M78 95 Q28 80 20 36 Q54 42 79 74 M182 95 Q232 80 240 36 Q206 42 181 74"/>
       <path fill="#a48cff" d="M78 98 Q38 106 26 77 Q57 76 78 90 M182 98 Q222 106 234 77 Q203 76 182 90"/>
     </g>
     <ellipse display="none" class="rank-halo" cx="130" cy="21" rx="35" ry="8" fill="none" stroke="#ffb029" stroke-width="6"/>
-    <ellipse cx="130" cy="102" rx="58" ry="66"/>
+    <ellipse cx="130" cy="102" rx="58" ry="66" fill="var(--shell,url(#pearl))"/>
     <rect x="79" y="56" width="102" height="67" rx="26" fill="#152445" stroke="var(--rim,#8194bc)" stroke-width="3"/>
-    <path display="none" class="lab-star" fill="#ffbd29" stroke="#fff4b4" d="m85 49 4 9 10 1-8 7 2 10-8-5-9 5 2-10-7-7 10-1z"/>
     <path class="eyes" d="M109 80v16m42-16v16" stroke="#60fff2" stroke-width="10" stroke-linecap="round"/>
     <path d="M124 97q6 7 12 0" stroke="#60fff2" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M130 143l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5z" fill="#ff557e"/>
@@ -1121,7 +1132,7 @@ class StudyBit extends HTMLElement {
       const compact=!this.win&&(this.launch?
         coarse.matches&&Math.max(this.origin.width,this.destination.width)<120:
         !this.atDesk||this.hasAttribute('data-side'));
-      const nextBlink=this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'),show?'encore':this.moving?this.dataset.effect:null,compact,form,this.hasAttribute('data-lab'));
+      const nextBlink=this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'),show?'encore':this.moving?this.dataset.effect:null,compact,form);
       this.lastDraw=now;
       if(nextBlink&&this.moving&&!active){
         this.blinkTimer=setTimeout(()=>this.request(),nextBlink);

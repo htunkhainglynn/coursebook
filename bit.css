@@ -424,13 +424,13 @@ study-bit[motion=full][data-effect=love] .bit-prop{top:48%;animation:bit-breathe
 
 /* Scale the artwork without moving the drag target or changing the flight path. */
 study-bit .bit-model :is(canvas,svg){scale:var(--growth,1)}
-[data-lab] .lab-star{display:block}
-[data-form=byte]{--rim:#13ccb0}
-[data-form=kernel]{--rim:#6278ff}
-[data-form=super]{--rim:#f55490}
-[data-form=legend]{--rim:#ffad19}
+[data-form=byte]{--rim:#13ccb0;--shell:#88f4d4}
+[data-form=kernel]{--rim:#51befb;--shell:#6656c8}
+[data-form=super]{--rim:#f55490;--shell:#ffb1dc}
+[data-form=legend]{--rim:#ffad19;--shell:#fff0bd}
 [data-form] .bit-head rect:first-of-type{stroke-width:6}
-[data-form=legend] .rank-halo,:is([data-form=super],[data-form=legend]) .rank-wings{display:block}
+[data-form=byte] .rank-sprout,[data-form=kernel] .rank-cat,[data-form=super] .rank-butterfly,
+[data-form=legend] :is(.rank-halo,.rank-wings){display:block}
 @media(prefers-reduced-motion:no-preference){
   study-bit[motion=full] .bit-model :is(canvas,svg){transition:scale .68s cubic-bezier(.22,1.6,.42,1)}
   study-bit[motion=full] .bit-win[data-grew]:not([data-intro]) .bit-stage .bit-model{animation:bit-growth 1.1s both}

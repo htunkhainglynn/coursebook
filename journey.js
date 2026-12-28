@@ -1,5 +1,4 @@
 import {growth,milestones,rankOf} from './growth.js';
-import {vector} from './bit.js';
 import {activity} from './activity.js';
 import {data,events} from './store.js';
 import {user} from './cloud.js';
@@ -7,10 +6,9 @@ import {tasks,names,h,minutes} from './timer.js';
 import {sitePath} from './paths.js';
 import {original} from './original.js';
 import {wardrobe} from './practice.js';
-import {svgFor} from './gear.js';
 import {journal as j,journey,routineFor} from './journey-store.js';
 import {stages,challenges,rules,topics,dimensions,weights,passMark,opportunities,groups,gifts,moves,owner,allowed,unlockedGear,validPreset,occasions,effects} from './journey-rules.js';
-import {perform} from './performance.js';
+import {perform,previewMoves} from './performance.js';
 
 const pages=['room','road','tests','challenges','awards','history','gear','studio','moves'];
 const rule=id=>rules.find(r=>r.id===id);
@@ -127,7 +125,7 @@ function collection(bit){
 function studio(draft,earned,bit){
   const choices=Object.entries(moves).filter(([k])=>allowed(j,k));
   const gear=unlockedGear(j,earned);
-  return `<h2>Celebration Studio</h2><p>Combine up to eight moves. Each move lasts 1.3 seconds.</p>
+  return `<h2>Celebration Studio</h2><p>Combine up to eight moves. Previews repeat at a slower pace.</p>
   <form id="studio"><div class="jtools"><select aria-label="Movement" id="pick">${options(choices,'')}</select>${btn('add','Add move','',false,draft.steps.length>=8)}${btn('random','Shuffle unlocked moves')}</div>
   <ol>${draft.steps.map((id,i)=>`<li><span>${i+1}. ${moves[id]}</span><div class="jtools">${btn('up','↑',i,false,!i)}${btn('down','↓',i,false,i===draft.steps.length-1)}${btn('cut','Remove',i)}</div></li>`).join('')}</ol>
   <label>Effect <select name="effect">${options(effects.map(e=>[e,e]),draft.effect)}</select></label>
@@ -139,15 +137,8 @@ function studio(draft,earned,bit){
   ${j.presets.map(p=>`<article class="jrow"><div><b>${h(p.name)}</b><p>${p.steps.map(k=>moves[k]).join(' → ')}</p></div><div class="jtools">${btn('play','Play',p.id,false,!bit.moving)}${btn('copy','Copy',p.id)}${btn('remove','Delete',p.id)}</div></article>`).join('')||'<p>Save a routine to assign it to an event.</p>'}
   ${j.presets.length?`<h3>Play automatically</h3><p>Changes save immediately. When events overlap, course completion, achievements and daily goals take priority over individual lessons.</p><div class="jcards">${Object.entries(occasions).map(([k,label])=>`<label>${label}<select data-event="${k}">${options([['',k==='default'?'Original celebrations':'Use default'],...j.presets.map(p=>[p.id,p.name])],j.bindings[k])}</select></label>`).join('')}</div>`:''}`;
 }
-const rankIcons={
-  baby:'M4 5h5v2h2v2h2V7h2V5h5v2h2v7h-2v2h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-2H2V7h2Z',
-  byte:'M13 1h6l-5 9h7L8 23l3-10H4Z',
-  kernel:'M9 1h2v3h2V1h2v3h4v4h4v2h-4v4h4v2h-4v4h-4v3h-2v-3h-2v3H9v-3H5v-4H1v-2h4v-4H1V8h4V4h4ZM8 8v8h8V8Z',
-  super:'M1 4q8 1 10 8v7L5 16l3-1-5-3 3-1-5-3ZM23 4q-8 1-10 8v7l6-3-3-1 5-3-3-1 5-3Z',
-  legend:'M1 5l6 5 5-8 5 8 6-5-3 12H4Zm3 14h16v3H4Z'
-};
+const portrait=id=>`<img alt="" src="${sitePath('/closet/'+id+'.webp')}">`;
 const rankLabel={baby:'Baby',byte:'Byte',kernel:'Kernel',super:'Superuser',legend:'Legendary'};
-const rankIcon=id=>`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${rankIcons[id]}"/></svg>`;
 function home(current,shown,stats,entries,awards,bit){
   const next=stages[stages.indexOf(current)+1],preview=current!==shown;
   const {count,lab,size}=growth(awards,j.wins);
@@ -156,14 +147,14 @@ function home(current,shown,stats,entries,awards,bit){
   const unlocked=shown.id==='baby'||!!j.wins[shown.id];
   const meter=goal?.hours&&!j.wins[goal.id]?`<div class="jmeter"><b>${preview?goal.count+' topic'+(goal.count===1?'':'s')+' + test':'Next · '+goal.name}</b><small>${minutes(stats.totalMs)} / ${goal.hours}h</small></div>
     <progress aria-label="Study hours for ${goal.name}" value="${Math.min(goal.hours,stats.totalMs/3600000)}" max="${goal.hours}"></progress>`:'';
-  const growthLabel=lab?'First lab complete · Gold star earned':'Your first lab gives Bit a gold star';
+  const growthLabel=lab?'First lab complete · Bit grew!':'First lab · Extra growth boost';
   return `<section class="jhero" data-rank="${shown.id}">
     <div aria-live="polite" class="jname"><h1 class="kicker">${preview?(unlocked?'Past rank':'Rank preview'):'Bit’s Journey'}</h1>
     <h2>${shown.name}</h2></div>
-    <div class="jsky">${bit.hidden?`<div class="jstill" data-form="${shown.id}" ${lab?'data-lab':''} style="--growth:${size}">${vector}</div>`:'<div class="bit-home"></div>'}</div>
+    <div class="jsky">${bit.hidden?`<div class="jstill" data-form="${shown.id}" style="--growth:${size}">${portrait('rank-'+shown.id)}</div>`:'<div class="bit-home"></div>'}</div>
     <div class="jranks" role="group" aria-label="Preview ranks">
       ${stages.map(r=>`<button data-do="rank" data-id="${r.id}" aria-pressed="${shown===r}" aria-label="${r===current?'Current rank · ':'Preview '}${r.name}" ${r===current?'aria-current="step"':''}>
-        <span>${rankIcon(r.id)}</span>${rankLabel[r.id]}</button>`).join('')}
+        <span>${portrait('rank-'+r.id)}</span>${rankLabel[r.id]}</button>`).join('')}
     </div>
     <div class="jnext">${meter}
     ${preview?`<p>${shown.hours?reward(shown):'Your starting form'}</p>
@@ -171,19 +162,19 @@ function home(current,shown,stats,entries,awards,bit){
     `<p>${active?'Your '+rule(active.rule).name+' test is in progress.':eligible?'Pass the '+next.name+' test to evolve.':next?'Study '+next.hours+' hours, cover '+next.count+' topic'+(next.count===1?'':'s')+' and pass the test.':'You’ve reached the highest rank.'}</p>
     <div class="jtools">${active?btn('resume','Resume test','',true):''}<a class="${active?'jb':'action'}" href="#tests">${eligible&&!active?next.name+' test':'Level tests'}</a><a class="jb" href="#gear">Customize Bit</a></div>`}
     </div>
-    <a class="jbig" href="#awards"><span aria-hidden="true">★</span><span><b>${count?count+' big achievement'+(count===1?'':'s'):'Big achievements'}</b><small>${growthLabel}</small></span><span aria-hidden="true">›</span></a>
+    <a class="jbig" href="#awards"><span aria-hidden="true">${portrait(lab?'safe':'turing')}</span><span><b>${count?count+' big achievement'+(count===1?'':'s'):'Big achievements'}</b><small>${growthLabel}</small></span><span aria-hidden="true">›</span></a>
   </section>`;
 }
 function milestonesPage(awards){
   const {count}=growth(awards,j.wins);
-  return `<h2>Big achievements</h2><p>Bit grows a little with each milestone and mastery challenge. Your first lab also adds a gold star to Bit’s visor.</p>
+  return `<h2>Big achievements</h2><p>Bit grows a little with each milestone and mastery challenge. Your first lab gives Bit an extra growth boost.</p>
     <div class="jtools"><a class="jb" href="#history">Learning memories</a><a class="jb" href="#challenges">Mastery challenges</a></div>
     <h3 class="jgroup">${count} of ${Object.keys(milestones).length+challenges.length} earned</h3>
     ${Object.entries(milestones).map(([id,title])=>{
       const a=awards.find(item=>item.id===id);
-      return `<div class="jrow jbadge">${svgFor(id)}<div><b>${title}</b><small>${a.description} · ${a.wear}</small></div>${tag(a.earned?'✓ Earned':a.progress,a.earned)}</div>`;
+      return `<div class="jrow jbadge">${portrait(id)}<div><b>${title}</b><small>${a.description} · ${a.wear}</small></div>${tag(a.earned?'✓ Earned':a.progress,a.earned)}</div>`;
     }).join('')}
-    ${challenges.map(r=>`<div class="jrow"><b>${r.name}</b>${j.wins[r.id]?tag('✓ Earned',true):'<a class="jb" href="#challenges">View test</a>'}</div>`).join('')}
+    ${challenges.map(r=>`<div class="jrow jbadge">${portrait(r.gift||r.id)}<b>${r.name}</b>${j.wins[r.id]?tag('✓ Earned',true):'<a class="jb" href="#challenges">View test</a>'}</div>`).join('')}
     <div class="jtools">${btn('wardrobe','All achievements & rewards')}</div>`;
 }
 export async function room(root,bit,awards,wear){
@@ -233,8 +224,8 @@ export async function room(root,bit,awards,wear){
         <div class="jtools">${btn('wardrobe','Wardrobe','',true,!user)}<a class="jb" href="#moves">Moves</a><a class="jb" href="#studio">Celebration Studio</a></div>
         ${j.favorites.length?'<h3>Favorites</h3><div class="jtools">'+j.favorites.map(id=>btn('preview',moves[id],id,false,!bit.moving)).join('')+'</div>':''}
         <h3>Rank accessories</h3><p>Evolution pieces take priority over the same slot in your everyday outfit. Remove a piece to restore that slot.</p>
-        <div class="jcards">${gifts.map(g=>`<article>${svgFor(g.id)}<b>${g.wear}</b><small>${owner(g.id).name} · ${j.wins[owner(g.id).id]?date(j.wins[owner(g.id).id].at):'Locked'}</small>${btn('equip',j.equipped.includes(g.id)?'Remove':'Wear',g.id,false,!j.wins[owner(g.id).id])}</article>`).join('')}</div>
-        <h3>Milestone accessories</h3><div class="jcards">${awards.map(a=>`<article>${svgFor(a.id)}<b>${a.wear}</b><small>${a.name} · ${a.earned?'Earned':'Locked'}</small></article>`).join('')}</div>`;
+        <div class="jcards">${gifts.map(g=>`<article>${portrait(g.id)}<b>${g.wear}</b><small>${owner(g.id).name} · ${j.wins[owner(g.id).id]?date(j.wins[owner(g.id).id].at):'Locked'}</small>${btn('equip',j.equipped.includes(g.id)?'Remove':'Wear',g.id,false,!j.wins[owner(g.id).id])}</article>`).join('')}</div>
+        <h3>Milestone accessories</h3><div class="jcards">${awards.map(a=>`<article>${portrait(a.id)}<b>${a.wear}</b><small>${a.name} · ${a.earned?'Earned':'Locked'}</small></article>`).join('')}</div>`;
       case 'history':return timeline(stats,awards);
       case 'studio':return studio(draft,earned(),bit);
     }
@@ -361,7 +352,7 @@ export async function room(root,bit,awards,wear){
         }
         case 'rankShow':{
           const rank=stages.find(r=>r.id===id);
-          perform(bit,{steps:rank.moves,wear:[rank.gift],rank:id,effect:'Aurora'},rank.name+' · Preview');
+          previewMoves(bit,{steps:rank.moves,wear:[rank.gift],rank:id,effect:'Aurora'},rank.name+' · Preview');
           return;
         }
         case 'go':go(id);return;
@@ -372,7 +363,7 @@ export async function room(root,bit,awards,wear){
         case 'discard':if(confirm('Discard this unfinished attempt?')){await journey('discard',{id:j.active.id});go('tests')}return;
         case 'review':attempt=result;mode='review';render(true);return;
         case 'replay':ceremony(result);return;
-        case 'preview':perform(bit,{steps:[id],wear:(bit.dataset.wear||'').split(' ').filter(Boolean),effect:'Sparkles'},moves[id]+' · Preview');return;
+        case 'preview':previewMoves(bit,{steps:[id],wear:(bit.dataset.wear||'').split(' ').filter(Boolean),effect:'Sparkles'},moves[id]+' · Preview');return;
         case 'favorite':case 'equip':await journey(action,{id});break;
         case 'add':if(draft.steps.length<8)draft.steps.push(root.querySelector('#pick').value);break;
         case 'cut':draft.steps.splice(i,1);break;
@@ -383,7 +374,7 @@ export async function room(root,bit,awards,wear){
         }
         case 'copy':draft=structuredClone(preset(id));draft.name='';break;
         case 'play':perform(bit,preset(id),preset(id).name);return;
-        case 'try':checkDraft();perform(bit,draft,draft.name||'Studio preview');return;
+        case 'try':checkDraft();previewMoves(bit,draft,draft.name||'Studio preview');return;
         case 'remove':if(confirm('Delete this routine and its event assignments?'))await journey('remove',{id});break;
       }
       render();
