@@ -25,7 +25,7 @@ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const ease=x=>x*x*(3-2*x);
 
 // The same silhouette is available immediately, and on devices without WebGL.
-const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
+export const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
   <defs><radialGradient id="pearl" cx=".39" cy=".25" r=".76">
     <stop stop-color="white"/><stop offset=".64" stop-color="#e6f4ff"/><stop offset="1" stop-color="#aaa8e0"/>
   </radialGradient></defs>
@@ -540,7 +540,7 @@ class StudyBit extends HTMLElement {
       this.react(this.win.dataset.celebration,1350);
     }
   }
-  celebrate({item,course,quote,cue,routine,reward,equip,recall,done,total,lectures,labs,next,advance,rest}){
+  celebrate({item,course,quote,cue,routine,performed=false,reward,equip,recall,done,total,lectures,labs,next,advance,rest}){
     if(this.hidden||document.hidden||this.win?.open)return;
     const origin=this.getBoundingClientRect();
     this.activity();
@@ -651,7 +651,7 @@ class StudyBit extends HTMLElement {
     const stage=this.buttonStage=/** @type {HTMLButtonElement} */(win.querySelector('.bit-stage'));
     stage.append(this.sprite);
     stage.onclick=()=>this.victoryLap(stage);
-    const show=this.moving;
+    const show=this.moving&&!performed;
     if(show){
       win.dataset.celebration=lecture?'lecture':'lab';
       win.dataset.intro='';

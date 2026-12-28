@@ -1,3 +1,4 @@
+import {gifts} from './journey-rules.js';
 import {catalog} from './awards.js';
 // Each drawing has a 100 × 50 local coordinate system and a joint on Bit’s shell.
 const ink='#202342',gold='#ffc344',mint='#37e4bf',purple='#8b69ef',red='#ff5879',sky='#60caff',snow='#f3f4ff';
@@ -14,6 +15,12 @@ const side=c=>rect(14,4,72,42,c,8)+path('M26 12h46','none',3,snow);
 const lens=(color,round)=>(path('M5 20h9m72 0h9M45 24h10')+(round?dot(29,24,16,'none')+dot(71,24,16,'none'):rect(10,9,35,30,'none',8)+rect(55,9,35,30,'none',8))).replaceAll(ink,color);
 const check=path('M42 24l6 6 12-13','none',5,mint);
 const drawings={
+ beacon:mast+dot(50,15,12,sky)+dot(50,15,5,snow),
+ core:chip(red),
+ wings:side(sky)+path('M48 23L8 7l7 22 33 13 37-13 7-22Z',purple),
+ star:dot(50,24,18,purple)+bolt,
+ diadem:path('M12 38L4 10l27 13L50 2l19 21L96 10 88 38Z',mint)+terminal,
+
  hello:helmet(ink)+path('M36 33h54l7 6H40Z',mint)+terminal,
  safe:helmet(gold)+path('M37 9v19M63 9v19M50 6v21','none',5,'#e59320'),
  manual:lens(mint,true),commit:dot(50,25,21,red)+path('M42 37V13m0 16q16 0 16-12','none',4,snow)+dot(58,15,4,snow)+dot(42,13,4,snow),
@@ -56,4 +63,4 @@ const drawings={
 };
 export const svgFor=id=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" width="300" height="150" stroke-linecap="round" stroke-linejoin="round">${drawings[id]||''}</svg>`;
 const anchors={head:[0,1.49,.75,2.55],signal:[0,1.74,.42,2],eyes:[0,.39,1.43,2.49],body:[0,-.87,1.25,2.15],pack:[-1.41,-.18,.01,1.66],hand:[1.7,-.39,.88,1.52],fx:[1.88,1.23,.26,1.5]};
-export const gear=catalog.map(a=>({...a,anchor:anchors[a.slot],src:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svgFor(a.id))}));
+export const gear=[...catalog,...gifts].map(a=>({...a,anchor:anchors[a.slot],src:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svgFor(a.id))}));

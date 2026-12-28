@@ -169,7 +169,10 @@ export function account(){
     status.textContent='Preparing your backup…';
     if(!await sync())throw Error('Reconnect to export all devices.');
     const a=document.createElement('a');a.download='segfault-history.json';
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(await api('export'))],{type:'application/json'}));
+    const report=await api('export');
+    const {data:result,error}=await client.functions.invoke('journey',{body:{account:user.id,op:'read'}});
+    if(error||!result?.journal)throw Error('Cannot include your journey yet. Retry the export in a moment.');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({...report,journey:result.journal})],{type:'application/json'}));
     a.click();status.textContent='Your download is ready.';setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   });
   async function leave(remove){

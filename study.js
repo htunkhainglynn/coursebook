@@ -1,5 +1,8 @@
 import './app.js';
+import {withGifts,playEvent,routineFor,journal} from './journey-store.js';
+import {perform} from './performance.js';
 import './bit.js';
+import {stages} from './journey-rules.js';
 import {themes} from './scenery.js';
 import { activity,dayInfo,localTime,nextStudy,completionSummary } from './activity.js';
 import { events,data,backup,restore,write,read,put,localKey } from './store.js';
@@ -38,7 +41,7 @@ function mood(){
 }
 const bit=$('study-bit');
 account();library();
-if($('#account')||$('#dashboard'))new ResizeObserver(()=>{
+if($('#account')||$('#dashboard')||$('#journey'))new ResizeObserver(()=>{
   bit.position();
   bit.positionPanel();
 }).observe($('#main .inner'));
@@ -60,10 +63,12 @@ function available(ids){
 function dress(){
   const saved=data.outfit.main;
   const ids=saved?.ids||[read(oldWear)];
-  bit.dress(available(ids));
+  bit.dataset.stage=stages.filter(s=>journal.wins[s.id]).at(-1)?.id||'baby';
+  bit.dress(withGifts(available(ids)));
 }
+addEventListener('bit-outfit',dress);
 function wear(id){
-  const ids=(bit.dataset.wear||'').split(' ').filter(Boolean);
+  const ids=available(data.outfit.main?.ids||[read(oldWear)]);
   const next=!id?[]:ids.includes(id)?ids.filter(k=>k!==id):[...ids,id];
   write('outfit',{id:'main',ids:available(next)});
   bit.react('hug');
@@ -118,6 +123,7 @@ function react(st){
 }
 const previous=Number(read(localKey('visit'))||0);
 put(localKey('visit'),String(Date.now()));
+let newDaily=false;
 function render(){
   const before=stats;
   stats=activity(data);
@@ -133,13 +139,18 @@ function render(){
     studyShelf($('#study-shelf'),stats,nextStudy(data,stats.plans,tasks),awards,bit,wear);
   }
   bits();renderTimer();
+  newDaily=stats.dailyMet&&!before.dailyMet;
   if(stats.weeklyMet&&!before.weeklyMet)react('weekly');
   else if(stats.dailyMet&&!before.dailyMet)react('daily');
 }
 events.addEventListener('change',render);
 events.addEventListener('local-change',()=>{
-  const fresh=unlocked;
+  const fresh=unlocked,daily=newDaily;
   queueMicrotask(()=>{
+    if(!bit.win?.open&&!$('dialog[open]')&&!bit.hidden&&!bit.playingVideo){
+      if(fresh.length)playEvent(bit,'award',awards);
+      else if(daily)playEvent(bit,'daily',awards);
+    }
     if(!fresh.length||bit.hidden||bit.win?.open||document.hidden||$('dialog[open]'))return;
     bit.react('lecture',2200);
     bit.say(fresh[0].name+' · '+fresh[0].description+'. You earned '+fresh[0].wear+'!',{
@@ -187,7 +198,7 @@ function drawCelebration(name,choices){
   put(key,[next,...pool.filter(id=>id!==next)].join('|'));
   return next;
 }
-function cheer(item){
+function cheer(item,performed=false){
   const lines=cheers[item.kind];
   const cue=drawCelebration('voice-'+item.kind,lines.map(([id])=>id));
   const [,quote]=lines.find(([id])=>id===cue);
@@ -200,7 +211,7 @@ function cheer(item){
   });
   const summary=completionSummary(item,tasks,data.completions,stats.days[stats.today]?.completions||[]);
   bit.celebrate({
-    item,course:names[item.course],cue,quote,routine,...summary,
+    item,course:names[item.course],cue,quote,routine,performed,...summary,
     reward:unlocked.map(a=>a.name+' · '+a.wear).join(' + '),
     equip:()=>wardrobe(awards,bit,wear),
     recall:()=>quickRecall(item),
@@ -215,11 +226,16 @@ function cheer(item){
 }
 events.addEventListener('finish',e=>{
   const t=/** @type {CustomEvent} */(e).detail;
-  if(window['courseTasks'][t.course].every(k=>data.completions[t.course+':'+k]?.done))react('graduation');
+  const complete=window['courseTasks'][t.course].every(k=>data.completions[t.course+':'+k]?.done);
+  if(complete)react('graduation');
   else if(t.kind==='lecture')react('completed');
   else if(t.kind==='labs')react('lab-completed');
   if(bit.hidden)return;
-  if(t.kind==='lecture'||t.kind==='labs')cheer(t);
+  const result=t.kind==='lecture'||t.kind==='labs';
+  const kind=t.kind==='papers'?'readings':t.kind;
+  const preset=routineFor([complete&&'course',unlocked.length&&'award',newDaily&&'daily',kind,'default'].filter(Boolean),awards);
+  if(preset&&bit.moving)perform(bit,preset,preset.name,()=>{if(result)cheer(t,true)});
+  else if(result)cheer(t);
 });
 function videoNote(st){
   const note=$('#video-note');
@@ -244,7 +260,7 @@ if($('#dashboard')){
 }
 function greet(){
   if(bit.hidden||!bit.panel.hidden)return;
-  if($('#account')||guest){bit.react('wave');return}
+  if($('#account')||$('#journey')||guest){bit.react('wave');return}
   const notice=new URLSearchParams(location.search).get('bit');
   if(notice){
     bit.react(notice==='award'?'lecture':'wave',2300);
@@ -316,4 +332,9 @@ if($('#preferences')){
       }
     }catch(e){$('#restore-status').textContent=e.message}
   };
+}
+
+if($('#journey')){
+  const {room}=await import('./journey.js');
+  room($('#journey'),bit,awards,wear);
 }
