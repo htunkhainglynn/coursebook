@@ -1,3 +1,4 @@
+import {room} from './room.js';
 import { nextStudy } from './activity.js';
 import { renderCalendar } from './calendar.js';
 import {sitePath} from './paths.js';
@@ -9,7 +10,7 @@ function meter(label,value,max){
   return `<div class="meter"><span>${h(label)}</span><small>${minutes(value)} / ${minutes(max)}</small>
     <progress aria-label="${h(label)}" value="${Math.min(value,max)}" max="${max}"></progress></div>`;
 }
-export function dashboard(el,s){
+export function dashboard(el,s,awards){
   const {settings,completions}=data;
   const sessions=Object.values(data.sessions).filter(r=>!r.deleted).sort((a,b)=>b.spans.at(-1)[1]-a.spans.at(-1)[1]);
   const next=nextStudy(data,s.plans,tasks);
@@ -30,6 +31,7 @@ export function dashboard(el,s){
     <div class="tools"><a class="action" href="${h(sitePath(next?.url||'/'))}">${!next?'Browse courses':started?'Continue learning':'Start learning'}</a></div>
     <p class="study-caption">${next?h(next.title):'Browse all courses'}</p></div>
     <div class="bit-home">
+      ${room(s,awards,courses.filter(c=>window['courseTasks'][c.id].every(k=>completions[c.id+':'+k]?.done)).length)}
       <button class="plain bit-return" type="button">Bring Bit home</button>
     </div></div>
     <div id="timer"></div><div id="study-shelf"></div><dl class="study-numbers">${counts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>

@@ -88,7 +88,7 @@ events.addEventListener('stretch',e=>{
   put(stretchKey,key);
   bit.activity();
   bit.react('wake');
-  bit.say('You’ve studied for '+block*50+' minutes. Take a moment to stretch and look away from the screen.',{timeout:18000});
+  bit.say('Even CPUs need cooling! You’ve studied for '+block*50+' minutes. Take a moment to stretch and look away from the screen.',{timeout:18000,cue:'cool'});
 });
 events.addEventListener('timer-cue',e=>{
   const cue=/** @type {CustomEvent} */(e).detail;
@@ -123,10 +123,12 @@ function render(){
   // Keep an open collection in sync with incoming records and confirmed award dates.
   const previousAwards=awards.splice(0,awards.length,...earned());
   unlocked=awards.filter((a,i)=>a.earned&&!previousAwards[i].earned);
+  bit.bond=stats.activeDays;
+  bit.prizes=awards.filter(a=>a.earned).slice(-4).map(a=>a.name).join(' · ');
   dress();restoreMute();
   if(recall)recall.hidden=!data.completions[target.task]?.done;
   if($('#dashboard')){
-    dashboard($('#dashboard'),stats);
+    dashboard($('#dashboard'),stats,awards);
     $('.bit-return').onclick=bit.returnHome;
     studyShelf($('#study-shelf'),stats,nextStudy(data,stats.plans,tasks),awards,bit,wear);
   }
@@ -167,7 +169,8 @@ const cheers={
 };
 function cheer(item){
   const key=localKey('cheer-'+item.kind);
-  const lines=cheers[item.kind];
+  const extra=item.kind==='labs'?['fault','Somewhere, a segmentation fault just lost a battle!']:['proud','One step closer. I’m proud of you!'];
+  const lines=[...cheers[item.kind],extra];
   const index=Number(read(key))||0;
   put(key,String((index+1)%lines.length));
   const [cue,quote]=lines[index]||lines[0];
@@ -240,13 +243,17 @@ function greet(){
     });
     return;
   }
-  const hello=previous?'Welcome back! Let’s pick up here.':'Hi, I’m Bit! Let’s study together!';
+  const away=previous&&Date.now()-previous>259200000;
+  const late=new Date().getHours()>=23||new Date().getHours()<5;
+  const special=away?['back','You’re back! I saved your spot!']:previous&&late?['late','The bugs will still be there tomorrow. Promise!']:null;
+  if(away)bit.react('hug',3000);
+  const hello=special?special[1]:previous?'Welcome back! Let’s pick up here.':'Hi, I’m Bit! Let’s study together!';
   const url=sitePath(next.url);
   const here=location.pathname+location.hash===url;
   const number=next.task?.split(':lecture-')[1];
   const lesson=number?'Lecture '+number:next.kind==='labs'?'Lab':'';
   bit.say(hello,{
-    cue:previous?'welcome':'hello',context:memory(stats),
+    cue:special?special[0]:previous?'welcome':'hello',context:memory(stats),
     course:[names[next.course],lesson].filter(Boolean).join(' · '),title:next.title,
     label:here?'Got it':next.kind==='lecture'?'Open lecture':next.kind==='labs'?'Open lab':'Open study item',
     run:()=>{if(!here)location.assign(url)},timeout:12000

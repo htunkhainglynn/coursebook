@@ -344,3 +344,46 @@ study-bit[data-wear~=phones] .phones{stroke:#e89516}
 @media(prefers-reduced-motion:no-preference){
   study-bit[motion=full][data-reaction=laugh] .bit-model svg{animation:bit-giggle 3.4s ease-in-out}
 }
+
+.tiny-room{position:absolute;inset:0;width:100%;height:100%;border-radius:9%;box-shadow:0 5px 0 #70569220;pointer-events:none}
+body:has(#dashboard) study-bit:not([data-side],[data-air],[data-pinned]) .bit-tap:after{opacity:.18}
+body:has(#dashboard) study-bit:not([data-side],[data-air],[data-pinned]) .bit-model{transform:scale(.87) translateY(4%)}
+.bit-prop{position:absolute;pointer-events:none;top:5%;left:50%;translate:-50%;font:700 clamp(18px,3vw,32px) monospace;white-space:nowrap;color:#fa407b;text-shadow:0 2px 0 white;z-index:2}
+study-bit:is([data-effect=error],[data-effect=note],[data-effect=arcade],[data-effect=terminal]) .bit-prop{font-size:13px;padding:4px;background:#332f56;color:#ffe7ae;text-shadow:none;border-radius:6px;max-width:100%;white-space:normal}
+study-bit[data-effect=pat] canvas,study-bit[data-effect=love] canvas{filter:drop-shadow(0 0 9px #ff79b0)}
+@media(prefers-reduced-motion:no-preference){
+body:has(study-bit[motion=full]) .terminal{animation:room-blink 1.4s steps(2) infinite}
+body:has(study-bit[motion=full]) .room-cat{animation:cat-visit 41s steps(6) infinite}
+study-bit[motion=full][data-asleep] .bit-tap:before{content:'101 💤';inset:0 0 auto 30%;height:auto;background:none;font:bold 14px monospace;color:#5949aa;filter:none}
+study-bit[motion=full] .bit-prop{animation:bit-gift 1.45s ease-in-out infinite alternate}
+study-bit:is([data-effect=circle],[data-effect=butterfly]) .bit-prop{animation:orbit-bit 2.6s linear infinite;transform-origin:50% 240%}
+study-bit:is([data-effect=flower],[data-effect=coffee],[data-effect=build],[data-effect=cube],[data-effect=cookie],[data-effect=hands],[data-effect=cable]) .bit-prop{top:63%;animation:toy .8s ease-in-out infinite alternate}
+study-bit[data-effect=breathe] .bit-prop{top:32%;animation:bit-breathe 5s ease-in-out}
+study-bit[data-effect=arcade] .bit-model{filter:hue-rotate(110deg) contrast(1.6);animation:toy .35s steps(4) infinite alternate}
+study-bit[data-effect=burst] .bit-model{animation:bit-pixels 2s steps(8)}
+study-bit[data-effect=inverted] .bit-model{animation:hang-bit 2s ease}
+study-bit:is([data-effect=left],[data-effect=right],[data-effect=corner],[data-effect=edge]) .bit-model{animation:slide-bit 2s ease}
+study-bit[data-effect=left]{--lean:-18%}
+study-bit:is([data-effect=poke],[data-effect=pat],[data-effect=sneeze]) .bit-model{animation:squish-bit .7s ease-in-out}
+study-bit[data-effect=bed] .bit-model{animation:bed-bit 3.2s ease-in-out}
+}
+@keyframes bed-bit{25%,80%{translate:31% 14%;scale:.38;rotate:65deg}}
+@keyframes squish-bit{35%{scale:1.1 .76}60%{scale:.88 1.12;translate:0 -9%}}
+@keyframes slide-bit{40%,75%{translate:var(--lean,18%) 0;rotate:12deg}}
+@keyframes hang-bit{35%,80%{rotate:180deg}}
+@keyframes bit-pixels{45%{scale:.2;opacity:.25;filter:drop-shadow(80px 80px #fa5) drop-shadow(-160px -90px #8ff)}}
+@keyframes room-blink{50%{opacity:.25}}
+@keyframes cat-visit{0%,70%,100%{translate:26px 0}78%,94%{translate:0 0}}
+@keyframes bit-gift{to{translate:-50% -36%;scale:1.18;rotate:9deg}}
+@keyframes orbit-bit{to{rotate:360deg}}
+@keyframes toy{from{rotate:-14deg}to{rotate:14deg;translate:-50% -12%}}
+@keyframes bit-breathe{50%{scale:4;opacity:.6}}
+study-bit:has(.has-model):is([data-effect=cookie],[data-effect=cube],[data-effect=hands]) .bit-prop{display:none}
+@media(prefers-reduced-motion:no-preference){
+study-bit[motion=full][data-effect=burst] .bit-prop{background:#fff;width:6px;height:6px;color:transparent;top:50%;box-shadow:34px 30px #f69,-30px 42px #fa2,42px -30px #8ef,-46px -22px #9566ff,0 56px #55f6df,0 -54px #ff7d91;animation:bit-scatter 2s steps(12) both}
+study-bit[motion=full][data-effect=balance] .bit-prop{top:19%;animation:toy .52s ease-in-out infinite alternate}
+study-bit[motion=full][data-effect=kiss] .bit-prop{top:50%;animation:send-heart 2.3s ease-out both}
+study-bit[motion=full][data-effect=love] .bit-prop{top:48%;animation:bit-breathe 3.2s ease-in-out}
+}
+@keyframes bit-scatter{0%,100%{scale:0}50%{scale:1.6;rotate:90deg}}
+@keyframes send-heart{to{translate:40% -220%;scale:2;opacity:0}}

@@ -1,3 +1,4 @@
+import {companion,shape} from './companion.js';
 import {shakeDetector,supportsMotion} from './motion.js';
 import {gear} from './gear.js';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -80,6 +81,7 @@ class StudyBit extends HTMLElement {
     };
     this.homeAction.onclick=this.returnHome;
     addEventListener('bit-texture',()=>this.request());
+    this.friend=companion(this);
     this.round=0;
     let trick=0;
     const cycle=['heart','peek','juggle','dance','dab','spin','flip','laugh'];
@@ -87,6 +89,7 @@ class StudyBit extends HTMLElement {
     this.nextTumble=0;
     this.laughIndex=0;
     this.motionSample=event=>{
+      this.friend.tilt(event);
       if(this.detectShake(event))this.tumble(performance.now());
     };
     addEventListener('bit-motion-granted',()=>{
@@ -122,20 +125,31 @@ class StudyBit extends HTMLElement {
       this.settle();
       const box=this.getBoundingClientRect();
       this.touchInput=e.pointerType==='touch';
-      this.drag={touch:this.touchInput,start:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,turns:0,direction:0,changed:0,
+      this.drag={points:[{x:e.clientX,y:e.clientY}],touch:this.touchInput,start:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,turns:0,direction:0,changed:0,
         fx:(e.clientX-box.left)/box.width,fy:(e.clientY-box.top)/box.height};
       this.dragged=false;
       this.held=false;
       this.holdTimer=setTimeout(()=>{
         if(!this.drag||this.dragged||this.hidden||document.hidden)return;
         this.held=true;
-        this.trick('dance');
+        if(this.drag.fy<.395)this.friend.magic('rub');
+        else if(e.width>30&&e.height>30)this.friend.magic('cover');
+        else this.trick('dance');
       },620);
       button.setPointerCapture(e.pointerId);
     };
     button.onpointermove=e=>{
       const d=this.drag;
       if(!d||d.pair||d.tickled||d.id!==e.pointerId)return;
+      if(this.atDesk&&!this.drop&&!this.dragged&&d.points.length<160){
+        d.points.push({x:e.clientX,y:e.clientY});
+        const r=this.button.getBoundingClientRect();
+        if(d.fy<.395&&Math.abs(e.clientY-d.y)<23&&Math.abs(e.clientX-d.x)<60)return;
+        if((d.fx<.31||d.fx>.69||d.fy<.41||d.fy>.72)&&e.timeStamp-d.start<1800&&
+          e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+          clearTimeout(this.holdTimer);d.drawing=true;return;
+        }
+      }
       if(!this.dragged){
         if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
         clearTimeout(this.holdTimer);
@@ -158,6 +172,19 @@ class StudyBit extends HTMLElement {
     };
     button.onpointerup=e=>{
       const d=this.drag;
+      if(d&&d.id===e.pointerId){
+        this.tapSpot=d;
+        if(!this.held&&!this.dragged&&!d.pending&&!d.drawing&&d.touch&&e.timeStamp-d.start>340){
+          this.held=true;this.friend.magic('cover');return;
+        }
+        if(d.drawing&&!this.dragged&&!this.held){
+          const glyph=shape(d.points);
+          if(glyph){this.held=true;this.friend.magic(glyph);return}
+          if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>14){
+            this.beginDrag();this.pin(e.clientX,e.clientY,d.fx,d.fy);return;
+          }
+        }
+      }
       if(!d?.pending||d.id!==e.pointerId||this.dragged||this.held)return;
       if(d.tickled){
         this.held=true;
@@ -183,6 +210,7 @@ class StudyBit extends HTMLElement {
     };
     button.onclick=e=>{
       if(e.detail&&(this.dragged||this.held))return;
+      if(e.detail&&this.tapSpot&&this.friend.specialTap(this.tapSpot)){this.cancelTap();return}
       if(!e.detail||!this.touchInput){this.respond();return}
       // Wait briefly so a double tap doesn't start two spoken tips.
       if(this.pendingTap){this.trick('dab');return}
@@ -196,6 +224,7 @@ class StudyBit extends HTMLElement {
     };
     button.onkeydown=e=>{
       if(e.altKey||e.metaKey||e.ctrlKey)return;
+      if(this.friend.secretKey(e))return;
       const secret=trickKeys[e.key.toLowerCase()];
       if(secret){
         if(!e.repeat)this.trick(secret);
@@ -211,7 +240,7 @@ class StudyBit extends HTMLElement {
       this.savePin();
     };
     this.querySelector('.bit-close').addEventListener('click',()=>this.dismiss(true));
-    document.addEventListener('pointerdown',e=>{if(e.target instanceof Node&&!this.contains(e.target))this.dismiss()});
+    document.addEventListener('pointerdown',e=>{if(e.target instanceof Node&&!button.contains(e.target))this.friend.reset();if(e.target instanceof Node&&!this.contains(e.target))this.dismiss()});
     this.addEventListener('focusout',e=>{if(!(e.relatedTarget instanceof Node)||!this.contains(e.relatedTarget))this.dismiss()});
     for(const type of ['pointerdown','keydown','scroll','pointermove']){
       addEventListener(type,()=>this.activity(),{passive:true});
@@ -232,6 +261,11 @@ class StudyBit extends HTMLElement {
       if(e.key==='Tab'||e.key.startsWith('Arrow'))button.removeAttribute('data-pointer');
       if(e.key==='Escape'){
         clearTimeout(this.holdTimer);
+        this.friend.reset();
+        if(this.dataset.effect){
+          this.button.querySelector('.bit-prop')?.remove();
+          delete this.dataset.effect;delete this.dataset.reaction;
+        }
         if(tricks[this.dataset.reaction])delete this.dataset.reaction;
         this.dismiss(true);this.settle();
       }
@@ -350,10 +384,12 @@ class StudyBit extends HTMLElement {
     if(!this.moving){this.say(message,{timeout:3600,cue:name});return}
     this.react(name,duration);
   }
-  react(name,ms=1550){
+  react(name,ms=1550,silent=false){
     if(!this.moving)return;
-    if(name==='laugh')this.speak(['laugh','laugh-2','laugh-3'][this.laughIndex++%3]);
-    else if(tricks[name])this.speak(name);
+    this.button.querySelector('.bit-prop')?.remove();
+    delete this.dataset.effect;
+    if(!silent&&name==='laugh')this.speak(['laugh','laugh-2','laugh-3'][this.laughIndex++%3]);
+    else if(!silent&&tricks[name])this.speak(name);
     this.dataset.reaction=name;
     this.reactionStart=performance.now();
     this.reactionTime=ms;
@@ -694,6 +730,7 @@ class StudyBit extends HTMLElement {
     if(center)this.place([x<innerWidth/2?0:1,this.drop[1]]);
     this.savePin();
     if(center)this.fly(from,'glide');
+    else if((y<110||y>innerHeight-100)&&this.moving)this.friend.magic('corner');
     else if(this.dataset.reaction!=='dizzy')this.react('land');
   }
   goHome(){
@@ -860,7 +897,7 @@ class StudyBit extends HTMLElement {
       const reaction=this.hasAttribute('data-asleep')||this.win?.dataset.choice==='rest'?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
       const seated=!this.win&&this.atDesk&&!this.hasAttribute('data-side')?
         (this.launch?ease(clamp(((now-this.launch)/this.flightTime-.55)/.45,0,1)):1):0;
-      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'));
+      this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'),this.moving?this.dataset.effect:null);
       this.lastDraw=now;
     }
     if(this.launch||this.lap||(this.moving&&(this.draw||this.dataset.reaction)))this.request();
