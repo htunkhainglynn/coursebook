@@ -124,11 +124,10 @@ function render(){
   const previousAwards=awards.splice(0,awards.length,...earned());
   unlocked=awards.filter((a,i)=>a.earned&&!previousAwards[i].earned);
   bit.bond=stats.activeDays;
-  bit.prizes=awards.filter(a=>a.earned).slice(-4).map(a=>a.name).join(' · ');
   dress();restoreMute();
   if(recall)recall.hidden=!data.completions[target.task]?.done;
   if($('#dashboard')){
-    dashboard($('#dashboard'),stats,awards);
+    dashboard($('#dashboard'),stats);
     $('.bit-return').onclick=bit.returnHome;
     studyShelf($('#study-shelf'),stats,nextStudy(data,stats.plans,tasks),awards,bit,wear);
   }

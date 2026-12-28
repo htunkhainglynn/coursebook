@@ -52,19 +52,9 @@ export function companion(bit){
     if(hits.length===7){hits=[];show('burst','lecture','✦','','hiccup');return true}
     if(!bit.atDesk||bit.hasAttribute('data-pinned')||bit.hasAttribute('data-side')||bit.button.offsetWidth<145)return false;
     const left=x<.24,right=x>.76;
-    if((left||right)&&document.querySelector(".tiny-room")){
+    if(left||right){
       const part=y<.38?0:y<.65?1:2;
-      if(sequence((left?['↑','←','B']:['↓','→','A'])[part]))return true;
-      const item=(left?[
-        ['book','wink','📚','One page at a time.'],
-        ['terminal','wave','> hello_','Boot complete!','curious'],
-        ['garden','heart','💦','A sip for our little sprout.']
-      ]:[
-        ['trophy','spin','🏆',bit.prizes||'Saving a spot for your first trophy.'],
-        ['coffee','bounce','☕','One tiny latte!','hiccup'],
-        y>.84?['cat','wave','🐾','Prrrr!']:['bed','nap','💤','Power nap…','yawn']
-      ])[part];
-      show(...item);return true;
+      return sequence((left?['↑','←','B']:['↓','→','A'])[part]);
     }
     if(y>.48&&y<.61&&Math.abs(x-.5)>.09){magic('kiss');return true}
     if(y<.395){show('pat','hug','💕','','hum');return true}

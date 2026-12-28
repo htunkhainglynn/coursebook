@@ -1,6 +1,7 @@
 import {companion,shape} from './companion.js';
 import {shakeDetector,supportsMotion} from './motion.js';
 import {gear} from './gear.js';
+const coarse=matchMedia('(pointer: coarse)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const modelURL='./bit-flight.js';
 const turn=Math.PI*2;
@@ -125,7 +126,7 @@ class StudyBit extends HTMLElement {
       this.settle();
       const box=this.getBoundingClientRect();
       this.touchInput=e.pointerType==='touch';
-      this.drag={points:[{x:e.clientX,y:e.clientY}],touch:this.touchInput,start:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,turns:0,direction:0,changed:0,
+      this.drag={box,points:[{x:e.clientX,y:e.clientY}],touch:this.touchInput,start:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,turns:0,direction:0,changed:0,
         fx:(e.clientX-box.left)/box.width,fy:(e.clientY-box.top)/box.height};
       this.dragged=false;
       this.held=false;
@@ -140,7 +141,8 @@ class StudyBit extends HTMLElement {
     };
     button.onpointermove=e=>{
       const d=this.drag;
-      if(!d||d.pair||d.tickled||d.id!==e.pointerId)return;
+      if(!d||d.pair||d.id!==e.pointerId)return;
+      if(d.touch){this.moveTouch(d,e);return}
       if(this.atDesk&&!this.drop&&!this.dragged&&d.points.length<160){
         d.points.push({x:e.clientX,y:e.clientY});
         const r=this.button.getBoundingClientRect();
@@ -154,7 +156,6 @@ class StudyBit extends HTMLElement {
         if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
         clearTimeout(this.holdTimer);
         this.cancelTap();
-        if(d.touch&&!this.held&&this.touchGesture(d,e))return;
         this.beginDrag();
       }
       const dx=e.clientX-d.lastX;
@@ -174,8 +175,13 @@ class StudyBit extends HTMLElement {
       const d=this.drag;
       if(d&&d.id===e.pointerId){
         this.tapSpot=d;
-        if(!this.held&&!this.dragged&&!d.pending&&!d.drawing&&d.touch&&e.timeStamp-d.start>340){
-          this.held=true;this.friend.magic('cover');return;
+        if(d.touch){
+          clearTimeout(this.holdTimer);
+          if(d.preview)this.endTouch(d,e);
+          else if(!this.held&&e.timeStamp-d.start>340){
+            this.held=true;this.friend.magic('cover');
+          }
+          return;
         }
         if(d.drawing&&!this.dragged&&!this.held){
           const glyph=shape(d.points);
@@ -185,27 +191,15 @@ class StudyBit extends HTMLElement {
           }
         }
       }
-      if(!d?.pending||d.id!==e.pointerId||this.dragged||this.held)return;
-      if(d.tickled){
-        this.held=true;
-        this.trick('laugh');
-        return;
-      }
-      const rise=d.y-e.clientY,elapsed=e.timeStamp-d.start;
-      if(rise>=32&&rise>2*Math.abs(e.clientX-d.x)&&elapsed<=280&&rise>=elapsed*.24){
-        this.held=true;
-        this.trick('flip');
-      }else{
-        this.beginDrag();
-        this.pin(e.clientX,e.clientY,d.fx,d.fy);
-      }
     };
     button.oncontextmenu=e=>{if(this.drag)e.preventDefault()};
     button.onlostpointercapture=e=>{
       if(this.drag?.id!==e.pointerId)return;
       clearTimeout(this.holdTimer);
+      const d=this.drag;
       this.drag=null;
-      if(this.dragged)this.land();
+      if(d.preview)this.endTouch(d,null);
+      if(!d.touch&&this.dragged)this.land();
       this.removeAttribute('data-dragging');
     };
     button.onclick=e=>{
@@ -693,21 +687,108 @@ class StudyBit extends HTMLElement {
     this.dragged=true;
     this.setAttribute('data-dragging','');
   }
-  // Reserve short strokes for touch tricks before moving the saved position.
-  touchGesture(d,e){
-    const dx=e.clientX-d.x,dy=e.clientY-d.y,elapsed=e.timeStamp-d.start;
-    const flick=dy<0&&dy>=-145&&Math.abs(dx)<28&&elapsed<280;
-    const rub=Math.abs(dx)<72&&Math.abs(dy)<32&&elapsed<850;
-    if(!flick&&!rub)return false;
-    d.pending=true;
-    if(rub&&Math.abs(e.clientX-d.lastX)>=12){
-      const direction=Math.sign(e.clientX-d.lastX);
+  // Follow the finger immediately. Only a completed drag changes the saved dock.
+  moveTouch(d,e){
+    const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    const distance=Math.hypot(dx,dy);
+    if(!d.preview){
+      if(distance<6)return;
+      clearTimeout(this.holdTimer);
+      this.dismiss();
+      this.dragged=true;
+      this.touchLanding?.cancel();
+      d.base=this.getBoundingClientRect();
+      d.viewport={width:innerWidth,height:innerHeight};
+      d.preview=true;
+      d.maxX=d.maxY=0;
+      this.setAttribute('data-touch-drag','');
+    }
+    // Cache geometry at pickup. Only the compositor transform changes on each move.
+    const {box,base,viewport}=d;
+    d.maxX=Math.max(d.maxX,Math.abs(dx));
+    d.maxY=Math.max(d.maxY,Math.abs(dy));
+    const shrink=ease(clamp((distance-20)/145,0,1));
+    const w=box.width+(Math.min(box.width,86)-box.width)*shrink;
+    const h=w*box.height/box.width;
+    const x=clamp(e.clientX-d.fx*w,0,viewport.width-w);
+    const y=clamp(e.clientY-d.fy*h,0,viewport.height-h);
+    const tx=x+w/2-base.left-base.width/2,ty=y+h/2-base.top-base.height/2;
+    this.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${w/base.width})`;
+    if(this.atDesk&&!this.drop&&d.points.length<200)d.points.push({x:e.clientX,y:e.clientY});
+    const step=e.clientX-d.lastX;
+    if(Math.abs(step)>=12){
+      const direction=Math.sign(step);
+      if(e.timeStamp-d.changed>380)d.turns=0;
       if(d.direction&&direction!==d.direction)d.turns++;
       d.direction=direction;
+      d.changed=e.timeStamp;
       d.lastX=e.clientX;
-      if(d.turns>=2)d.tickled=true;
     }
-    return true;
+  }
+  endTouch(d,e){
+    d.preview=false;
+    const from=this.getBoundingClientRect();
+    this.style.transform='';
+    this.removeAttribute('data-touch-drag');
+    this.request();
+    if(!e){this.easeTouch(from);return}
+    const elapsed=e.timeStamp-d.start,rise=d.y-e.clientY;
+    const glyph=elapsed<1800&&shape(d.points);
+    const tickle=d.turns>=2&&d.maxX<72&&d.maxY<32&&elapsed<850;
+    const flick=d.maxX<28&&d.maxY<=145&&rise>=32&&rise>2*d.maxX&&elapsed<=280&&rise>=elapsed*.24;
+    if(!this.held&&(glyph||tickle||flick)){
+      this.easeTouch(from);
+      if(glyph)this.friend.magic(glyph);
+      else this.trick(tickle?'laugh':'flip');
+      return;
+    }
+    const x=e.clientX,y=e.clientY;
+    const home=document.querySelector('.bit-home')?.getBoundingClientRect();
+    const back=document.querySelector('.bit-return')?.getBoundingClientRect();
+    const originalTop=this.studyTop();
+    const inside=r=>r?.height&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+    if(scrollY<=0&&(inside(home)||inside(back))){
+      this.clearPin();
+      this.position();
+    }else{
+      this.pin(x,y,d.fx,d.fy);
+      if(x>innerWidth*.2&&x<innerWidth*.8)this.place([x<innerWidth/2?0:1,this.drop[1]]);
+      this.savePin();
+      if(d.turns>=3&&d.maxX>=72)this.react('dizzy',tricks.dizzy[0]);
+      else if((y<110||y>innerHeight-100)&&this.moving)this.friend.magic('corner');
+    }
+    this.easeTouch(from);
+    this.animateStudy(originalTop);
+  }
+  // Only the first pickup and the return change the height of the mobile dashboard.
+  studyTop(){
+    if(!this.moving||innerWidth>700||scrollY>0)return;
+    return document.querySelector('.study-top > :first-child')?.getBoundingClientRect().top;
+  }
+  animateStudy(previous){
+    if(previous==null)return;
+    const offset=previous-this.studyTop();
+    if(!offset)return;
+    const elements=document.querySelectorAll('.study-top > :first-child,#dashboard > :not(.study-top)');
+    for(const el of elements){
+      if(el.getBoundingClientRect().top>innerHeight+Math.abs(offset))break;
+      el.animate([{translate:'0 '+offset+'px'},{translate:'0 0'}],
+        {duration:230,easing:'cubic-bezier(.22,.8,.25,1)'});
+    }
+  }
+  easeTouch(from,duration=0){
+    if(!this.moving)return;
+    const to=this.getBoundingClientRect();
+    if(!to.width)return;
+    const x=from.left-to.left+(from.width-to.width)/2;
+    const y=from.top-to.top+(from.height-to.height)/2;
+    const distance=Math.hypot(x,y,from.width-to.width);
+    if(distance<1)return;
+    this.touchLanding?.cancel();
+    this.touchLanding=this.animate([
+      {transform:`translate3d(${x}px,${y}px,0) scale(${from.width/to.width})`},
+      {transform:'translate3d(0,0,0) scale(1)'}
+    ],{duration:duration||Math.min(280,130+distance*.65),easing:'cubic-bezier(.22,.8,.25,1)'});
   }
   cancelTap(){
     clearTimeout(this.pendingTap);
@@ -740,8 +821,10 @@ class StudyBit extends HTMLElement {
   }
   goHome(){
     const from=this.getBoundingClientRect();
+    const originalTop=coarse.matches?this.studyTop():null;
     this.clearPin();
     this.position();
+    this.animateStudy(originalTop);
     this.fly(from,'home');
   }
   clearPin(){
@@ -828,6 +911,7 @@ class StudyBit extends HTMLElement {
     this.fly(from,!away&&document.querySelector('#dashboard')?'home':'flight');
   }
   fly(from,kind){
+    this.touchLanding?.cancel();
     this.settle();
     if(!this.moving||document.querySelector('dialog[open],.nav-open'))return;
     if(this.dataset.reaction!=='dizzy')delete this.dataset.reaction;
@@ -839,13 +923,18 @@ class StudyBit extends HTMLElement {
     this.flightTime=kind==='glide'?660:kind==='home'?800:1150;
     this.setAttribute('data-air',kind);
     this.destination=this.getBoundingClientRect();
-    this.travel(0);
+    // Keep touch flights on the compositor so scrolling never waits for a 3D frame.
+    if(coarse.matches){
+      this.flightTime=kind==='home'?480:550;
+      this.easeTouch(from,this.flightTime);
+    }else this.travel(0);
     this.request();
   }
   settle(arrived=false){
     if(!this.launch)return;
     if(arrived&&this.dataset.air==='glide'&&!this.dataset.reaction)this.react('land');
     this.launch=0;
+    this.touchLanding?.cancel();
     this.style.transform='';
     this.sprite.querySelector('svg').style.transform='';
     this.removeAttribute('data-air');
@@ -893,7 +982,7 @@ class StudyBit extends HTMLElement {
   }
   tick(now){
     this.frame=0;
-    if(this.hidden||document.hidden)return;
+    if(this.hidden||document.hidden||this.drag?.preview)return;
     if(!this.moving)this.stopMotion();
     if(this.launch&&now-this.launch>=this.flightTime)this.settle(true);
     if(this.launch&&document.querySelector('dialog[open],.nav-open'))this.settle();
@@ -901,7 +990,7 @@ class StudyBit extends HTMLElement {
     let spin=0,bank=0;
     if(this.launch){
       const f=Math.max(0,(now-this.launch)/this.flightTime);
-      this.travel(f);
+      if(!coarse.matches)this.travel(f);
       bank=.22*Math.sin(turn*f);
       if(this.dataset.air==='glide')bank=Math.sign(this.origin.x-this.destination.x)*.32*Math.sin(Math.PI*f);
       if(this.dataset.air==='flight'&&!this.hasAttribute('data-side'))spin=turn*ease(f);
@@ -911,7 +1000,7 @@ class StudyBit extends HTMLElement {
     if(phase===1&&this.dataset.reaction)delete this.dataset.reaction;
     const tracking=this.moving&&!this.launch&&!this.lap&&this.gaze(now);
     const active=tracking||this.launch||this.lap||this.dataset.reaction;
-    const interval=active?16:this.hasAttribute('data-asleep')?98:32;
+    const interval=active&&!(this.launch&&coarse.matches)?16:this.hasAttribute('data-asleep')?98:32;
     if(this.draw&&(!this.moving||!this.lastDraw||now-this.lastDraw>=interval||this.wasActive&&!active)){
       this.wasActive=!!active;
       const reaction=this.hasAttribute('data-asleep')||this.win?.dataset.choice==='rest'?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
