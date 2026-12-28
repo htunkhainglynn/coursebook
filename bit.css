@@ -53,8 +53,14 @@ study-bit[data-side] .bit-model i{filter:drop-shadow(0 0 1px white)}
   .bit-model{transition:scale .2s ease-out}
   study-bit[motion=full]:not([data-air]) .bit-tap:is(:hover,:focus-visible) .bit-model{scale:1.08}
 }
-.bit-tap:focus-visible{outline:2px solid #5746b2;outline-offset:2px}
-.bit-tap[data-pointer]:focus-visible{outline:none}
+/* Keyboard focus uses pixel corners, leaving the character and its glow clear. */
+.bit-tap:focus-visible{outline:none}
+.bit-tap:focus-visible:not([data-pointer]) .bit-model::before{
+  content:"";position:absolute;inset:5% 7%;border:3px solid #11616b;
+  mask:linear-gradient(to right,#000 12%,transparent 12% 88%,#000 88%),
+       linear-gradient(#000 15%,transparent 15% 85%,#000 85%);
+  mask-composite:intersect
+}
 body:has(study-bit:not([hidden])) main{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
 #bit-help{
   --bubble:linear-gradient(118deg,#dbf8f6 0%,#ece7ff 57%,#ffdfed);

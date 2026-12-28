@@ -182,7 +182,7 @@ class StudyBit extends HTMLElement {
     addEventListener('pageshow',()=>this.position());
     addEventListener('resize',()=>{this.landLap();this.settle();this.position();this.positionPanel();this.request()});
     addEventListener('keydown',e=>{
-      button.removeAttribute('data-pointer');
+      if(e.key==='Tab'||e.key.startsWith('Arrow'))button.removeAttribute('data-pointer');
       if(e.key==='Escape'){
         clearTimeout(this.holdTimer);
         if(tricks[this.dataset.reaction])delete this.dataset.reaction;

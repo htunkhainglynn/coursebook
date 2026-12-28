@@ -21,7 +21,7 @@ import { readyVideo,stopVideo,videoState } from './video.js';
         stopVideo();
         status.textContent = event.data === 153
           ? 'YouTube could not verify the referring site. Open this page in a browser that sends the site origin.'
-          : 'YouTube could not play this lecture here. Check the message in the player.';
+          : 'YouTube couldn’t play this lecture here.';
         help.open = true;
       },
       onStateChange(event) {
@@ -48,7 +48,7 @@ import { readyVideo,stopVideo,videoState } from './video.js';
     frame.focus({preventScroll:true});
     container.scrollIntoView({block:'nearest'});
   };
-  retry.parentElement.hidden = false;
+  retry.hidden = false;
   window['onYouTubeIframeAPIReady'] = watchErrors;
   watchErrors();
   const api = document.createElement('script');
