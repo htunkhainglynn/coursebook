@@ -10,3 +10,6 @@
 .history{border-top:1px solid var(--rule);padding:18px 0}
 .history summary{cursor:pointer;font-weight:550}
 .history input{max-width:100%}
+
+.motion-access{margin-top:12px}
+.motion-access span{display:block}

@@ -1,3 +1,4 @@
+import {motionPermission} from './motion.js';
 import {user} from './cloud.js';
 export function preferences(el,{settings,save,muted}) {
   el.innerHTML=`<form class="study-preferences">
@@ -8,6 +9,7 @@ export function preferences(el,{settings,save,muted}) {
     <div class="pref-save"><button class="action">Save changes</button><span role="status"></span></div>
   </form>`;
   const form=el.querySelector('form');
+  motionPermission(form);
   const field=name=>form.elements.namedItem(name);
   field('daily').value=settings.daily;
   field('weekly').value=settings.weekly;

@@ -29,7 +29,7 @@ export function dashboard(el,s){
     ${meter('Today',s.todayMs,settings.daily*60000)}${meter('This week',s.weekMs,settings.weekly*60000)}
     <div class="tools"><a class="action" href="${h(sitePath(next?.url||'/'))}">${!next?'Browse courses':started?'Continue learning':'Start learning'}</a></div>
     <p class="study-caption">${next?h(next.title):'Browse all courses'}</p></div>
-    <div class="bit-home"><small class="bit-hint">Double-tap to dab · Hold to dance</small>
+    <div class="bit-home">
       <button class="plain bit-return" type="button">Bring Bit home</button>
     </div></div>
     <div id="timer"></div><div id="study-shelf"></div><dl class="study-numbers">${counts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
