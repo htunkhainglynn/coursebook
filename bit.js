@@ -1,3 +1,4 @@
+import {encore,duration as encoreDuration} from './encore.js';
 import {companion,shape} from './companion.js';
 import {shakeDetector,supportsMotion} from './motion.js';
 import {gear} from './gear.js';
@@ -250,7 +251,24 @@ class StudyBit extends HTMLElement {
     addEventListener('blur',reset);
     addEventListener('scroll',()=>this.follow(),{passive:true});
     addEventListener('pageshow',()=>this.position());
-    addEventListener('resize',()=>{this.landLap();this.settle();this.position();this.positionPanel();this.request()});
+    let viewportWidth=innerWidth;
+    addEventListener('resize',()=>{
+      // The mobile address bar changes the height repeatedly during a scroll.
+      // Fixed elements already track it. Do not cancel an in-progress flight.
+      if(coarse.matches&&innerWidth===viewportWidth){
+        if(this.route&&this.hasAttribute('data-side')){
+          this.shiftRoute(this.route.height-innerHeight);
+          this.route.height=innerHeight;
+        }
+        if(!this.launch&&!this.intro&&!this.lap&&!this.drag){
+          this.follow();
+          this.positionPanel();
+        }
+        return;
+      }
+      viewportWidth=innerWidth;
+      this.finishIntro();this.landLap();this.settle();this.position();this.positionPanel();this.request();
+    });
     addEventListener('keydown',e=>{
       if(e.key==='Tab'||e.key.startsWith('Arrow'))button.removeAttribute('data-pointer');
       if(e.key==='Escape'){
@@ -294,6 +312,7 @@ class StudyBit extends HTMLElement {
   }
   refresh(){
     if(this.hidden||document.hidden){
+      this.finishIntro(false);
       clearTimeout(this.blinkTimer);
       clearTimeout(this.holdTimer);
       this.landLap();
@@ -330,6 +349,7 @@ class StudyBit extends HTMLElement {
       removeEventListener('devicemotion',this.motionSample);
       this.detectShake=null;
     }
+    this.finishIntro();
     this.landLap();
     this.sweep=null;
     this.pointer=null;
@@ -501,10 +521,25 @@ class StudyBit extends HTMLElement {
     star.style.background=['#ffad13','#00bbb7','#9262ff','#ff5a99'][Math.floor(Math.random()*4)];
     sky.append(star);
   }
+  finishIntro(land=true){
+    if(!this.intro)return;
+    this.intro.stop();
+    this.intro=null;
+    const skip=this.win.querySelector('.bit-skip');
+    const focus=skip===document.activeElement;
+    skip.remove();
+    delete this.win.dataset.intro;
+    if(land&&this.win.open){
+      if(focus)this.buttonStage.focus({preventScroll:true});
+      this.react('lecture',1350);
+    }
+  }
   celebrate({item,course,quote,cue,reward,equip,recall,done,total,lectures,labs,next,advance,rest}){
     if(this.hidden||document.hidden||this.win?.open)return;
+    const origin=this.getBoundingClientRect();
     this.activity();
     this.settle();
+    this.touchLanding?.cancel();
     this.dismiss();
     this.position();
     const win=this.win=document.createElement('dialog');
@@ -560,6 +595,7 @@ class StudyBit extends HTMLElement {
     close.onclick=()=>win.close();
     win.onclick=e=>{
       if(e.target!==win)return;
+      if(this.intro){this.finishIntro();return}
       const box=win.getBoundingClientRect();
       if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)win.close();
     };
@@ -595,22 +631,34 @@ class StudyBit extends HTMLElement {
     };
     win.onclose=()=>{
       clearTimeout(departure);
+      this.finishIntro(false);
       this.landLap();
       this.stopSpeech();
       this.button.append(this.sprite);
       win.remove();
-      this.win=null;
+      this.win=this.buttonStage=null;
       delete this.dataset.reaction;
       this.position();
       this.request();
     };
     this.append(win);
-    const stage=/** @type {HTMLButtonElement} */(win.querySelector('.bit-stage'));
+    const stage=this.buttonStage=/** @type {HTMLButtonElement} */(win.querySelector('.bit-stage'));
     stage.append(this.sprite);
     stage.onclick=()=>this.victoryLap(stage);
+    const show=lecture&&this.moving;
+    if(show){
+      win.dataset.lecture='';
+      win.dataset.intro='';
+      const skip=document.createElement('button');
+      skip.className='bit-skip';
+      skip.textContent='Skip animation';
+      skip.onclick=()=>this.finishIntro();
+      win.append(skip);
+    }
     win.showModal();
     this.speak(cue);
-    this.react(lecture?'lecture':'lab',2400);
+    this.react(lecture?'lecture':'lab',show?encoreDuration:2400);
+    if(show)this.intro=encore(win,this.sprite,stage,origin,()=>this.finishIntro());
   }
   respond(){
     const choices=[];
@@ -776,7 +824,7 @@ class StudyBit extends HTMLElement {
         {duration:230,easing:'cubic-bezier(.22,.8,.25,1)'});
     }
   }
-  easeTouch(from,duration=0){
+  easeTouch(from){
     if(!this.moving)return;
     const to=this.getBoundingClientRect();
     if(!to.width)return;
@@ -788,7 +836,7 @@ class StudyBit extends HTMLElement {
     this.touchLanding=this.animate([
       {transform:`translate3d(${x}px,${y}px,0) scale(${from.width/to.width})`},
       {transform:'translate3d(0,0,0) scale(1)'}
-    ],{duration:duration||Math.min(280,130+distance*.65),easing:'cubic-bezier(.22,.8,.25,1)'});
+    ],{duration:Math.min(280,130+distance*.65),easing:'cubic-bezier(.22,.8,.25,1)'});
   }
   cancelTap(){
     clearTimeout(this.pendingTap);
@@ -880,6 +928,7 @@ class StudyBit extends HTMLElement {
     this.atDesk=!!slot;
     const dashboard=slot&&document.querySelector('#dashboard');
     if(slot&&slot.width&&slot.top>=0&&(dashboard||slot.bottom<innerHeight&&(innerWidth>800||slot.y>=64))){
+      if(this.route&&!away)this.shiftRoute(parseFloat(this.style.top)-slot.top);
       this.style.left=slot.left+'px';
       this.style.top=slot.top+'px';
       this.style.width=slot.width+'px';
@@ -889,7 +938,7 @@ class StudyBit extends HTMLElement {
     return away;
   }
   follow(){
-    if(this.hidden)return;
+    if(this.hidden||this.win?.open||this.drag?.preview)return;
     // The page can finish reporting a checkbox's scroll after the check itself.
     this.cancelTap();
     if(scrollY!==this.messageScroll)this.dismiss();
@@ -925,13 +974,42 @@ class StudyBit extends HTMLElement {
     this.destination=this.getBoundingClientRect();
     // Keep touch flights on the compositor so scrolling never waits for a 3D frame.
     if(coarse.matches){
-      this.flightTime=kind==='home'?480:550;
-      this.easeTouch(from,this.flightTime);
+      this.flightTime=kind==='home'?600:660;
+      const end=this.destination;
+      const dx=from.left-end.left+(from.width-end.width)/2;
+      const dy=from.top-end.top+(from.height-end.height)/2;
+      const bend=clamp(Math.abs(dy)*.12,0,48)*(end.left>innerWidth/2?-1:1);
+      const points=Array.from({length:41},(_,i)=>{
+        const f=ease(i/40),arc=Math.sin(Math.PI*f);
+        const scale=1+(from.width/end.width-1)*(1-f);
+        const x=dx*(1-f)+bend*arc;
+        const y=dy*(1-f)-Math.min(26,Math.abs(dx)*.12)*arc;
+        return {x,y,scale};
+      });
+      const frames=()=>points.map(({x,y,scale})=>({transform:`translate3d(${x}px,${y}px,0) scale(${scale})`}));
+      this.route={points,frames,height:innerHeight};
+      const flight=this.touchLanding=this.animate(frames(),{duration:this.flightTime});
+      flight.onfinish=()=>{if(this.touchLanding===flight)this.settle(true)};
     }else this.travel(0);
     this.request();
   }
+  // The fixed destination moved. Counter that delta now and ease it out over
+  // the remaining keyframes, keeping the same clock and current velocity.
+  shiftRoute(delta){
+    if(!Number.isFinite(delta)||!delta)return;
+    const progress=Number(this.touchLanding.currentTime)/this.flightTime;
+    if(progress>=1)return;
+    const {points,frames}=this.route;
+    points.forEach((point,i)=>{
+      const remaining=(1-i/(points.length-1))/(1-progress);
+      point.y+=delta*ease(Math.min(1,remaining));
+    });
+    const effect=this.touchLanding.effect;
+    if(effect instanceof KeyframeEffect)effect.setKeyframes(frames());
+  }
   settle(arrived=false){
     if(!this.launch)return;
+    this.route=null;
     if(arrived&&this.dataset.air==='glide'&&!this.dataset.reaction)this.react('land');
     this.launch=0;
     this.touchLanding?.cancel();
@@ -984,30 +1062,38 @@ class StudyBit extends HTMLElement {
     this.frame=0;
     if(this.hidden||document.hidden||this.drag?.preview)return;
     if(!this.moving)this.stopMotion();
-    if(this.launch&&now-this.launch>=this.flightTime)this.settle(true);
+    if(this.launch&&!coarse.matches&&now-this.launch>=this.flightTime)this.settle(true);
     if(this.launch&&document.querySelector('dialog[open],.nav-open'))this.settle();
     if(this.lap)this.traceLap(now);
     let spin=0,bank=0;
     if(this.launch){
-      const f=Math.max(0,(now-this.launch)/this.flightTime);
+      const elapsed=coarse.matches?Number(this.touchLanding?.currentTime||0):now-this.launch;
+      const f=clamp(elapsed/this.flightTime,0,1);
       if(!coarse.matches)this.travel(f);
       bank=.22*Math.sin(turn*f);
       if(this.dataset.air==='glide')bank=Math.sign(this.origin.x-this.destination.x)*.32*Math.sin(Math.PI*f);
       if(this.dataset.air==='flight'&&!this.hasAttribute('data-side'))spin=turn*ease(f);
       if(!this.draw)this.sprite.querySelector('svg').style.transform=`rotate(${bank}rad) rotateY(${spin}rad)`;
     }
-    const phase=Math.min(1,Math.max(0,(now-this.reactionStart)/this.reactionTime));
-    if(phase===1&&this.dataset.reaction)delete this.dataset.reaction;
-    const tracking=this.moving&&!this.launch&&!this.lap&&this.gaze(now);
-    const active=tracking||this.launch||this.lap||this.dataset.reaction;
-    const interval=active&&!(this.launch&&coarse.matches)?16:this.hasAttribute('data-asleep')?98:32;
+    const show=this.intro?.frame();
+    if(show?.pose==='soar'&&!this.intro.cheered&&this.voice.ended){
+      this.intro.cheered=true;
+      this.speak('whee');
+    }
+    const phase=show?show.t:Math.min(1,Math.max(0,(now-this.reactionStart)/this.reactionTime));
+    if(!show&&phase===1&&this.dataset.reaction)delete this.dataset.reaction;
+    const tracking=this.moving&&!show&&!this.launch&&!this.lap&&this.gaze(now);
+    const active=show||tracking||this.launch||this.lap||this.dataset.reaction;
+    const interval=active?16:this.hasAttribute('data-asleep')?98:32;
     if(this.draw&&(!this.moving||!this.lastDraw||now-this.lastDraw>=interval||this.wasActive&&!active)){
       this.wasActive=!!active;
-      const reaction=this.hasAttribute('data-asleep')||this.win?.dataset.choice==='rest'?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
+      const reaction=show?show.pose:this.hasAttribute('data-asleep')||this.win?.dataset.choice==='rest'?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
       const seated=!this.win&&this.atDesk&&!this.hasAttribute('data-side')?
         (this.launch?ease(clamp(((now-this.launch)/this.flightTime-.55)/.45,0,1)):1):0;
-      const compact=!this.win&&!this.launch&&(!this.atDesk||this.hasAttribute('data-side'));
-      const nextBlink=this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'),this.moving?this.dataset.effect:null,compact);
+      const compact=!this.win&&(this.launch?
+        coarse.matches&&Math.max(this.origin.width,this.destination.width)<120:
+        !this.atDesk||this.hasAttribute('data-side'));
+      const nextBlink=this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'),show?'encore':this.moving?this.dataset.effect:null,compact);
       this.lastDraw=now;
       if(nextBlink&&this.moving&&!active){
         this.blinkTimer=setTimeout(()=>this.request(),nextBlink);

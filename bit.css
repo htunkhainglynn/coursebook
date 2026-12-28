@@ -229,7 +229,7 @@ html:has(.bit-win[open]){overflow:hidden}
 #bit-achievement:before{content:"";width:17px;height:17px;background:#1f835f;clip-path:polygon(4% 50%,16% 38%,38% 61%,84% 14%,96% 26%,38% 86%)}
 .bit-win h2{font:600 clamp(1.48rem,4vw,1.9rem)/1.1 var(--serif);letter-spacing:-.032em;text-wrap:balance}
 #bit-quote{margin:12px auto 20px;max-width:35ch;text-wrap:balance;color:#51535b;font-size:.97rem;line-height:1.48;font-weight:450}
-.bit-progress{padding:15px 0 0;border-top:1px solid #26274a26;font-size:.81rem;color:#555761}
+.bit-progress{padding:15px 0 0;border-top:1px solid #26274a26;font-size:.81rem;color:#464856}
 .bit-progress>div,.bit-choices>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bit-progress strong{font-weight:600;color:#222530;text-align:left}
 .bit-progress span{flex:none;font-variant-numeric:tabular-nums}
@@ -392,3 +392,30 @@ study-bit[motion=full][data-effect=love] .bit-prop{top:48%;animation:bit-breathe
 }
 @keyframes bit-scatter{0%,100%{scale:0}50%{scale:1.6;rotate:90deg}}
 @keyframes send-heart{to{translate:40% -220%;scale:2;opacity:0}}
+
+/* Keep the results laid out for the landing without revealing them on takeoff. */
+.bit-win[data-intro]>:not(.bit-close,.bit-skip,.bit-show){visibility:hidden}
+.bit-win[data-intro] .bit-close,.bit-skip{
+  position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:3
+}
+.bit-skip{
+  right:56px;padding:6px 14px;color:#363456;background:#ffffffdc;
+  border-radius:18px;font-size:.84rem;font-weight:600
+}
+.bit-show>canvas{position:absolute;inset:0;width:100%;height:100%}
+.bit-show .bit-model i:nth-of-type(even){display:none}
+@media(prefers-reduced-motion:no-preference){
+  study-bit[motion=full] .bit-win[data-lecture][open],
+  study-bit[motion=full] .bit-win[data-lecture][open] .bit-stage{animation:none}
+  study-bit[motion=full] .bit-win[data-lecture]:not([data-intro])>:not(.bit-stage,.bit-close,.bit-sky){
+    animation:bit-results .32s ease-out
+  }
+  .bit-show[data-pose=dance] .bit-model svg{animation:bit-groove .57s ease-in-out 2}
+  .bit-show[data-pose=scorpion] .bit-model svg{animation:bit-roll 1.15s ease-in-out}
+}
+@keyframes bit-results{from{translate:0 10px}}
+@media(pointer:coarse){
+  study-bit[data-air] .bit-model i:nth-of-type(even){display:none}
+  study-bit[data-air] .bit-model :is(canvas,svg,i){filter:none}
+  study-bit[data-air] .bit-tap:after{opacity:.25}
+}
