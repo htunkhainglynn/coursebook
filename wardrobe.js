@@ -54,7 +54,7 @@ function turntable(body,dialog,bit){
       if(f===1){yaw=turn.from;turn=null;labelSpin()}
     }
     const phase=Math.min(1,Math.max(0,(time-start)/700));
-    draw(t,'idle',0,yaw+.055-(move?.07*Math.sin(t*1.39):0),false,0,0,move&&!drag&&!turn&&phase<1?'hug':'',phase,0,ids.join(' '),false);
+    draw(t,'idle',0,yaw+.055-(move?.07*Math.sin(t*1.39):0),false,0,0,move&&!drag&&!turn&&phase<1?'hug':'',phase,0,ids.join(' '),false,null,false,bit.dataset.stage,bit.hasAttribute('data-lab'));
     if(move)frame=requestAnimationFrame(render);
   }
   const request=()=>{if(!frame)frame=requestAnimationFrame(render)};

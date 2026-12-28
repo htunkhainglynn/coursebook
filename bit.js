@@ -31,8 +31,14 @@ export const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
   </radialGradient></defs>
   <g class="bit-head" fill="url(#pearl)">
     <path display="none" class="outfit hoodie" fill="#7861ca" d="M65 97a65 78 0 1 1 130 0l-8 63q-57 26-114 0Z"/>
+    <g display="none" class="rank-wings" fill="var(--rim,#ffad19)">
+      <path d="M78 95 Q28 80 20 36 Q54 42 79 74 M182 95 Q232 80 240 36 Q206 42 181 74"/>
+      <path fill="#a48cff" d="M78 98 Q38 106 26 77 Q57 76 78 90 M182 98 Q222 106 234 77 Q203 76 182 90"/>
+    </g>
+    <ellipse display="none" class="rank-halo" cx="130" cy="21" rx="35" ry="8" fill="none" stroke="#ffb029" stroke-width="6"/>
     <ellipse cx="130" cy="102" rx="58" ry="66"/>
-    <rect x="79" y="56" width="102" height="67" rx="26" fill="#152445" stroke="#8194bc" stroke-width="3"/>
+    <rect x="79" y="56" width="102" height="67" rx="26" fill="#152445" stroke="var(--rim,#8194bc)" stroke-width="3"/>
+    <path display="none" class="lab-star" fill="#ffbd29" stroke="#fff4b4" d="m85 49 4 9 10 1-8 7 2 10-8-5-9 5 2-10-7-7 10-1z"/>
     <path class="eyes" d="M109 80v16m42-16v16" stroke="#60fff2" stroke-width="10" stroke-linecap="round"/>
     <path d="M124 97q6 7 12 0" stroke="#60fff2" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M130 143l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5z" fill="#ff557e"/>
@@ -540,7 +546,7 @@ class StudyBit extends HTMLElement {
       this.react(this.win.dataset.celebration,1350);
     }
   }
-  celebrate({item,course,quote,cue,routine,performed=false,reward,equip,recall,done,total,lectures,labs,next,advance,rest}){
+  celebrate({item,course,quote,cue,routine,performed=false,milestone,reward,equip,recall,done,total,lectures,labs,next,advance,rest}){
     if(this.hidden||document.hidden||this.win?.open)return;
     const origin=this.getBoundingClientRect();
     this.activity();
@@ -576,6 +582,10 @@ class StudyBit extends HTMLElement {
     const pause=/** @type {HTMLButtonElement} */(win.querySelector('.bit-rest'));
     const upcoming=win.querySelector('.bit-upcoming');
     win.querySelector('#bit-achievement').textContent=lecture?'Lecture '+item.task.split('lecture-')[1]+' complete':'Lab complete';
+    if(milestone){
+      win.dataset.grew='';
+      win.querySelector('#bit-achievement').textContent=milestone+' complete · Bit grew!';
+    }
     win.querySelector('h2').textContent=item.title;
     message.textContent='“'+quote+'”';
     const badge=win.querySelector('p.bit-reward');
@@ -937,11 +947,12 @@ class StudyBit extends HTMLElement {
     this.aimedAt=null;
     if(this.drop)return true;
     const limit=Math.min(64,Math.max(1,(document.documentElement.scrollHeight-innerHeight)*.4));
-    const away=scrollY>=(this.hasAttribute('data-side')?Math.min(24,limit):limit);
+    const hero=document.querySelector('.jhero .bit-home');
+    const away=hero?hero.getBoundingClientRect().top<(innerWidth>800?0:64):scrollY>=(this.hasAttribute('data-side')?Math.min(24,limit):limit);
     this.toggleAttribute('data-side',away);
     const slot=!away&&document.querySelector('.bit-home')?.getBoundingClientRect();
     this.atDesk=!!slot;
-    const dashboard=slot&&document.querySelector('#dashboard');
+    const dashboard=slot&&(hero||document.querySelector('#dashboard'));
     if(slot&&slot.width&&slot.top>=0&&(dashboard||slot.bottom<innerHeight&&(innerWidth>800||slot.y>=64))){
       if(this.route&&!away)this.shiftRoute(parseFloat(this.style.top)-slot.top);
       this.style.left=slot.left+'px';
@@ -959,7 +970,7 @@ class StudyBit extends HTMLElement {
     if(scrollY!==this.messageScroll)this.dismiss();
     const wasAway=this.hasAttribute('data-side');
     // Once docked we only need geometry near the return threshold.
-    if(wasAway&&scrollY>24){
+    if(wasAway&&scrollY>24&&!document.querySelector('.jhero')){
       if(this.drop)this.pinScroll=scrollY;
       return;
     }
@@ -1100,6 +1111,8 @@ class StudyBit extends HTMLElement {
     const tracking=this.moving&&!show&&!this.launch&&!this.lap&&this.gaze(now);
     const active=show||tracking||this.launch||this.lap||this.dataset.reaction;
     const interval=active?16:this.hasAttribute('data-asleep')?98:32;
+    const form=this.atDesk&&!this.win&&!this.hasAttribute('data-side')&&this.dataset.preview||this.dataset.stage||'baby';
+    if(this.dataset.form!==form)this.dataset.form=form;
     if(this.draw&&(!this.moving||!this.lastDraw||now-this.lastDraw>=interval||this.wasActive&&!active)){
       this.wasActive=!!active;
       const reaction=show?show.pose:this.hasAttribute('data-asleep')||this.win?.dataset.choice==='rest'?'nap':this.moving&&!this.launch?this.dataset.reaction:null;
@@ -1108,7 +1121,7 @@ class StudyBit extends HTMLElement {
       const compact=!this.win&&(this.launch?
         coarse.matches&&Math.max(this.origin.width,this.destination.width)<120:
         !this.atDesk||this.hasAttribute('data-side'));
-      const nextBlink=this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'),show?'encore':this.moving?this.dataset.effect:null,compact);
+      const nextBlink=this.draw(this.moving?now/1000:0,this.getAttribute('state'),bank,spin,!!(this.launch||this.lap),this.lookX,this.lookY,reaction,phase,seated,this.dataset.wear,!this.win?.open&&this.hasAttribute('data-studying'),show?'encore':this.moving?this.dataset.effect:null,compact,form,this.hasAttribute('data-lab'));
       this.lastDraw=now;
       if(nextBlink&&this.moving&&!active){
         this.blinkTimer=setTimeout(()=>this.request(),nextBlink);

@@ -421,3 +421,23 @@ study-bit[motion=full][data-effect=love] .bit-prop{top:48%;animation:bit-breathe
   study-bit[data-air] .bit-model :is(canvas,svg,i){filter:none}
   study-bit[data-air] .bit-tap:after{opacity:.25}
 }
+
+/* Scale the artwork without moving the drag target or changing the flight path. */
+study-bit .bit-model :is(canvas,svg){scale:var(--growth,1)}
+[data-lab] .lab-star{display:block}
+[data-form=byte]{--rim:#13ccb0}
+[data-form=kernel]{--rim:#6278ff}
+[data-form=super]{--rim:#f55490}
+[data-form=legend]{--rim:#ffad19}
+[data-form] .bit-head rect:first-of-type{stroke-width:6}
+[data-form=legend] .rank-halo,:is([data-form=super],[data-form=legend]) .rank-wings{display:block}
+@media(prefers-reduced-motion:no-preference){
+  study-bit[motion=full] .bit-model :is(canvas,svg){transition:scale .68s cubic-bezier(.22,1.6,.42,1)}
+  study-bit[motion=full] .bit-win[data-grew]:not([data-intro]) .bit-stage .bit-model{animation:bit-growth 1.1s both}
+  @keyframes bit-growth{
+    0%{transform:scale(.72)}
+    55%{transform:scale(1.13);filter:drop-shadow(0 0 14px #ffcb51)}
+    79%{transform:scale(.96)}
+    100%{transform:scale(1)}
+  }
+}

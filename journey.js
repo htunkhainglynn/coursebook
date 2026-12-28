@@ -1,3 +1,5 @@
+import {growth,milestones,rankOf} from './growth.js';
+import {vector} from './bit.js';
 import {activity} from './activity.js';
 import {data,events} from './store.js';
 import {user} from './cloud.js';
@@ -10,8 +12,7 @@ import {journal as j,journey,routineFor} from './journey-store.js';
 import {stages,challenges,rules,topics,dimensions,weights,passMark,opportunities,groups,gifts,moves,owner,allowed,unlockedGear,validPreset,occasions,effects} from './journey-rules.js';
 import {perform} from './performance.js';
 
-const tabs={room:'Bit’s Room',road:'Evolution Roadmap',awards:'Achievements',tests:'Level Tests',moves:'Ability Collection',gear:'Accessory Inventory',history:'Learning Memories',studio:'Celebration Studio'};
-const symbols=['✧','↗','♢','✓','✦','◇','◷','♫'];
+const pages=['room','road','tests','challenges','awards','history','gear','studio','moves'];
 const rule=id=>rules.find(r=>r.id===id);
 const reward=r=>[...r.moves.map(id=>moves[id]),gifts.find(g=>g.id===r.gift)?.wear].filter(Boolean).join(' · ');
 const date=ms=>new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -138,10 +139,58 @@ function studio(draft,earned,bit){
   ${j.presets.map(p=>`<article class="jrow"><div><b>${h(p.name)}</b><p>${p.steps.map(k=>moves[k]).join(' → ')}</p></div><div class="jtools">${btn('play','Play',p.id,false,!bit.moving)}${btn('copy','Copy',p.id)}${btn('remove','Delete',p.id)}</div></article>`).join('')||'<p>Save a routine to assign it to an event.</p>'}
   ${j.presets.length?`<h3>Play automatically</h3><p>Changes save immediately. When events overlap, course completion, achievements and daily goals take priority over individual lessons.</p><div class="jcards">${Object.entries(occasions).map(([k,label])=>`<label>${label}<select data-event="${k}">${options([['',k==='default'?'Original celebrations':'Use default'],...j.presets.map(p=>[p.id,p.name])],j.bindings[k])}</select></label>`).join('')}</div>`:''}`;
 }
+const rankIcons={
+  baby:'M4 5h5v2h2v2h2V7h2V5h5v2h2v7h-2v2h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-2H2V7h2Z',
+  byte:'M13 1h6l-5 9h7L8 23l3-10H4Z',
+  kernel:'M9 1h2v3h2V1h2v3h4v4h4v2h-4v4h4v2h-4v4h-4v3h-2v-3h-2v3H9v-3H5v-4H1v-2h4v-4H1V8h4V4h4ZM8 8v8h8V8Z',
+  super:'M1 4q8 1 10 8v7L5 16l3-1-5-3 3-1-5-3ZM23 4q-8 1-10 8v7l6-3-3-1 5-3-3-1 5-3Z',
+  legend:'M1 5l6 5 5-8 5 8 6-5-3 12H4Zm3 14h16v3H4Z'
+};
+const rankLabel={baby:'Baby',byte:'Byte',kernel:'Kernel',super:'Superuser',legend:'Legendary'};
+const rankIcon=id=>`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${rankIcons[id]}"/></svg>`;
+function home(current,shown,stats,entries,awards,bit){
+  const next=stages[stages.indexOf(current)+1],preview=current!==shown;
+  const {count,lab,size}=growth(awards,j.wins);
+  const eligible=entries.find(e=>e.id===next?.id)?.eligible;
+  const active=j.active,goal=preview?shown:next;
+  const unlocked=shown.id==='baby'||!!j.wins[shown.id];
+  const meter=goal?.hours&&!j.wins[goal.id]?`<div class="jmeter"><b>${preview?goal.count+' topic'+(goal.count===1?'':'s')+' + test':'Next · '+goal.name}</b><small>${minutes(stats.totalMs)} / ${goal.hours}h</small></div>
+    <progress aria-label="Study hours for ${goal.name}" value="${Math.min(goal.hours,stats.totalMs/3600000)}" max="${goal.hours}"></progress>`:'';
+  const growthLabel=lab?'First lab complete · Gold star earned':'Your first lab gives Bit a gold star';
+  return `<section class="jhero" data-rank="${shown.id}">
+    <div aria-live="polite" class="jname"><h1 class="kicker">${preview?(unlocked?'Past rank':'Rank preview'):'Bit’s Journey'}</h1>
+    <h2>${shown.name}</h2></div>
+    <div class="jsky">${bit.hidden?`<div class="jstill" data-form="${shown.id}" ${lab?'data-lab':''} style="--growth:${size}">${vector}</div>`:'<div class="bit-home"></div>'}</div>
+    <div class="jranks" role="group" aria-label="Preview ranks">
+      ${stages.map(r=>`<button data-do="rank" data-id="${r.id}" aria-pressed="${shown===r}" aria-label="${r===current?'Current rank · ':'Preview '}${r.name}" ${r===current?'aria-current="step"':''}>
+        <span>${rankIcon(r.id)}</span>${rankLabel[r.id]}</button>`).join('')}
+    </div>
+    <div class="jnext">${meter}
+    ${preview?`<p>${shown.hours?reward(shown):'Your starting form'}</p>
+      <div class="jtools">${btn('rank','Back to '+current.name,current.id)}${shown.moves.length&&bit.moving?btn('rankShow','Preview moves',shown.id,true):''}</div>`:
+    `<p>${active?'Your '+rule(active.rule).name+' test is in progress.':eligible?'Pass the '+next.name+' test to evolve.':next?'Study '+next.hours+' hours, cover '+next.count+' topic'+(next.count===1?'':'s')+' and pass the test.':'You’ve reached the highest rank.'}</p>
+    <div class="jtools">${active?btn('resume','Resume test','',true):''}<a class="${active?'jb':'action'}" href="#tests">${eligible&&!active?next.name+' test':'Level tests'}</a><a class="jb" href="#gear">Customize Bit</a></div>`}
+    </div>
+    <a class="jbig" href="#awards"><span aria-hidden="true">★</span><span><b>${count?count+' big achievement'+(count===1?'':'s'):'Big achievements'}</b><small>${growthLabel}</small></span><span aria-hidden="true">›</span></a>
+  </section>`;
+}
+function milestonesPage(awards){
+  const {count}=growth(awards,j.wins);
+  return `<h2>Big achievements</h2><p>Bit grows a little with each milestone and mastery challenge. Your first lab also adds a gold star to Bit’s visor.</p>
+    <div class="jtools"><a class="jb" href="#history">Learning memories</a><a class="jb" href="#challenges">Mastery challenges</a></div>
+    <h3 class="jgroup">${count} of ${Object.keys(milestones).length+challenges.length} earned</h3>
+    ${Object.entries(milestones).map(([id,title])=>{
+      const a=awards.find(item=>item.id===id);
+      return `<div class="jrow jbadge">${svgFor(id)}<div><b>${title}</b><small>${a.description} · ${a.wear}</small></div>${tag(a.earned?'✓ Earned':a.progress,a.earned)}</div>`;
+    }).join('')}
+    ${challenges.map(r=>`<div class="jrow"><b>${r.name}</b>${j.wins[r.id]?tag('✓ Earned',true):'<a class="jb" href="#challenges">View test</a>'}</div>`).join('')}
+    <div class="jtools">${btn('wardrobe','All achievements & rewards')}</div>`;
+}
 export async function room(root,bit,awards,wear){
   const initial=()=>({steps:['lecture','moonwalk','flip','dance','burst'],wear:[],effect:'Pixels',name:''});
   let draft=initial(),attempt,mode='',busy=false,loaded=!user;
-  const tab=()=>Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'room';
+  let preview='';
+  const tab=()=>pages.includes(location.hash.slice(1))?location.hash.slice(1):'room';
   const earned=()=>awards.filter(a=>a.earned).map(a=>a.id);
   const preset=id=>j.presets.find(p=>p.id===id);
   const message=(s,error=false)=>{
@@ -151,10 +200,9 @@ export async function room(root,bit,awards,wear){
   };
   function page(){
     const stats=activity(data),entries=opportunities(j,stats,data.completions);
-    const current=stages.filter(r=>r.id==='baby'||j.wins[r.id]).at(-1);
+    const current=rankOf(j.wins);
     const next=stages[stages.indexOf(current)+1];
     const card=r=>requirements(r,entries.find(e=>e.id===r.id));
-    const history=j.attempts.filter(a=>a.passed).map(a=>btn('review',rule(a.rule).name+' · '+a.score+'%',a.id)).join('');
     if(mode==='review')return review(attempt);
     if(mode==='exam'&&j.active)return assessment(j.active);
     if(mode==='ceremony'){
@@ -171,27 +219,20 @@ export async function room(root,bit,awards,wear){
       <div class="jtools">${btn('review','Review answers',a.id,true)}${btn('go','Record a memory','history')}</div></section>`;
     }
     switch(tab()){
-      case 'room':return `<section class="jhero"><div><p class="kicker">Stage ${stages.indexOf(current)+1} of 5</p><h2>${current.name}</h2>
-        <p>${minutes(stats.totalMs)} studied · ${stats.completed.lecture} lecture${stats.completed.lecture===1?'':'s'} · ${stats.completed.labs} lab${stats.completed.labs===1?'':'s'}</p>
-        ${next?`<div class="jmeter"><b>Next · ${next.name}</b><small>${Math.min(next.hours,Math.floor(stats.totalMs/360000)/10)} / ${next.hours} h</small></div><progress aria-label="Study hours for ${next.name}" max="${next.hours}" value="${Math.min(next.hours,stats.totalMs/3600000)}"></progress>
-        <p>${entries.find(e=>e.id===next.id).eligible?'Your '+next.name+' test is available.':'Hours and completed topics qualify you for the test. Pass it to evolve.'}</p>`:'<p>All four evolution tests passed.</p>'}
-        <div class="jtools">${j.active?btn('resume','Resume test','',true):btn('go','View level tests','tests',true)}${btn('go','Roadmap','road')}</div></div>
-        <div class="jsky"><div class="bit-home"></div></div></section>
-        <h3 class="jgroup">Explore your journey</h3>
-        <div class="jgrid">${Object.entries(tabs).slice(1).map(([key,label],i)=>`<a href="#${key}"><span>${symbols[i+1]}</span><div><b>${label}</b><small>${[stages.indexOf(current)+1+' of 5 stages','Milestones '+earned().length+' · Mastery '+challenges.filter(r=>j.wins[r.id]).length,'Attempts · '+j.attempts.length,Object.keys(moves).filter(id=>allowed(j,id)).length+' moves available',unlockedGear(j,earned()).length+' items available','Reflections · '+j.notes.length,'Saved routines · '+j.presets.length][i]}</small></div></a>`).join('')}</div>
-        ${j.favorites.length?'<h3>Favorites</h3><div class="jtools">'+j.favorites.map(id=>btn('preview',moves[id],id,false,!bit.moving)).join('')+'</div>':''}`;
-      case 'road':return `<h2>Evolution Roadmap</h2><p>Each stage builds on the last. Hours open a test once you’ve covered enough topics.</p>
-        <div class="jrow"><h3>Baby Bit ${tag('Starting stage',true)}</h3></div>${stages.slice(1).map(card).join('')}${coverage(entries)}
-        <div class="jtools">${btn('go','Evolution history','history')}</div>`;
-      case 'awards':return `<h2>Achievements</h2><p>Mastery challenges add new rewards to your original milestone collection.</p>${challenges.map(card).join('')}
-        <h3 class="jgroup">Activity milestones · ${earned().length} / ${awards.length}</h3>${btn('wardrobe','Browse all milestones & rewards')}
-        ${awards.map(a=>`<div class="jrow"><div><b>${a.name}</b><p>${a.description} · ${a.wear}</p></div>${tag(a.earned?'Earned':a.progress,a.earned)}</div>`).join('')}`;
+      case 'room':return home(current,stages.find(r=>r.id===preview)||current,stats,entries,awards,bit);
+      case 'awards':return milestonesPage(awards);
+      case 'challenges':return `<h2>Mastery challenges</h2>${challenges.map(card).join('')}${coverage(entries)}`;
+      case 'road':
       case 'tests':return `<h2>Level Tests</h2><p>Earn ${passMark}% overall, at least 60% in each topic and full marks on essential traces. Retake anytime. Self-review notes don’t affect your score.</p>
-        ${j.active?'<div class="jtools">'+btn('resume','Resume '+rule(j.active.rule).name,'',true)+'</div>':''}
-        ${coverage(entries)}${rules.map(card).join('')}${history?'<h3>Passed tests</h3><div class="jtools">'+history+'</div>':''}`;
+        ${j.active&&j.active.rule!==next?.id?'<div class="jtools">'+btn('resume','Resume '+rule(j.active.rule).name,'',true)+'</div>':''}
+        ${next?card(next):'<h3>All ranks earned</h3>'}
+        <details ${tab()==='road'?'open':''}><summary>Other ranks & past results</summary>${stages.slice(1).filter(r=>r!==next).map(card).join('')}</details>
+        ${coverage(entries)}<div class="jtools"><a class="jb" href="#challenges">Mastery challenges</a></div>`;
       case 'moves':return collection(bit);
-      case 'gear':return `<h2>Accessory Inventory</h2><p>Evolution pieces take priority over the same slot in your everyday outfit. Remove a piece to restore that slot.</p>
-        <div class="jtools">${btn('wardrobe','Open original wardrobe · 360° fitting','',true,!user)}</div>
+      case 'gear':return `<h2>Customize Bit</h2>
+        <div class="jtools">${btn('wardrobe','Wardrobe','',true,!user)}<a class="jb" href="#moves">Moves</a><a class="jb" href="#studio">Celebration Studio</a></div>
+        ${j.favorites.length?'<h3>Favorites</h3><div class="jtools">'+j.favorites.map(id=>btn('preview',moves[id],id,false,!bit.moving)).join('')+'</div>':''}
+        <h3>Rank accessories</h3><p>Evolution pieces take priority over the same slot in your everyday outfit. Remove a piece to restore that slot.</p>
         <div class="jcards">${gifts.map(g=>`<article>${svgFor(g.id)}<b>${g.wear}</b><small>${owner(g.id).name} · ${j.wins[owner(g.id).id]?date(j.wins[owner(g.id).id].at):'Locked'}</small>${btn('equip',j.equipped.includes(g.id)?'Remove':'Wear',g.id,false,!j.wins[owner(g.id).id])}</article>`).join('')}</div>
         <h3>Milestone accessories</h3><div class="jcards">${awards.map(a=>`<article>${svgFor(a.id)}<b>${a.wear}</b><small>${a.name} · ${a.earned?'Earned':'Locked'}</small></article>`).join('')}</div>`;
       case 'history':return timeline(stats,awards);
@@ -199,12 +240,16 @@ export async function room(root,bit,awards,wear){
     }
   }
   function render(top=false){
-    root.innerHTML=`<header class="jhead"><h1>Bit’s Journey</h1>${user?btn('refresh','Sync journey'):`<a class="jb" href="${sitePath('/account/')}">Sign in</a>`}</header>
-      <nav aria-label="Bit sections">${Object.entries(tabs).map(([key,name])=>`<a href="#${key}" ${tab()===key?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
+    const main=tab()==='room'&&!mode;
+    const parent=['moves','studio'].includes(tab())?'gear':['history','challenges'].includes(tab())?'awards':'room';
+    const back=parent==='gear'?'Customize Bit':parent==='awards'?'Big achievements':'Bit’s Journey';
+    if(!main||rankOf(j.wins).id===preview)preview='';
+    if(preview)bit.dataset.preview=preview;
+    else delete bit.dataset.preview;
+    root.innerHTML=`${main?'':'<nav><a href="#'+parent+'">← '+back+'</a></nav>'}
       <div id="jmessage" role="status"></div>
-      ${!user?'<p class="jnotice">Preview Bit’s moves and build a practice routine. Sign in to save, take tests and sync your journey.</p>':''}
-      ${!bit.moving?'<p>Animated previews need Bit in Animated mode and motion enabled on your device.</p>':''}
-      ${loaded?page():'<p data-loading>Opening your private journey…</p>'}`;
+      ${loaded?page():'<p data-loading>Opening your private journey…</p>'}
+      ${!user?'<p class="jguest"><a href="'+sitePath('/account/')+'">Sign in</a> to save progress and take tests.</p>':!loaded?btn('refresh','Retry'):''}`;
     if(top)window.scrollTo(0,0);
     bit.position();bit.request();
   }
@@ -213,7 +258,7 @@ export async function room(root,bit,awards,wear){
     if(tab()===key)render(true);
     else location.hash=key;
   }
-  addEventListener('hashchange',()=>{mode='';render(true)});
+  addEventListener('hashchange',()=>{mode='';if(tab()==='room'&&bit.drop)bit.restorePin(null);render(true)});
   function ceremony(a){
     mode='ceremony';attempt=a;render(true);
     const win=j.wins[a.rule];
@@ -221,7 +266,7 @@ export async function room(root,bit,awards,wear){
     const outfit=win.gift?[win.gift]:[];
     const plan=custom?{...custom,steps:['transform',...custom.steps]}:
       {steps:['transform',...win.moves],effect:'Aurora',wear:outfit};
-    perform(bit,plan,rule(a.rule).name+' · '+a.score+'%',()=>bit.react('lecture'));
+    perform(bit,{...plan,from:win.from||bit.dataset.stage,rank:win.from?a.rule:bit.dataset.stage},rule(a.rule).name+' · '+a.score+'%',()=>bit.react('lecture'));
   }
   async function execute(job){
     if(busy)return;
@@ -305,6 +350,20 @@ export async function room(root,bit,awards,wear){
     execute(async()=>{
       switch(action){
         case 'refresh':if(mode!=='exam'){await refresh();message('Journey refreshed.')}else message('Save your attempt before refreshing.');return;
+        case 'rank':{
+          preview=id;
+          if(bit.hasAttribute('data-side'))window.scrollTo(0,0);
+          if(bit.drop)bit.restorePin(null);
+          render();
+          root.querySelector('[data-do=rank][data-id="'+id+'"]').focus({preventScroll:true});
+          bit.react('bounce',740,true);
+          return;
+        }
+        case 'rankShow':{
+          const rank=stages.find(r=>r.id===id);
+          perform(bit,{steps:rank.moves,wear:[rank.gift],rank:id,effect:'Aurora'},rank.name+' · Preview');
+          return;
+        }
         case 'go':go(id);return;
         case 'wardrobe':wardrobe(awards,bit,wear);return;
         case 'start':await journey('start',{id});mode='exam';render(true);return;
@@ -330,7 +389,7 @@ export async function room(root,bit,awards,wear){
       render();
     });
   };
-  events.addEventListener('change',()=>{if(loaded&&!busy&&!mode&&['gear','awards','room','road','tests'].includes(tab()))render()});
+  events.addEventListener('change',()=>{if(loaded&&!busy&&!mode&&['gear','awards','room','road','tests','challenges'].includes(tab()))render()});
   addEventListener('focus',()=>{if(!mode&&tab()!=='history'&&tab()!=='studio')execute(refresh)});
   render();
   await execute(refresh);

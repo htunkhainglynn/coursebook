@@ -2,7 +2,7 @@ import './app.js';
 import {withGifts,playEvent,routineFor,journal} from './journey-store.js';
 import {perform} from './performance.js';
 import './bit.js';
-import {stages} from './journey-rules.js';
+import {rankOf,growth,milestones} from './growth.js';
 import {themes} from './scenery.js';
 import { activity,dayInfo,localTime,nextStudy,completionSummary } from './activity.js';
 import { events,data,backup,restore,write,read,put,localKey } from './store.js';
@@ -63,7 +63,12 @@ function available(ids){
 function dress(){
   const saved=data.outfit.main;
   const ids=saved?.ids||[read(oldWear)];
-  bit.dataset.stage=stages.filter(s=>journal.wins[s.id]).at(-1)?.id||'baby';
+  const {lab,size,count}=growth(awards,journal.wins);
+  bit.dataset.stage=rankOf(journal.wins).id;
+  bit.dataset.growth=String(count);
+  bit.toggleAttribute('data-lab',lab);
+  bit.style.setProperty('--growth',String(size));
+  bit.request();
   bit.dress(withGifts(available(ids)));
 }
 addEventListener('bit-outfit',dress);
@@ -102,7 +107,7 @@ events.addEventListener('timer-cue',e=>{
   bit.speak(cue==='save'&&(flash==='weekly'||flash==='daily')?'goal':cue);
 });
 const placement=localKey('bit-position');
-const restoreBit=()=>bit.restorePin(read(placement));
+const restoreBit=()=>bit.restorePin($('#journey')?null:read(placement));
 bit.addEventListener('bit-placement',e=>put(placement,e.detail));
 addEventListener('pageshow',e=>{if(e.persisted){restoreBit();restoreMute()}});
 addEventListener('storage',e=>{if(e.key===placement)restoreBit()});
@@ -152,8 +157,9 @@ events.addEventListener('local-change',()=>{
       else if(daily)playEvent(bit,'daily',awards);
     }
     if(!fresh.length||bit.hidden||bit.win?.open||document.hidden||$('dialog[open]'))return;
+    const big=fresh.find(a=>milestones[a.id]);
     bit.react('lecture',2200);
-    bit.say(fresh[0].name+' · '+fresh[0].description+'. You earned '+fresh[0].wear+'!',{
+    bit.say(big?milestones[big.id]+'! I grew a little. You earned '+big.wear+'!':fresh[0].name+' · '+fresh[0].description+'. You earned '+fresh[0].wear+'!',{
       label:'See rewards',run:()=>wardrobe(awards,bit,wear),timeout:11000
     });
   });
@@ -198,7 +204,8 @@ function drawCelebration(name,choices){
   put(key,[next,...pool.filter(id=>id!==next)].join('|'));
   return next;
 }
-function cheer(item,performed=false){
+function cheer(item,earnedNow,performed=false){
+  const milestone=earnedNow.find(a=>milestones[a.id]);
   const lines=cheers[item.kind];
   const cue=drawCelebration('voice-'+item.kind,lines.map(([id])=>id));
   const [,quote]=lines.find(([id])=>id===cue);
@@ -212,7 +219,8 @@ function cheer(item,performed=false){
   const summary=completionSummary(item,tasks,data.completions,stats.days[stats.today]?.completions||[]);
   bit.celebrate({
     item,course:names[item.course],cue,quote,routine,performed,...summary,
-    reward:unlocked.map(a=>a.name+' · '+a.wear).join(' + '),
+    milestone:milestones[milestone?.id],
+    reward:earnedNow.map(a=>a.name+' · '+a.wear).join(' + '),
     equip:()=>wardrobe(awards,bit,wear),
     recall:()=>quickRecall(item),
     advance:()=>location.assign(sitePath(summary.next?.url||'/dashboard/')),
@@ -234,8 +242,9 @@ events.addEventListener('finish',e=>{
   const result=t.kind==='lecture'||t.kind==='labs';
   const kind=t.kind==='papers'?'readings':t.kind;
   const preset=routineFor([complete&&'course',unlocked.length&&'award',newDaily&&'daily',kind,'default'].filter(Boolean),awards);
-  if(preset&&bit.moving)perform(bit,preset,preset.name,()=>{if(result)cheer(t,true)});
-  else if(result)cheer(t);
+  const earnedNow=unlocked;
+  if(preset&&bit.moving)perform(bit,preset,preset.name,()=>{if(result)cheer(t,earnedNow,true)});
+  else if(result)cheer(t,earnedNow);
 });
 function videoNote(st){
   const note=$('#video-note');

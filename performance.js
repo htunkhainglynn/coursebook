@@ -94,7 +94,7 @@ export function perform(bit,preset,title,after=()=>{}){
     ctx.globalAlpha=move==='rebuild'?Math.min(1,t*2):1;
     if(draw){
       const changing=move==='transform';
-      draw(now/1000,'idle',0,changing?tau*t*t*(3-2*t):0,false,0,0,changing?'heart':poses[move]||move,t,0,changing&&t<.5?'':preset.wear.join(' '),false,'encore');
+      draw(now/1000,'idle',0,changing?tau*t*t*(3-2*t):0,false,0,0,changing?'heart':poses[move]||move,t,0,changing&&t<.5?'':preset.wear.join(' '),false,'encore',false,changing&&t<.5?preset.from:preset.rank||bit.dataset.stage,bit.hasAttribute('data-lab'));
     }
     const source=draw?canvas:fallback;
     if(source){
