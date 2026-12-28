@@ -6,17 +6,13 @@ import { readyVideo,stopVideo,videoState } from './video.js';
   const youtube = original.src;
   const help = /** @type {HTMLDetailsElement} */ (document.getElementById('playback-help'));
   const status = document.getElementById('player-status');
-  const alternate = /** @type {HTMLButtonElement} */ (document.querySelector('[data-panopto]'));
-  const mode = document.getElementById('youtube-mode');
   const retry = document.getElementById('retry');
-  let standard = true;
-  let cmu = false;
   let frame = original;
   let player;
-  events.addEventListener('rest',()=>{if(!cmu)player?.pauseVideo?.()});
+  events.addEventListener('rest',()=>{player?.pauseVideo?.()});
 
   function watchErrors() {
-    if (cmu || !window['YT']?.Player || player) return;
+    if (!window['YT']?.Player || player) return;
     const current = frame;
     player = new window['YT'].Player(current, {events: {
       onReady(event) { if(current===frame)readyVideo(event.target); },
@@ -35,44 +31,23 @@ import { readyVideo,stopVideo,videoState } from './video.js';
     }});
   }
 
-  function reload(focus = true) {
+  retry.onclick = () => {
     stopVideo();
     const next = /** @type {HTMLIFrameElement} */ (original.cloneNode(false));
     next.removeAttribute('id');
     const src = new URL(youtube);
-    src.hostname = standard ? 'www.youtube.com' : 'www.youtube-nocookie.com';
     src.searchParams.set('origin', location.origin);
-    next.src = cmu ? alternate.dataset.panopto : src.href;
-    next.title = container.dataset.title + (cmu ? ' on CMU Panopto' : ' on YouTube');
+    next.src = src.href;
     frame = next;
     player?.destroy();
     player = null;
     container.replaceChildren(frame);
     status.textContent = '';
     help.open = false;
-    mode.textContent = standard ? 'Use privacy-enhanced YouTube' : 'Use standard YouTube';
-    mode.hidden = cmu;
-    if (alternate) alternate.textContent = cmu ? 'Use YouTube player' : 'Use CMU player';
     watchErrors();
-    if (focus) {
-      frame.focus({preventScroll:true});
-      container.scrollIntoView({block:'nearest'});
-    }
-  }
-
-  if (alternate) {
-    alternate.hidden = false;
-    const preference = 'segfault:cmu:' + document.body.dataset.course;
-    try { cmu = sessionStorage.getItem(preference) === '1'; } catch { /* Storage is optional. */ }
-    if (cmu) reload(false);
-    alternate.onclick = () => {
-      cmu = !cmu;
-      try { sessionStorage.setItem(preference,cmu?'1':'0'); } catch { /* Keep the switch usable. */ }
-      reload();
-    };
-  }
-  mode.onclick = () => { standard = !standard; reload(); };
-  retry.onclick = () => reload();
+    frame.focus({preventScroll:true});
+    container.scrollIntoView({block:'nearest'});
+  };
   retry.parentElement.hidden = false;
   window['onYouTubeIframeAPIReady'] = watchErrors;
   watchErrors();

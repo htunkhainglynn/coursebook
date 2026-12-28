@@ -284,3 +284,39 @@ study-bit[data-wear~=phones] .phones{stroke:#e89516}
   study-bit[motion=full][data-reaction=peek] .eyes{transform-box:fill-box;transform-origin:center;animation:bit-blink 1.35s ease-in-out 2}
   study-bit[motion=full][data-reaction=juggle] .bit-model:not(.has-model) i:nth-of-type(3n){animation:bit-hop .65s ease-in-out var(--stagger) infinite;border-radius:50%;clip-path:none}
 }
+
+/* Only the button falls. Its dock, saved position and study controls stay put. */
+@keyframes bit-tumble{
+  0%,24%{transform:translateY(0);animation-timing-function:ease-in}
+  42%,56%,68%{transform:translateY(var(--floor));animation-timing-function:ease-out}
+  48%{transform:translateY(calc(var(--floor) - 12%));animation-timing-function:ease-in}
+  84%{transform:translateY(-5%);animation-timing-function:ease-in-out}
+  100%{transform:translateY(0)}
+}
+@keyframes bit-stumble{
+  6%,18%{rotate:17deg}12%,24%{rotate:-17deg}
+  42%,66%{rotate:74deg}83%{rotate:-9deg}
+}
+@keyframes bit-stars{
+  from{transform:translate(-50%,-50%) rotate(0deg) translateX(240%)}
+  to{transform:translate(-50%,-50%) rotate(360deg) translateX(240%)}
+}
+@keyframes bit-dab{
+  19%{transform:translateY(-14%)}38%{transform:translateY(3%)}
+  45%,80%{transform:rotate(-24deg) scale(.9)}
+}
+@keyframes bit-cover{45%,80%{transform:translate(56px,-38px) rotate(78deg) scaleY(1.5)}}
+@keyframes bit-reach{45%,80%{transform:translate(25px,-40px) rotate(78deg) scaleY(1.5)}}
+@media(prefers-reduced-motion:no-preference){
+  study-bit[motion=full][data-reaction=tumble]{pointer-events:none}
+  study-bit[motion=full][data-reaction=tumble] .bit-tap{animation:bit-tumble 3.5s both}
+  study-bit[motion=full][data-reaction=tumble] .bit-model svg{animation:bit-stumble 3.5s both}
+  study-bit[motion=full]:is([data-reaction=tumble],[data-reaction=dizzy]) .bit-model i:nth-of-type(5n){
+    left:50%!important;top:13%!important;animation:bit-stars 1.2s linear infinite
+  }
+  study-bit[motion=full]:is([data-reaction=tumble],[data-reaction=dizzy]) .bit-model i:nth-of-type(5){animation-delay:-.4s;background:#ffb124}
+  study-bit[motion=full]:is([data-reaction=tumble],[data-reaction=dizzy]) .bit-model i:nth-of-type(10){animation-delay:-.8s;background:#865bff}
+  study-bit[motion=full][data-reaction=dab] .bit-model svg{animation:bit-dab 2.6s both}
+  study-bit[motion=full][data-reaction=dab] :where(#hand,.other-hand){transform-box:fill-box;transform-origin:center;animation:bit-cover 2.6s both}
+  study-bit[motion=full][data-reaction=dab] .other-hand{animation-name:bit-reach}
+}

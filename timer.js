@@ -172,7 +172,7 @@ export function renderTimer(){
     <div class="tools"><button class="plain" data-pause>${t.started?'Pause':'Resume'}</button><button class="action" data-finish>Finish</button><button class="plain" data-discard>Discard</button></div>
     <p class="timer-tip">Finish to save. Time continues in other apps.</p>`:
     `<div class="tools"><button type="button" class="plain" data-start>${target?.kind==='lecture'?'Manual timer':'Start timer'}</button><button class="plain" data-log>Add session</button>${target?.kind==='lecture'?'<button class="plain" data-plan>Plan lecture</button>':''}</div>
-    <p class="timer-tip" id="video-note">${target?.kind==='lecture'?'YouTube time is recorded during playback when available. Use a manual timer for CMU or external viewing.':'Time a study session here or choose an item below.'}</p>`;
+    <p class="timer-tip" id="video-note">${target?.kind==='lecture'?'YouTube time is recorded during playback when available. Use a manual timer when watching outside this page.':'Time a study session here or choose an item below.'}</p>`;
   location.innerHTML=`<div class="study-timer"><div>${controls}</div></div>`;
   if(t){
     $('[data-pause]',location).onclick=()=>toggleTimer();

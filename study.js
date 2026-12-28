@@ -194,14 +194,14 @@ function videoNote(st){
   const note=$('#video-note');
   if(!note||!target)return;
   const saved=data.positions[target.task];
-  const info={lecture:'Tracking elapsed viewing time.',other:'Another study timer or player is active. No extra time is counted.',buffering:'Buffering · Tracking paused.',ready:'Ready to track playback.',paused:'Tracking paused. Use the manual timer for CMU or external viewing.'};
+  const info={playing:'Playing on YouTube.',lecture:'Tracking elapsed viewing time.',other:'Another study timer or player is active. No extra time is counted.',buffering:'Buffering · Tracking paused.',ready:'Ready to track playback.',paused:'Tracking paused. Use the manual timer when watching outside this page.'};
   const covered=saved?.coverage?.reduce((v,[a,b])=>v+b-a,0)||0;
-  note.textContent=(info[st]||'Use the manual timer for CMU or external viewing.')+(saved?(' Last position '+clock(saved.position*1000)+' · '+clock(covered*1000)+' covered of '+clock(saved.duration*1000)+'.'):'');
+  note.textContent=(info[st]||'Use the manual timer when watching outside this page.')+(saved?(' Last position '+clock(saved.position*1000)+' · '+clock(covered*1000)+' covered of '+clock(saved.duration*1000)+'.'):'');
 }
 events.addEventListener('video',e=>{
   const st=/** @type {CustomEvent} */(e).detail;
   playing=st==='lecture';
-  bit.playingVideo=playing||st==='other'||st==='buffering';
+  bit.playingVideo=playing||st==='playing'||st==='other'||st==='buffering';
   if(bit.playingVideo)bit.stopSpeech();
   bits();videoNote(st);
 });

@@ -64,8 +64,9 @@ export function readyVideo(player){
 }
 export function videoState(player,state){
   youtube=player;
-  if(guest)return;
-  if(state===1){clearInterval(interval);sample();interval=setInterval(sample,1000)}
+  // Guests have no study history, but Bit should still go quiet during playback.
+  if(guest){announce(state===1?'playing':state===3?'buffering':'paused');return}
+  if(state===1){announce('playing');clearInterval(interval);sample();interval=setInterval(sample,1000)}
   else if(state!==3){stopVideo()}
   else{clearInterval(interval);previous=null;if(session)store();announce('buffering')}
 }
