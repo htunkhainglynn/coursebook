@@ -28,13 +28,12 @@ const options=(rows,selected)=>rows.map(([key,label])=>`<option value="${h(key)}
 const rubric=['Mechanism · Which step produces the result, and why?', 'Edge case · Give one input or schedule that breaks a naive solution and its expected outcome.', 'Design · Compare your approach with an alternative and explain a cost.'];
 const skillNames=skills=>skills.map(k=>topics[k][0]).join(' · ');
 const status=(r,e)=>j.wins[r.id]?'Reward unlocked':j.active?.rule===r.id?'In progress':!e.eligible?'Locked':j.attempts.some(a=>a.rule===r.id)?'Review & retry':'Eligible';
-function requirements(r,e,step){
+function requirements(r,e){
   const won=j.wins[r.id],active=j.active?.rule===r.id;
   const previous=j.attempts.filter(a=>a.rule===r.id).at(-1);
   const check=e.checks.map(c=>`<span>${c.value>=c.goal?'✓':'○'} ${c.label} · ${Math.min(c.value,c.goal)} / ${c.goal}</span>`).join('');
   return `<article class="jrow"><div><h3>${r.name} ${tag(status(r,e),!!won||e.eligible)}</h3>
     ${won?`<p>Passed · ${date(won.at)} · ${skillNames(won.skills)}</p>`:`<div class="jchecks">${check}</div>`}
-    ${step?.item?`<p>Study next · <a href="${h(sitePath(step.item.url))}">${h(step.context)} · ${h(step.item.title)}</a><br>${step.instruction} ${step.hours}</p>`:''}
     <p>Reward · ${reward(r)}</p>
     ${!won&&r.count?`<small>Demonstrate ${r.count} topic${r.count>1?'s':''} from your completed work, including a correct trace in each.</small>`:''}
     ${e.missing.length&&!won?`<details><summary>Remaining course work</summary>${links(e.missing)}</details>`:''}
@@ -44,10 +43,10 @@ function requirements(r,e,step){
       ${won?btn('replay','Replay',won.attempt):active?btn('resume','Resume','',true):e.eligible?btn('start',previous?'Retake':'Start test',r.id,true,!user||!!j.active):''}
     </div></article>`;
 }
-function coverage(entries){
+function coverage(entries,level=false){
   const list=entries[0].covered;
-  return `<details class="sources"><summary>Material covered by Level Tests · ${list.length} of ${Object.keys(topics).length} topics studied</summary>
-  <p>Complete any one of the linked items in a row to make that topic available. Tests only draw from checked items.</p>
+  return `<details class="sources" data-group="topics"><summary>${level?'Which activities count toward a topic?':`Material covered by Level Tests · ${list.length} of ${Object.keys(topics).length} studied`}</summary>
+  <p>Complete any one item under a topic to earn credit. Checked topics carry over to future ranks.</p>
   ${Object.entries(topics).map(([k,[name,...ids]])=>`<p><b>${list.includes(k)?'✓ ':''}${name}</b><br>${links(ids)}</p>`).join('')}</details>`;
 }
 function assessment(a){
@@ -154,16 +153,22 @@ function studio(draft,earned,bit){
 const inspect=(id,title)=>`<button type="button" class="jb" data-reward="${id}" aria-label="Preview ${h(title)} in 360 degrees">360°</button>`;
 const rankLabel={baby:'Baby',byte:'Byte',kernel:'Kernel',super:'Superuser',legend:'Legendary'};
 function studyStep(rank,entry,stats){
-  const preferred=nextStudy(data,stats.plans,tasks);
-  const {item,topic,minutesLeft,review}=rankStudy(rank,entry,stats.totalMs,preferred,tasks);
+  const item=nextStudy(data,stats.plans,tasks);
+  const {topic,minutesLeft,topicsLeft}=rankStudy(rank,entry,stats.totalMs,item);
   const number=item?.task?.split(':lecture-')[1];
   const kind=number?'lecture':({labs:'lab',readings:'reading',papers:'paper',assignments:'assignment'})[item?.kind]||'activity';
   const context=[names[item?.course],number?'Lecture '+number:''].filter(Boolean).join(' · ');
   const time=minutesLeft%60?minutes(minutesLeft*60000):minutesLeft/60+'h';
-  const instruction=topic?`Mark complete for “${h(topic)}”.`:'Topics complete.';
+  const instruction=topic?`Mark this ${kind} complete to earn credit for “${h(topic)}”.`:!topicsLeft?'All required topics covered.':
+    minutesLeft?`This ${kind} counts toward study time only.`:'See Test requirements for activities that earn topic credit.';
   const hours=minutesLeft?`Log ${time}${stats.totalMs?' more':''} on any activity.`:'Study time complete.';
-  const action=item?(review?'Review ':'Open ')+kind:'Browse courses';
-  return {item,context,instruction,hours,action};
+  const action=item?'Open '+kind:'Browse courses';
+  return {item,context,instruction,hours,action,topic,topicsLeft,minutesLeft};
+}
+function startRank(next){
+  const retry=j.attempts.some(a=>a.rule===next.id);
+  return user?btn('start',(retry?'Retake ':'Start ')+next.name+' test',next.id,true):
+    `<a class="action" href="${sitePath('/account/')}">Sign in to take the test</a>`;
 }
 function rankAction(next,entry,stats){
   const details='<a class="rank-details" href="#tests">Test requirements</a>';
@@ -174,15 +179,61 @@ function rankAction(next,entry,stats){
   }
   if(!next)return '<p>You’ve reached the highest rank.</p><a class="jb" href="#tests">Review past tests</a>';
   if(entry.eligible){
-    const retry=j.attempts.some(a=>a.rule===next.id);
-    const action=user?btn('start',(retry?'Retake ':'Start ')+next.name+' test',next.id,true):
-      `<a class="action" href="${sitePath('/account/')}">Sign in to take the test</a>`;
-    return `<p>All requirements met.</p>${unlock(next)}<div class="jtools">${action}${details}</div>`;
+    return `<p>All requirements met.</p>${unlock(next)}<div class="jtools">${startRank(next)}${details}</div>`;
   }
   const {item,context,instruction,hours,action}=studyStep(next,entry,stats);
   return `${item?`<small>${h(context)}</small>`:''}
     <p>${item?`<strong>${h(item.title)}</strong><br>`:''}${instruction}<br>${hours}</p>${unlock(next)}
     <div class="jtools"><a class="action" href="${h(sitePath(item?.url||'/'))}">${action} →</a>${details}</div>`;
+}
+function testProgress(label,value,goal,amount){
+  return `<div><div class="jmeter"><span>${label}</span><span>${amount}</span></div>
+    <progress aria-label="${label}" max="${goal}" value="${Math.min(value,goal)}"></progress></div>`;
+}
+function testAction(next,entry,stats){
+  if(j.active){
+    return `<div><b>Continue your test</b><small>${skillNames(j.active.skills)}</small></div>${btn('resume','Resume test','',true)}`;
+  }
+  if(!next)return '<b>All ranks earned</b>';
+  if(entry.eligible){
+    const last=j.attempts.filter(a=>a.rule===next.id).at(-1);
+    return `<div><b>You’re ready for the ${next.name} test</b>
+      ${last?btn('review','Review last attempt · '+last.score+'%',last.id):''}</div>${startRank(next)}`;
+  }
+  const {item,context,instruction,action,topic,topicsLeft,minutesLeft}=studyStep(next,entry,stats);
+  const credit=topic?instruction:!topicsLeft?'All required topics covered. Log time on any activity.':
+    (minutesLeft?instruction+' ':'')+'Find activities for topic credit below.';
+  return `<div><span class="kicker">Study next</span>
+    <b>${item?h(item.title):'All activities complete'}</b>
+    ${context?`<small>${h(context)}</small>`:''}<p>${credit}</p></div>
+    <a class="action" href="${h(sitePath(item?.url||'/'))}">${action} →</a>`;
+}
+function levelTests(next,entries,stats,road){
+  const entry=entries.find(e=>e.id===next?.id);
+  const active=j.active&&rule(j.active.rule);
+  const rank=active||next||stages.at(-1);
+  const image=rank.hours?'rank-'+rank.id:rank.gift||rank.id;
+  const covered=next?Math.min(next.count,entry.covered.length):0;
+  return `<div class="level-tests">
+    <h2>Level tests</h2>
+    <section>
+      <div class="level-rank">${portrait(image)}
+        <div><h3>${active||next?rank.name+' test':rank.name} ${active?tag('In progress'):next?tag(status(next,entry),entry.eligible):''}</h3>
+          <p>${active||next?'Pass to unlock':'Unlocked'} · ${reward(rank)}</p></div>
+      </div>
+      ${next&&rank===next?`<div class="level-progress">
+        ${testProgress('Study time',stats.totalMs,rank.hours*3600000,minutes(stats.totalMs)+' / '+rank.hours+'h')}
+        ${testProgress('Topics',covered,rank.count,covered+' / '+rank.count)}
+      </div>`:''}
+      <div class="level-action">${testAction(next,entry,stats)}</div>
+    </section>
+    ${coverage(entries,true)}
+    <details data-group="grading"><summary>How to pass</summary>
+      <p>Score ${passMark}% overall and at least 60% on each topic. Answer every tracing question correctly. Self-review notes are ungraded. You can retake the test.</p></details>
+    <details data-group="results" ${road||!next?'open':''}><summary>Other ranks & past results</summary>
+      ${stages.slice(1).filter(r=>!next||r!==rank).map(r=>requirements(r,entries.find(e=>e.id===r.id))).join('')}</details>
+    <a class="memories" href="#challenges">Mastery challenges →</a>
+  </div>`;
 }
 function home(current,shown,stats,entries,awards,bit){
   const next=stages[stages.indexOf(current)+1],preview=current!==shown;
@@ -226,11 +277,6 @@ export async function room(root,bit,awards,wear){
     const stats=activity(data),entries=opportunities(j,stats,data.completions);
     const current=rankOf(j.wins);
     const next=stages[stages.indexOf(current)+1];
-    const card=r=>{
-      const entry=entries.find(e=>e.id===r.id);
-      const step=r===next&&!entry.eligible&&!j.active?studyStep(r,entry,stats):null;
-      return requirements(r,entry,step);
-    };
     if(mode==='review')return review(attempt);
     if(mode==='exam'&&j.active)return assessment(j.active);
     if(mode==='ceremony'){
@@ -251,13 +297,9 @@ export async function room(root,bit,awards,wear){
       case 'awards':return milestonesPage(awards,bit,j,entries);
       case 'labs':
       case 'assignments':return '<h2>'+(tab()==='labs'?'Labs & projects':'Assignments & rewards')+'</h2>'+'<button class="jb" data-unlocked-moves>Preview unlocked moves</button>'+workCollection(awards,tab());
-      case 'challenges':return `<h2>Mastery challenges</h2>${challenges.map(card).join('')}${coverage(entries)}`;
+      case 'challenges':return `<h2>Mastery challenges</h2>${challenges.map(r=>requirements(r,entries.find(e=>e.id===r.id))).join('')}${coverage(entries)}`;
       case 'road':
-      case 'tests':return `<h2>Level Tests</h2><p>Earn ${passMark}% overall, at least 60% in each topic and full marks on essential traces. Retake anytime. Self-review notes don’t affect your score.</p>
-        ${j.active&&j.active.rule!==next?.id?'<div class="jtools">'+btn('resume','Resume '+rule(j.active.rule).name,'',true)+'</div>':''}
-        ${next?card(next):'<h3>All ranks earned</h3>'}
-        <details ${tab()==='road'?'open':''}><summary>Other ranks & past results</summary>${stages.slice(1).filter(r=>r!==next).map(card).join('')}</details>
-        ${coverage(entries)}<div class="jtools"><a class="jb" href="#challenges">Mastery challenges</a></div>`;
+      case 'tests':return levelTests(next,entries,stats,tab()==='road');
       case 'moves':return collection(bit);
       case 'history':return timeline(stats,awards);
       case 'studio':return studio(draft,earned(),bit);

@@ -218,3 +218,33 @@ body.nav-open #journey .jsky .jb{visibility:hidden}
 .move-group [data-do=favorite]{justify-content:center;min-width:44px;color:#604892;font-size:1.3rem}
 #journey .move-group small{margin:1px 0;color:#665e77;font-size:.78rem}
 .move-group button:hover{color:#58459b}
+
+/* Level tests */
+.level-tests{max-width:760px}
+.level-rank,.level-action{display:flex;align-items:center;gap:18px}
+.level-rank{margin:24px 0}
+.level-rank img{width:82px;aspect-ratio:1;object-fit:contain;background:#f2effb;border-radius:50%}
+#journey .level-rank h3{margin:0;font-size:1.25rem}
+.level-rank .jtag{margin-left:6px;letter-spacing:0}
+#journey .level-rank p,#journey .level-action small{margin:4px 0 0}
+.level-progress{display:grid;grid-template-columns:1fr 1fr;gap:12px 36px}
+.level-progress .jmeter{font-size:.87rem;font-weight:550}
+.level-progress .jmeter span:last-child{color:#605e6b;font-weight:450;font-variant-numeric:tabular-nums}
+#journey .level-progress progress{appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--soft);margin:8px 0 0}
+.level-action{justify-content:space-between;margin:24px 0 12px;padding:20px 0;border-block:1px solid var(--rule)}
+.level-action .kicker{display:block;margin-bottom:6px}
+#journey .level-action b{display:block;font-size:1.06rem;text-wrap:balance}
+#journey .level-action p{margin:6px 0 0;font-size:.85rem}
+#journey .level-action .action{min-height:44px;align-items:center;flex:none}
+#journey .level-action .jb{margin-top:10px}
+#journey .level-tests .sources{padding:9px 0;margin:0;border-radius:0;background:none}
+#journey .level-tests>details>summary{color:var(--ink);margin:5px 0}
+#journey .level-tests>details>summary:hover{color:var(--plum)}
+.level-tests summary::marker{color:var(--plum)}
+@media(max-width:620px){
+ .level-progress{grid-template-columns:1fr;gap:16px}
+ .level-rank{gap:12px;margin:18px 0}
+ .level-rank img{width:64px}
+ .level-action{align-items:stretch;flex-direction:column;gap:13px}
+ .level-action .action{justify-content:center}
+}
