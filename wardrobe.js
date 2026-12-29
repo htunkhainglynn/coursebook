@@ -1,3 +1,4 @@
+import {rotation} from './rotation.js';
 import {items,slots,outfit,outfitLimit,programCourses} from './awards.js';
 import {original} from './original.js';
 import {sitePath} from './paths.js';
@@ -38,73 +39,30 @@ function evidence(item){
 // Keep rotation inside this fitting. The floating Bit and its saved outfit stay independent.
 function turntable(body,dialog,bit,rank,auto=false){
   const canvas=$('canvas',body),still=$('.outfit-stage img',body),spin=$('[data-spin]',body);
-  const tau=2*Math.PI;
-  let draw,frame,drag,turn,yaw=0,ids=[],start=0;
-  function labelSpin(){
-    spin.textContent=turn?'Stop':bit.moving?'360°':'Turn';
-    spin.setAttribute('aria-label',turn?'Stop rotation':bit.moving?'Rotate Bit 360°':'Turn Bit 90°');
-  }
+  let draw,frame,control,ids=[],start=0,paused=false;
   function render(time){
     frame=0;
-    if(!dialog.open||!draw)return;
+    if(!dialog.open||!draw||paused)return;
     const move=bit.moving,t=move?time/1000:0;
-    if(turn){
-      const f=move?Math.min(1,Math.max(0,(time-turn.start)/1800)):1;
-      yaw=turn.from+tau*(.5-.5*Math.cos(Math.PI*f));
-      if(f===1){yaw=turn.from;turn=null;labelSpin()}
-    }
+    const yaw=control.angle(time);
     const phase=Math.min(1,Math.max(0,(time-start)/700));
-    draw(t,'idle',0,yaw+.055-(move?.07*Math.sin(t*1.39):0),false,0,0,move&&!drag&&!turn&&phase<1?'hug':'',phase,0,ids.join(' '),false,null,false,rank||bit.dataset.stage);
+    draw(t,'idle',0,yaw+.055-(move?.07*Math.sin(t*1.39):0),false,0,0,move&&!control.active&&phase<1?'hug':'',phase,0,ids.join(' '),false,null,false,rank||bit.dataset.stage);
     if(move)frame=requestAnimationFrame(render);
   }
   const request=()=>{if(!frame)frame=requestAnimationFrame(render)};
-  function setAngle(radians){
-    turn=null;labelSpin();
-    yaw=((radians%tau)+tau)%tau;
-    canvas.setAttribute('aria-valuenow',String(Math.round(yaw*360/tau)%360));
-    request();
-  }
-  canvas.onpointerdown=e=>{
-    if(!e.isPrimary||e.button!==0)return;
-    canvas.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,x:e.clientX,yaw};
-    setAngle(yaw);
-  };
-  canvas.onpointermove=e=>{
-    if(drag?.id===e.pointerId)setAngle(drag.yaw+(e.clientX-drag.x)*tau/canvas.clientWidth);
-  };
-  canvas.onlostpointercapture=()=>{drag=null};
-  canvas.addEventListener('wheel',e=>{
-    if(e.ctrlKey||e.metaKey)return;
-    e.preventDefault();
-    const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
-    setAngle(yaw+delta*(e.deltaMode===0?.009:.16));
-  },{passive:false});
-  canvas.onkeydown=e=>{
-    if(e.altKey||e.metaKey||e.ctrlKey)return;
-    const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];
-    if(!delta&&e.key!=='Home'&&e.key!=='End')return;
-    e.preventDefault();
-    setAngle(delta?yaw+delta*tau/12:e.key==='End'?359*tau/360:0);
-  };
-  spin.onclick=()=>{
-    if(!bit.moving){setAngle(yaw+tau/4);return}
-    if(turn){setAngle(yaw);return}
-    turn={start:performance.now(),from:yaw};
-    labelSpin();
-    request();
-  };
   const path='./bit-flight.js';
   import(path).then(({model})=>{
     if(!dialog.open)return;
     draw=model(canvas);
     if(!draw)return;
-    canvas.hidden=spin.hidden=false;still.hidden=true;
-    setAngle(0);
+    canvas.hidden=false;still.hidden=true;
+    control=rotation(canvas,spin,bit,request);
     if(auto&&bit.moving)spin.click();
   }).catch(()=>{ /* The locally rendered outfit photo stays available. */ });
+  dialog.addEventListener('pause-preview',()=>{paused=true});
+  dialog.addEventListener('resume-preview',()=>{paused=false;request()});
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const changeMotion=()=>setAngle(yaw);
+  const changeMotion=()=>control?.reset();
   motion.addEventListener('change',changeMotion);
   dialog.addEventListener('close',()=>{
     cancelAnimationFrame(frame);
@@ -121,7 +79,7 @@ function turntable(body,dialog,bit,rank,auto=false){
 
 
 const stage=`<div class="outfit-stage">
-      <canvas hidden role="slider" tabindex="0" aria-label="Rotate Bit" aria-description="Drag sideways, scroll, or use the arrow keys. Home faces forward." aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+      <canvas hidden></canvas>
       <img alt="Bit’s outfit" />
       <button hidden data-spin title="Rotate Bit" aria-label="Rotate Bit 360°">360°</button>
     </div>`;

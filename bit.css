@@ -424,10 +424,11 @@ study-bit[motion=full][data-effect=love] .bit-prop{top:48%;animation:bit-breathe
 
 /* Scale the artwork without moving the drag target or changing the flight path. */
 study-bit .bit-model :is(canvas,svg){scale:var(--growth,1)}
-[data-form=byte]{--rim:#13ccb0;--shell:#88f4d4}
-[data-form=kernel]{--rim:#51befb;--shell:#6656c8}
-[data-form=super]{--rim:#f55490;--shell:#ffb1dc}
-[data-form=legend]{--rim:#ffad19;--shell:#fff0bd}
+study-bit:is([data-form=baby],:not([data-form])) :is(.tech-jacket,.tech-specs){display:none}
+[data-form=byte]{--rim:#13ccb0}
+[data-form=kernel]{--rim:#51befb}
+[data-form=super]{--rim:#f55490}
+[data-form=legend]{--rim:#ffad19}
 [data-form] .bit-head rect:first-of-type{stroke-width:6}
 [data-form=byte] .rank-byte,[data-form=kernel] .rank-cat,[data-form=super] .rank-rgb,
 [data-form=legend] :is(.rank-halo,.rank-wings){display:block}

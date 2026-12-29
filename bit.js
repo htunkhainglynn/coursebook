@@ -49,9 +49,9 @@ export const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
       <path fill="#a48cff" d="M78 98 Q38 106 26 77 Q57 76 78 90 M182 98 Q222 106 234 77 Q203 76 182 90"/>
     </g>
     <ellipse display="none" class="rank-halo" cx="130" cy="21" rx="35" ry="8" fill="none" stroke="#ffb029" stroke-width="6"/>
-    <ellipse cx="130" cy="102" rx="58" ry="66" fill="var(--shell,url(#pearl))"/>
+    <ellipse cx="130" cy="102" rx="58" ry="66" fill="url(#pearl)"/>
     <rect x="79" y="56" width="102" height="67" rx="26" fill="#152445" stroke="var(--rim,#8194bc)" stroke-width="3"/>
-    <g class="tech-jacket"><path fill="#6256bf" d="M77 122Q130 141 183 122Q179 175 130 175Q81 175 77 122Z"/><path d="M108 132v18m44-18v18" stroke="white" stroke-width="2"/></g>
+    <g class="tech-jacket"><path fill="url(#pearl)" d="M77 122Q130 141 183 122Q179 175 130 175Q81 175 77 122Z"/><path d="M108 132v18m44-18v18" stroke="#7684bb" stroke-width="2"/></g>
     <g class="tech-specs" fill="none" stroke="#7078bd" stroke-width="3"><circle cx="109" cy="86" r="18"/><circle cx="151" cy="86" r="18"/><path d="M127 85h6"/></g>
     <path class="eyes" d="M109 80v16m42-16v16" stroke="#60fff2" stroke-width="10" stroke-linecap="round"/>
     <path d="M124 97q6 7 12 0" stroke="#60fff2" stroke-width="3" fill="none" stroke-linecap="round"/>

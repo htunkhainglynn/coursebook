@@ -161,6 +161,9 @@ details[open]>.account-row svg:last-child{transform:rotate(90deg)}
 /* The same fitting controls work from an assignment or the rewards collection. */
 .show-piece{width:min(92vw,430px);text-align:center}
 .show-piece .study-heading{text-align:left}
+.show-piece [data-close]{flex:none;white-space:nowrap;min-height:44px}
+.assignment-prizes button,[data-unlocked-moves],.outfit-stage canvas{-webkit-tap-highlight-color:transparent}
+.assignment-prizes button:active{background:#eae4fc}
 .show-piece .outfit-stage{height:clamp(170px,43svh,315px);border-radius:20px;background:radial-gradient(ellipse,#d9f7ff,#efe9ff 55%,#faf9ff);margin:0 auto 18px}
 .show-piece .outfit-stage :is(img,canvas){height:calc(100% - 44px);filter:drop-shadow(0 7px 6px #25157322)}
 .show-piece .outfit-stage [data-spin]{bottom:10px;min-width:83px;min-height:34px;color:#433885}
@@ -176,3 +179,10 @@ details[open]>.account-row svg:last-child{transform:rotate(90deg)}
 .assignment-prizes em{font-size:.81rem;font-style:normal;font-weight:600;color:#58459b}
 .assignment-strip li{margin:10px 0;font-size:.89rem}
 .assignment-strip ul{padding-left:20px}
+[data-unlocked-moves].jb{margin:6px 0 14px;padding:11px 16px;background:#eeeaff;color:#4b3888;border-radius:12px}
+[data-unlocked-moves].jb::before{content:"▶";display:inline-block;font-size:.74em;margin-right:9px}
+.show-piece [data-unlocked-moves]{margin:14px 0 0}
+.lab-goals{margin:6px 0 24px}
+.lab-goals details,.assignment-strip details{margin-top:10px}
+.lab-goals summary,.assignment-strip summary{cursor:pointer;font-size:.9rem;color:#554284}
+.lab-goals p{font-size:.9rem}

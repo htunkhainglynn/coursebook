@@ -179,7 +179,8 @@ function pixel(key){
 export function previewPiece(bit,{id,rank='',title,goal,progress}){
   const dialog=sheet(h(title));
   showPiece(dialog,bit,id,rank);
-  $('.practice-body',dialog).insertAdjacentHTML('beforeend',`<p>${h(goal)}</p><small>${h(progress)}</small>`);
+  $('.practice-body',dialog).insertAdjacentHTML('beforeend',`<p>${h(goal)}</p><small>${h(progress)}</small>
+    <button class="jb" data-unlocked-moves data-piece="${h(id)}" data-rank="${h(rank)}">Preview unlocked moves</button>`);
 }
 
 export function wardrobe(awards,bit,wear){

@@ -137,3 +137,11 @@ study-bit[data-stage=legend] .bit-tap:after{background:conic-gradient(#f49,#fd4,
 #journey .jsky .jb{position:absolute;z-index:5;bottom:2px;right:max(0px,calc(50% - 195px));background:#ffffffee;border:1px solid #e3dff2;border-radius:22px;padding:7px 13px;font-size:.8rem}
 #journey .jsky .jb:hover{background:#f4f1ff}
 body.nav-open #journey .jsky .jb{visibility:hidden}
+.move-viewer canvas[role=slider]{cursor:grab;touch-action:none}
+.move-viewer canvas[role=slider]:active{cursor:grabbing}
+.move-viewer canvas[role=slider]:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.move-viewer button{min-height:44px;min-width:66px;border:1px solid #ffffff54;background:#181333e0}
+.move-viewer button[data-spin]{right:auto;left:14px}
+.move-viewer :is(strong,span){pointer-events:none}
+.move-viewer select{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:90%;border-radius:14px;padding:12px 16px;background:#fff;color:#30244f;font:600 1rem Inter,Arial,sans-serif;box-shadow:0 4px 24px #1f123631}
+.move-viewer:has(select) span{display:none}

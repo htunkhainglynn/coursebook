@@ -1,7 +1,7 @@
 import './app.js';
-import {assignmentRewards,previewReward} from './rewards.js';
+import {workRewards,labMilestones,previewReward} from './rewards.js';
 import {withGifts,playEvent,routineFor,journal} from './journey-store.js';
-import {perform} from './performance.js';
+import {perform,previewUnlocked} from './performance.js';
 import './bit.js';
 import {rankOf,growth,milestones} from './growth.js';
 import {themes} from './scenery.js';
@@ -57,9 +57,12 @@ function earned(){
   return awards;
 }
 const awards=earned();
-const assignmentGroups=Array.from(document.querySelectorAll('[data-assignment-rewards]'),el=>({el,last:''}));
+const rewardGroups=Array.from(document.querySelectorAll('[data-assignment-rewards],[data-lab-rewards],[data-lab-goals]'),el=>({el,last:''}));
 document.addEventListener('click',e=>{
-  const button=/** @type {Element} */(e.target).closest('[data-reward]');
+  const target=/** @type {Element} */(e.target);
+  const launcher=target.closest('[data-unlocked-moves]');
+  if(launcher)previewUnlocked(bit,journal,launcher);
+  const button=target.closest('[data-reward]');
   if(button)previewReward(bit,awards,button.getAttribute('data-reward'),button.closest('[data-track]')?.getAttribute('data-track'));
 });
 let unlocked=[];
@@ -140,9 +143,15 @@ function render(){
   // Keep an open collection in sync with incoming records and confirmed award dates.
   const previousAwards=awards.splice(0,awards.length,...earned());
   unlocked=awards.filter((a,i)=>a.earned&&!previousAwards[i].earned);
-  for(const group of assignmentGroups){
-    const html=assignmentRewards(group.el.getAttribute('data-assignment-rewards'),awards);
-    if(group.last!==html){group.el.innerHTML=html;group.last=html}
+  for(const group of rewardGroups){
+    const lab=group.el.getAttribute('data-lab-rewards');
+    const html=group.el.hasAttribute('data-lab-goals')?labMilestones(awards):
+      workRewards(lab||group.el.getAttribute('data-assignment-rewards'),awards,lab?'labs':'assignments');
+    if(group.last!==html){
+      const open=group.el.querySelector('details[open]');
+      group.el.innerHTML=html;group.last=html;
+      if(open)group.el.querySelector('details').open=true;
+    }
   }
   bit.bond=stats.activeDays;
   dress();restoreMute();

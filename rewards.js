@@ -9,16 +9,21 @@ import {journal} from './journey-store.js';
 
 export const portrait=id=>`<img alt="" src="${sitePath('/closet/'+id+'.webp')}">`;
 const checked=key=>data.completions[key]?.done&&!data.completions[key].deleted;
-const assignmentKeys=course=>(original[course]?.required||[]).filter(key=>key.startsWith('assignments-')).map(key=>course+':'+key);
+const workKeys=(course,kind)=>(original[course]?.required||[]).filter(key=>key.startsWith(kind+'-')).map(key=>course+':'+key);
 
+const labCount=courses.reduce((n,c)=>n+workKeys(c.id,'labs').length,0);
+const label=(course,kind)=>kind==='assignments'?'assignments':({cs162:'projects','15445':'projects',cs144:'checkpoints'}[course]||'labs');
+const unavailable=a=>a.metric==='labs'&&a.goal>labCount&&!a.earned;
+const progress=a=>a.earned?'Unlocked':a.progress+(unavailable(a)?' · Only '+labCount+' available':'');
 export function previewReward(bit,awards,id,course){
   const item=awards.find(a=>a.id===id);
-  if(item?.metric==='programs'&&programCourses.includes(course)){
-    const keys=assignmentKeys(course);
+  if(original[course]&&(item?.id==='passed'||(item?.metric==='programs'&&programCourses.includes(course)))){
+    const kind=item.id==='passed'?'labs':'assignments';
+    const keys=workKeys(course,kind);
     const name=courses.find(c=>c.id===course).name;
-    return previewPiece(bit,{id,title:item.wear,goal:'Finish all '+keys.length+' assignments in '+name,progress:item.name+' · '+(item.earned?'Unlocked':keys.filter(checked).length+' / '+keys.length+' complete')});
+    return previewPiece(bit,{id,title:item.wear,goal:'Finish all '+keys.length+' '+label(course,kind)+' in '+name,progress:item.name+' · '+(item.earned?'Unlocked':keys.filter(checked).length+' / '+keys.length+' complete')});
   }
-  if(item)return previewPiece(bit,{id,title:item.wear,goal:item.description,progress:item.name+' · '+(item.earned?'Unlocked':item.progress)});
+  if(item)return previewPiece(bit,{id,title:item.wear,goal:item.description,progress:item.name+' · '+progress(item)});
   const rank=stages.find(r=>r.id===id);
   if(rank)return previewPiece(bit,{id:'',rank:id,title:rank.name,goal:rank.hours?rank.hours+' study hours and a passing level test':'Your starting form',progress:rank.hours&&!journal.wins[id]?'Rank preview':'Unlocked'});
   const gift=gifts.find(g=>g.id===id);
@@ -27,24 +32,37 @@ export function previewReward(bit,awards,id,course){
   previewPiece(bit,{id,rank:r.hours?r.id:undefined,title:gift.wear,goal:'Pass the '+r.name+' test',progress:journal.wins[r.id]?'Unlocked':'Preview only'});
 }
 
-// An assignment advances its course. Only two courses also count toward Make All.
-export function assignmentRewards(course,awards,compact=false){
-  const keys=assignmentKeys(course);
+function prize(a,detail){
+  return `<button type="button" data-reward="${a.id}">${portrait(a.id)}<span><strong>${h(a.wear)}</strong>
+    <small>${h(detail)}</small><em>Preview 360°</em></span></button>`;
+}
+export function workRewards(course,awards,kind,compact=false){
+  const keys=workKeys(course,kind);
   if(!keys.length)return '';
-  const count=keys.filter(checked).length;
-  const rewards=awards.filter(a=>a.metric===course||(a.metric==='programs'&&programCourses.includes(course)));
+  const count=keys.filter(checked).length,noun=label(course,kind);
+  const rewards=awards.filter(a=>a.metric===course||(kind==='labs'?a.id==='passed':a.metric==='programs'&&programCourses.includes(course)));
   const list=compact&&keys.map(key=>`<li><a href="${h(sitePath(tasks[key].url))}">${checked(key)?'✓ ':''}${h(tasks[key].title)}</a></li>`).join('');
   return `<div class="assignment-strip" data-track="${course}">
-    <div class="assignment-count">${count} / ${keys.length} assignments complete</div>
+    <div class="assignment-count">${count} / ${keys.length} ${noun} complete</div>
     <div class="assignment-prizes">${rewards.map(a=>{
-      const program=a.metric==='programs';
-      const need=program?'Finish all '+keys.length+' assignments in this course':'All course activities · '+a.progress;
-      return `<button type="button" data-reward="${a.id}">${portrait(a.id)}<span><strong>${a.wear}</strong>
-      <small>${a.earned?'Unlocked':need}</small><em>Preview 360°</em></span></button>`;
+      const need=a.metric===course?'All course activities · '+a.progress:'Finish all '+keys.length+' '+noun+' in this course';
+      return prize(a,a.earned?'Unlocked':need);
     }).join('')}</div>
-    ${compact?`<details><summary>View assignments</summary><ul>${list}</ul></details>`:''}</div>`;
+    ${compact?`<details><summary>View ${noun}</summary><ul>${list}</ul></details>`:''}</div>`;
 }
-export function assignmentCollection(awards){
-  return courses.filter(c=>original[c.id]&&assignmentKeys(c.id).length).map(c=>
-    `<section><h3>${h(c.name)}</h3>${assignmentRewards(c.id,awards,true)}</section>`).join('');
+// These milestones accumulate across courses, including projects and checkpoints.
+export function labMilestones(awards){
+  const items=awards.filter(a=>['labs','labCourses','labHours'].includes(a.metric));
+  const next=items.find(a=>!a.earned&&!unavailable(a)&&a.metric==='labs');
+  return `<div class="lab-goals" data-track="milestones">
+    ${next?`<div class="assignment-prizes">${prize(next,'Next · '+next.description+' · '+next.progress)}</div>`:''}
+    <details><summary>All lab rewards · ${items.filter(a=>a.earned).length} / ${items.length} unlocked</summary>
+      <p>Projects and checkpoints count as labs. Each task counts once.</p>
+      <div class="assignment-prizes">${items.map(a=>prize(a,a.description+' · '+progress(a))).join('')}</div>
+      <p>Complete 5 labs, study procedure calls and pass <a href="${sitePath('/bit/#challenges')}">Stack Overflow mastery</a> to unlock Double backflip.</p>
+    </details></div>`;
+}
+export function workCollection(awards,kind){
+  return (kind==='labs'?labMilestones(awards):'')+courses.filter(c=>workKeys(c.id,kind).length).map(c=>
+    `<section><h3>${h(c.name)}</h3>${workRewards(c.id,awards,kind,true)}</section>`).join('');
 }
