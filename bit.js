@@ -31,17 +31,18 @@ export const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
   </radialGradient></defs>
   <g class="bit-head" fill="url(#pearl)">
     <path display="none" class="outfit hoodie" fill="#7861ca" d="M65 97a65 78 0 1 1 130 0l-8 63q-57 26-114 0Z"/>
-    <g display="none" class="rank-sprout">
-      <ellipse fill="#8cdb30" cx="114" cy="27" rx="23" ry="11" transform="rotate(25 114 27)"/>
-      <ellipse fill="#14c891" cx="146" cy="22" rx="23" ry="11" transform="rotate(-37 146 22)"/>
+    <g display="none" class="rank-byte" fill="#26c890" stroke="#187c6f" stroke-width="3">
+      <rect x="91" y="12" width="20" height="43" rx="5" transform="rotate(-25 101 33)"/>
+      <rect x="149" y="12" width="20" height="43" rx="5" transform="rotate(25 159 33)"/>
     </g>
     <g display="none" class="rank-cat" fill="#5ff4fd" stroke="#463398" stroke-width="7" stroke-linejoin="round">
       <path d="M72 59L75 19L112 45Z M188 59L185 19L148 45Z"/>
       <rect x="60" y="68" width="16" height="36" rx="8"/><rect x="184" y="68" width="16" height="36" rx="8"/>
     </g>
-    <g display="none" class="rank-butterfly" fill="#ff8bd7" stroke="#be388a" stroke-width="5">
-      <path d="M78 99Q1 85 19 37Q56 37 78 99M182 99Q259 85 241 37Q204 37 182 99"/>
-      <path fill="#96c9ff" d="M77 99Q9 86 21 123Q55 134 77 99M183 99Q251 86 239 123Q205 134 183 99"/>
+    <g display="none" class="rank-rgb" stroke-linecap="round" fill="none" stroke-width="10">
+      <path stroke="#ff579b" d="M75 87L35 37M185 87L225 37"/>
+      <path stroke="#b379ff" d="M75 96L23 69M185 96L237 69"/>
+      <path stroke="#54f8ff" d="M75 106L25 100M185 106L235 100"/>
     </g>
     <g display="none" class="rank-wings" fill="var(--rim,#ffad19)">
       <path d="M78 95 Q28 80 20 36 Q54 42 79 74 M182 95 Q232 80 240 36 Q206 42 181 74"/>
@@ -50,6 +51,8 @@ export const vector=`<svg viewBox="0 0 260 205" aria-hidden="true">
     <ellipse display="none" class="rank-halo" cx="130" cy="21" rx="35" ry="8" fill="none" stroke="#ffb029" stroke-width="6"/>
     <ellipse cx="130" cy="102" rx="58" ry="66" fill="var(--shell,url(#pearl))"/>
     <rect x="79" y="56" width="102" height="67" rx="26" fill="#152445" stroke="var(--rim,#8194bc)" stroke-width="3"/>
+    <g class="tech-jacket"><path fill="#6256bf" d="M77 122Q130 141 183 122Q179 175 130 175Q81 175 77 122Z"/><path d="M108 132v18m44-18v18" stroke="white" stroke-width="2"/></g>
+    <g class="tech-specs" fill="none" stroke="#7078bd" stroke-width="3"><circle cx="109" cy="86" r="18"/><circle cx="151" cy="86" r="18"/><path d="M127 85h6"/></g>
     <path class="eyes" d="M109 80v16m42-16v16" stroke="#60fff2" stroke-width="10" stroke-linecap="round"/>
     <path d="M124 97q6 7 12 0" stroke="#60fff2" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M130 143l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5z" fill="#ff557e"/>
@@ -436,6 +439,10 @@ class StudyBit extends HTMLElement {
     const key=ids.join(' ');
     if(this.dataset.wear===key)return;
     this.dataset.wear=key;
+    for(const [slot,selector,classic] of [['body','.tech-jacket','hoodie'],['eyes','.tech-specs','glasses']]){
+      const covered=ids.includes(classic)||gear.some(i=>ids.includes(i.id)&&i.slot===slot);
+      this.sprite.querySelector(selector).setAttribute('display',covered?'none':'inline');
+    }
     const head=this.sprite.querySelector('.bit-head');
     head.querySelectorAll('.garment').forEach(g=>g.remove());
     for(const item of gear.filter(i=>ids.includes(i.id))){

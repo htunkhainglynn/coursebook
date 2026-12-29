@@ -157,3 +157,22 @@ details[open]>.account-row svg:last-child{transform:rotate(90deg)}
   .providers .provider-verb{display:none}
   .providers button{font-size:.9rem}
 }
+
+/* The same fitting controls work from an assignment or the rewards collection. */
+.show-piece{width:min(92vw,430px);text-align:center}
+.show-piece .study-heading{text-align:left}
+.show-piece .outfit-stage{height:clamp(170px,43svh,315px);border-radius:20px;background:radial-gradient(ellipse,#d9f7ff,#efe9ff 55%,#faf9ff);margin:0 auto 18px}
+.show-piece .outfit-stage :is(img,canvas){height:calc(100% - 44px);filter:drop-shadow(0 7px 6px #25157322)}
+.show-piece .outfit-stage [data-spin]{bottom:10px;min-width:83px;min-height:34px;color:#433885}
+.show-piece small{display:block;color:#595669;margin-top:6px}
+.assignment-strip{margin:16px 0 24px}
+.assignment-count{font-size:.83rem;font-weight:530;color:#5c596d;margin-bottom:10px}
+.assignment-prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
+.assignment-prizes button{display:flex;gap:14px;align-items:center;text-align:left;background:#f5f3fc;border:1px solid #eae5f8;border-radius:16px;padding:12px 18px 12px 8px;min-height:100px}
+.assignment-prizes button:hover{background:#eee9ff;border-color:#c9bfe9}
+.assignment-prizes img{width:88px;filter:drop-shadow(0 5px 4px #43268219)}
+.assignment-prizes strong{font-size:.96rem;font-weight:620}
+.assignment-prizes small,#journey .assignment-prizes small{display:block;margin:3px 0;font-size:.8rem;color:#535062}
+.assignment-prizes em{font-size:.81rem;font-style:normal;font-weight:600;color:#58459b}
+.assignment-strip li{margin:10px 0;font-size:.89rem}
+.assignment-strip ul{padding-left:20px}

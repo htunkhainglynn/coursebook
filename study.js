@@ -1,4 +1,5 @@
 import './app.js';
+import {assignmentRewards,previewReward} from './rewards.js';
 import {withGifts,playEvent,routineFor,journal} from './journey-store.js';
 import {perform} from './performance.js';
 import './bit.js';
@@ -56,6 +57,11 @@ function earned(){
   return awards;
 }
 const awards=earned();
+const assignmentGroups=Array.from(document.querySelectorAll('[data-assignment-rewards]'),el=>({el,last:''}));
+document.addEventListener('click',e=>{
+  const button=/** @type {Element} */(e.target).closest('[data-reward]');
+  if(button)previewReward(bit,awards,button.getAttribute('data-reward'),button.closest('[data-track]')?.getAttribute('data-track'));
+});
 let unlocked=[];
 function available(ids){
   return outfit(ids,new Set(awards.filter(a=>a.earned).map(a=>a.id)));
@@ -134,6 +140,10 @@ function render(){
   // Keep an open collection in sync with incoming records and confirmed award dates.
   const previousAwards=awards.splice(0,awards.length,...earned());
   unlocked=awards.filter((a,i)=>a.earned&&!previousAwards[i].earned);
+  for(const group of assignmentGroups){
+    const html=assignmentRewards(group.el.getAttribute('data-assignment-rewards'),awards);
+    if(group.last!==html){group.el.innerHTML=html;group.last=html}
+  }
   bit.bond=stats.activeDays;
   dress();restoreMute();
   if(recall)recall.hidden=!data.completions[target.task]?.done;

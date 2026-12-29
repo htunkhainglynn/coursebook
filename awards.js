@@ -1,6 +1,7 @@
 import {original} from './original.js';
 import {addDays,dayInfo} from './activity.js';
 
+export const programCourses=['cs162','missing'];
 export const slots={head:'Headwear',eyes:'Eyewear',signal:'Antennas',pack:'Backpacks',body:'Clothing',hand:'Handheld items',fx:'Special effects'};
 /** @type {Array<[string,string,string,string,string,number,string]>} */
 const rules=[
@@ -91,7 +92,7 @@ export function evaluate(stats,data,unlocks={}){
     if(id!=='missing')m.core+=finished(plan.all);
     m.labCourses+=finished(subset('labs'));
     m.readingCourses+=finished(subset('readings'));
-    if(['cs162','missing'].includes(id))m.programs+=finished(subset('assignments'));
+    if(programCourses.includes(id))m.programs+=finished(subset('assignments'));
     m.required+=plan.required.filter(complete).length;required+=plan.required.length;
     m.all+=m[id];total+=plan.all.length;
   }

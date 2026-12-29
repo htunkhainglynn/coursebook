@@ -1,4 +1,4 @@
-import {collection} from './wardrobe.js';
+import {collection,showPiece} from './wardrobe.js';
 import {data,write} from './store.js';
 import {dayKey,addDays} from './activity.js';
 import {cardsFor,rateCard,reviewQueue,weekReport,intervals} from './learning.js';
@@ -176,6 +176,12 @@ function pixel(key){
   const path=glyphs[key].split('/').map((row,y)=>[...row].map((c,x)=>c==='#'?`M${x} ${y}h1v1h-1z`:'').join('')).join('');
   return `<svg aria-hidden="true" viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="currentColor" d="${path}"/></svg>`;
 }
+export function previewPiece(bit,{id,rank='',title,goal,progress}){
+  const dialog=sheet(h(title));
+  showPiece(dialog,bit,id,rank);
+  $('.practice-body',dialog).insertAdjacentHTML('beforeend',`<p>${h(goal)}</p><small>${h(progress)}</small>`);
+}
+
 export function wardrobe(awards,bit,wear){
   const dialog=sheet('Nerdy achievements');
   collection(dialog,awards,bit,wear);

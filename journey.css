@@ -73,7 +73,7 @@ dialog.performance{position:fixed;inset:0;width:100%;height:100%;max-height:none
 body:has(#journey .jhero) main{padding-block:clamp(16px,4vh,46px) 24px}
 .jhero{text-align:center;max-width:540px;margin:auto}
 #journey .jname h2{font-size:clamp(2rem,4.5vw,2.7rem);margin:4px 0 0}
-.jsky{position:relative;isolation:isolate;margin:0 auto 12px}
+.jsky{position:relative;margin:0 auto 12px}
 .jsky:before{content:'';position:absolute;inset:0 -3%;z-index:-1;background:radial-gradient(ellipse closest-side,var(--aura,#eae5ff),transparent)}
 .jhero[data-rank=byte]{--aura:#bcf8ed}
 .jhero[data-rank=kernel]{--aura:#d4e6ff}
@@ -121,3 +121,19 @@ study-bit[data-stage=byte] .bit-tap:after{background:linear-gradient(125deg,#ffd
 study-bit[data-stage=kernel] .bit-tap:after{background:linear-gradient(130deg,#26e8ac,#25beff,#7060eb)}
 study-bit[data-stage=super] .bit-tap:after{background:linear-gradient(45deg,#fc657a,#ffbb37,#ea8dff)}
 study-bit[data-stage=legend] .bit-tap:after{background:conic-gradient(#f49,#fd4,#5ed,#a6f,#f49)}
+.rewards-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#journey #reward-group{width:auto;font-size:.88rem}
+#journey .jbadge .jtools{max-width:none;justify-content:flex-end}
+#journey .jbadge .jb{padding:9px 11px}
+@media(max-width:480px){
+  #journey .jbadge .jtools{flex-direction:column}
+  #journey .jbadge b{font-size:.9rem}
+  #journey .rewards-head{gap:0}
+}
+@media(max-width:480px){
+ #journey .rewards-head h2{font-size:clamp(1.25rem,6.3vw,1.7rem)}
+ #journey #reward-group{width:100%}
+}
+#journey .jsky .jb{position:absolute;z-index:5;bottom:2px;right:max(0px,calc(50% - 195px));background:#ffffffee;border:1px solid #e3dff2;border-radius:22px;padding:7px 13px;font-size:.8rem}
+#journey .jsky .jb:hover{background:#f4f1ff}
+body.nav-open #journey .jsky .jb{visibility:hidden}

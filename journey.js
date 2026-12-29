@@ -1,3 +1,4 @@
+import {portrait,assignmentCollection} from './rewards.js';
 import {growth,milestones,rankOf} from './growth.js';
 import {activity} from './activity.js';
 import {data,events} from './store.js';
@@ -10,7 +11,7 @@ import {journal as j,journey,routineFor} from './journey-store.js';
 import {stages,challenges,rules,topics,dimensions,weights,passMark,opportunities,groups,gifts,moves,owner,allowed,unlockedGear,validPreset,occasions,effects} from './journey-rules.js';
 import {perform,previewMoves} from './performance.js';
 
-const pages=['room','road','tests','challenges','awards','history','gear','studio','moves'];
+const pages=['room','road','tests','challenges','awards','assignments','history','gear','studio','moves'];
 const rule=id=>rules.find(r=>r.id===id);
 const reward=r=>[...r.moves.map(id=>moves[id]),gifts.find(g=>g.id===r.gift)?.wear].filter(Boolean).join(' · ');
 const date=ms=>new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
@@ -137,7 +138,11 @@ function studio(draft,earned,bit){
   ${j.presets.map(p=>`<article class="jrow"><div><b>${h(p.name)}</b><p>${p.steps.map(k=>moves[k]).join(' → ')}</p></div><div class="jtools">${btn('play','Play',p.id,false,!bit.moving)}${btn('copy','Copy',p.id)}${btn('remove','Delete',p.id)}</div></article>`).join('')||'<p>Save a routine to assign it to an event.</p>'}
   ${j.presets.length?`<h3>Play automatically</h3><p>Changes save immediately. When events overlap, course completion, achievements and daily goals take priority over individual lessons.</p><div class="jcards">${Object.entries(occasions).map(([k,label])=>`<label>${label}<select data-event="${k}">${options([['',k==='default'?'Original celebrations':'Use default'],...j.presets.map(p=>[p.id,p.name])],j.bindings[k])}</select></label>`).join('')}</div>`:''}`;
 }
-const portrait=id=>`<img alt="" src="${sitePath('/closet/'+id+'.webp')}">`;
+const inspect=(id,title)=>`<button type="button" class="jb" data-reward="${id}" aria-label="Preview ${h(title)} in 360 degrees">360°</button>`;
+function rewardHeader(section){
+  return `<div class="rewards-head"><h2>${section==='assignments'?'Assignments & rewards':section==='gear'?'Customize Bit':'Achievements & rewards'}</h2>
+    <select id="reward-group" aria-label="Reward collection">${options([['awards','Big achievements'],['assignments','Assignments'],['gear','All accessories']],section)}</select></div>`;
+}
 const rankLabel={baby:'Baby',byte:'Byte',kernel:'Kernel',super:'Superuser',legend:'Legendary'};
 function home(current,shown,stats,entries,awards,bit){
   const next=stages[stages.indexOf(current)+1],preview=current!==shown;
@@ -151,7 +156,7 @@ function home(current,shown,stats,entries,awards,bit){
   return `<section class="jhero" data-rank="${shown.id}">
     <div aria-live="polite" class="jname"><h1 class="kicker">${preview?(unlocked?'Past rank':'Rank preview'):'Bit’s Journey'}</h1>
     <h2>${shown.name}</h2></div>
-    <div class="jsky">${bit.hidden?`<div class="jstill" data-form="${shown.id}" style="--growth:${size}">${portrait('rank-'+shown.id)}</div>`:'<div class="bit-home"></div>'}</div>
+    <div class="jsky">${bit.hidden?`<div class="jstill" data-form="${shown.id}" style="--growth:${size}">${portrait('rank-'+shown.id)}</div>`:'<div class="bit-home"></div>'}${inspect(shown.id,shown.name)}</div>
     <div class="jranks" role="group" aria-label="Preview ranks">
       ${stages.map(r=>`<button data-do="rank" data-id="${r.id}" aria-pressed="${shown===r}" aria-label="${r===current?'Current rank · ':'Preview '}${r.name}" ${r===current?'aria-current="step"':''}>
         <span>${portrait('rank-'+r.id)}</span>${rankLabel[r.id]}</button>`).join('')}
@@ -162,19 +167,19 @@ function home(current,shown,stats,entries,awards,bit){
     `<p>${active?'Your '+rule(active.rule).name+' test is in progress.':eligible?'Pass the '+next.name+' test to evolve.':next?'Study '+next.hours+' hours, cover '+next.count+' topic'+(next.count===1?'':'s')+' and pass the test.':'You’ve reached the highest rank.'}</p>
     <div class="jtools">${active?btn('resume','Resume test','',true):''}<a class="${active?'jb':'action'}" href="#tests">${eligible&&!active?next.name+' test':'Level tests'}</a><a class="jb" href="#gear">Customize Bit</a></div>`}
     </div>
-    <a class="jbig" href="#awards"><span aria-hidden="true">${portrait(lab?'safe':'turing')}</span><span><b>${count?count+' big achievement'+(count===1?'':'s'):'Big achievements'}</b><small>${growthLabel}</small></span><span aria-hidden="true">›</span></a>
+    <a class="jbig" href="#awards"><span aria-hidden="true">${portrait(lab?'safe':'turing')}</span><span><b>Achievements & rewards</b><small>${count?count+(count===1?' milestone · ':' milestones · '):''}${growthLabel}</small></span><span aria-hidden="true">›</span></a>
   </section>`;
 }
-function milestonesPage(awards){
+function milestonesPage(awards,bit){
   const {count}=growth(awards,j.wins);
-  return `<h2>Big achievements</h2><p>Bit grows a little with each milestone and mastery challenge. Your first lab gives Bit an extra growth boost.</p>
-    <div class="jtools"><a class="jb" href="#history">Learning memories</a><a class="jb" href="#challenges">Mastery challenges</a></div>
+  return `${rewardHeader('awards')}<p>Bit grows with every big achievement. Your first lab gives an extra boost.</p>
+    <div class="jtools"><a class="jb" href="#assignments">Assignments</a><a class="jb" href="#history">Learning memories</a><a class="jb" href="#challenges">Mastery challenges</a></div>
     <h3 class="jgroup">${count} of ${Object.keys(milestones).length+challenges.length} earned</h3>
     ${Object.entries(milestones).map(([id,title])=>{
       const a=awards.find(item=>item.id===id);
-      return `<div class="jrow jbadge">${portrait(id)}<div><b>${title}</b><small>${a.description} · ${a.wear}</small></div>${tag(a.earned?'✓ Earned':a.progress,a.earned)}</div>`;
+      return `<div class="jrow jbadge">${portrait(id)}<div><b>${title} · ${a.wear}</b><small>${a.earned?'✓ Earned':a.description+' · '+a.progress}</small></div>${inspect(a.id,a.wear)}</div>`;
     }).join('')}
-    ${challenges.map(r=>`<div class="jrow jbadge">${portrait(r.gift||r.id)}<b>${r.name}</b>${j.wins[r.id]?tag('✓ Earned',true):'<a class="jb" href="#challenges">View test</a>'}</div>`).join('')}
+    ${challenges.map(r=>`<div class="jrow jbadge">${portrait(r.gift||r.id)}<div><b>${r.name}</b><small>${j.wins[r.id]?'✓ Earned · ':''}${reward(r)}</small></div><div class="jtools">${r.gift?inspect(r.gift,r.name):''}${btn('showChallenge','Moves',r.id,false,!bit.moving)}</div></div>`).join('')}
     <div class="jtools">${btn('wardrobe','All achievements & rewards')}</div>`;
 }
 export async function room(root,bit,awards,wear){
@@ -211,7 +216,8 @@ export async function room(root,bit,awards,wear){
     }
     switch(tab()){
       case 'room':return home(current,stages.find(r=>r.id===preview)||current,stats,entries,awards,bit);
-      case 'awards':return milestonesPage(awards);
+      case 'awards':return milestonesPage(awards,bit);
+      case 'assignments':return rewardHeader('assignments')+assignmentCollection(awards);
       case 'challenges':return `<h2>Mastery challenges</h2>${challenges.map(card).join('')}${coverage(entries)}`;
       case 'road':
       case 'tests':return `<h2>Level Tests</h2><p>Earn ${passMark}% overall, at least 60% in each topic and full marks on essential traces. Retake anytime. Self-review notes don’t affect your score.</p>
@@ -220,27 +226,32 @@ export async function room(root,bit,awards,wear){
         <details ${tab()==='road'?'open':''}><summary>Other ranks & past results</summary>${stages.slice(1).filter(r=>r!==next).map(card).join('')}</details>
         ${coverage(entries)}<div class="jtools"><a class="jb" href="#challenges">Mastery challenges</a></div>`;
       case 'moves':return collection(bit);
-      case 'gear':return `<h2>Customize Bit</h2>
+      case 'gear':return `${rewardHeader('gear')}
         <div class="jtools">${btn('wardrobe','Wardrobe','',true,!user)}<a class="jb" href="#moves">Moves</a><a class="jb" href="#studio">Celebration Studio</a></div>
         ${j.favorites.length?'<h3>Favorites</h3><div class="jtools">'+j.favorites.map(id=>btn('preview',moves[id],id,false,!bit.moving)).join('')+'</div>':''}
         <h3>Rank accessories</h3><p>Evolution pieces take priority over the same slot in your everyday outfit. Remove a piece to restore that slot.</p>
-        <div class="jcards">${gifts.map(g=>`<article>${portrait(g.id)}<b>${g.wear}</b><small>${owner(g.id).name} · ${j.wins[owner(g.id).id]?date(j.wins[owner(g.id).id].at):'Locked'}</small>${btn('equip',j.equipped.includes(g.id)?'Remove':'Wear',g.id,false,!j.wins[owner(g.id).id])}</article>`).join('')}</div>
-        <h3>Milestone accessories</h3><div class="jcards">${awards.map(a=>`<article>${portrait(a.id)}<b>${a.wear}</b><small>${a.name} · ${a.earned?'Earned':'Locked'}</small></article>`).join('')}</div>`;
+        <div class="jcards">${gifts.map(g=>`<article>${portrait(g.id)}<b>${g.wear}</b><small>${owner(g.id).name} · ${j.wins[owner(g.id).id]?date(j.wins[owner(g.id).id].at):'Locked'}</small><div class="jtools">${inspect(g.id,g.wear)}${j.wins[owner(g.id).id]?btn('equip',j.equipped.includes(g.id)?'Remove':'Wear',g.id):''}</div></article>`).join('')}</div>
+        <h3>Milestone accessories</h3><div class="jcards">${awards.map(a=>`<article>${portrait(a.id)}<b>${a.wear}</b><small>${a.name} · ${a.earned?'Earned':a.progress}</small><small>${a.description}</small>${inspect(a.id,a.wear)}</article>`).join('')}</div>`;
       case 'history':return timeline(stats,awards);
       case 'studio':return studio(draft,earned(),bit);
     }
   }
   function render(top=false){
     const main=tab()==='room'&&!mode;
-    const parent=['moves','studio'].includes(tab())?'gear':['history','challenges'].includes(tab())?'awards':'room';
-    const back=parent==='gear'?'Customize Bit':parent==='awards'?'Big achievements':'Bit’s Journey';
+    const parent=['moves','studio'].includes(tab())?'gear':['history','challenges','assignments'].includes(tab())?'awards':'room';
+    const back=parent==='gear'?'Customize Bit':parent==='awards'?'Achievements & rewards':'Bit’s Journey';
     if(!main||rankOf(j.wins).id===preview)preview='';
     if(preview)bit.dataset.preview=preview;
     else delete bit.dataset.preview;
+    const expanded=top?[]:[...root.querySelectorAll('.assignment-strip details[open]')].map(d=>d.closest('[data-track]').dataset.track);
     root.innerHTML=`${main?'':'<nav><a href="#'+parent+'">← '+back+'</a></nav>'}
       <div id="jmessage" role="status"></div>
       ${loaded?page():'<p data-loading>Opening your private journey…</p>'}
       ${!user?'<p class="jguest"><a href="'+sitePath('/account/')+'">Sign in</a> to save progress and take tests.</p>':!loaded?btn('refresh','Retry'):''}`;
+    for(const course of expanded){
+      const panel=root.querySelector('[data-track="'+course+'"] details');
+      if(panel)panel.open=true;
+    }
     if(top)window.scrollTo(0,0);
     bit.position();bit.request();
   }
@@ -305,6 +316,7 @@ export async function room(root,bit,awards,wear){
   };
   root.onchange=e=>{
     const field=e.target;
+    if(field.id==='reward-group'){go(field.value);return}
     readDraft();
     if(field.name==='wear'){
       const gear=unlockedGear(j,earned());
@@ -350,6 +362,11 @@ export async function room(root,bit,awards,wear){
           bit.react('bounce',740,true);
           return;
         }
+        case 'showChallenge':{
+          const r=rule(id);
+          previewMoves(bit,{steps:r.moves,wear:r.gift?[r.gift]:[],effect:'Pixels'},r.name+' · Preview');
+          return;
+        }
         case 'rankShow':{
           const rank=stages.find(r=>r.id===id);
           previewMoves(bit,{steps:rank.moves,wear:[rank.gift],rank:id,effect:'Aurora'},rank.name+' · Preview');
@@ -380,7 +397,7 @@ export async function room(root,bit,awards,wear){
       render();
     });
   };
-  events.addEventListener('change',()=>{if(loaded&&!busy&&!mode&&['gear','awards','room','road','tests','challenges'].includes(tab()))render()});
+  events.addEventListener('change',()=>{if(loaded&&!busy&&!mode&&['gear','awards','assignments','room','road','tests','challenges'].includes(tab()))render()});
   addEventListener('focus',()=>{if(!mode&&tab()!=='history'&&tab()!=='studio')execute(refresh)});
   render();
   await execute(refresh);

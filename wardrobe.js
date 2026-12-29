@@ -1,4 +1,4 @@
-import {items,slots,outfit,outfitLimit} from './awards.js';
+import {items,slots,outfit,outfitLimit,programCourses} from './awards.js';
 import {original} from './original.js';
 import {sitePath} from './paths.js';
 import {events,data} from './store.js';
@@ -23,7 +23,7 @@ function evidence(item){
   const kind={programs:'assignments',labCourses:'labs',readingCourses:'readings'}[metric];
   if(!kind)return '';
   const paths=Object.entries(original).flatMap(([course,plan])=>{
-    if(metric==='programs'&&!['cs162','missing'].includes(course))return [];
+    if(metric==='programs'&&!programCourses.includes(course))return [];
     const keys=plan.required.filter(k=>k.startsWith(kind+'-'));
     const completed=keys.filter(k=>{
       const row=data.completions[course+':'+k];
@@ -36,7 +36,7 @@ function evidence(item){
 }
 
 // Keep rotation inside this fitting. The floating Bit and its saved outfit stay independent.
-function turntable(body,dialog,bit){
+function turntable(body,dialog,bit,rank,auto=false){
   const canvas=$('canvas',body),still=$('.outfit-stage img',body),spin=$('[data-spin]',body);
   const tau=2*Math.PI;
   let draw,frame,drag,turn,yaw=0,ids=[],start=0;
@@ -54,7 +54,7 @@ function turntable(body,dialog,bit){
       if(f===1){yaw=turn.from;turn=null;labelSpin()}
     }
     const phase=Math.min(1,Math.max(0,(time-start)/700));
-    draw(t,'idle',0,yaw+.055-(move?.07*Math.sin(t*1.39):0),false,0,0,move&&!drag&&!turn&&phase<1?'hug':'',phase,0,ids.join(' '),false,null,false,bit.dataset.stage);
+    draw(t,'idle',0,yaw+.055-(move?.07*Math.sin(t*1.39):0),false,0,0,move&&!drag&&!turn&&phase<1?'hug':'',phase,0,ids.join(' '),false,null,false,rank||bit.dataset.stage);
     if(move)frame=requestAnimationFrame(render);
   }
   const request=()=>{if(!frame)frame=requestAnimationFrame(render)};
@@ -101,6 +101,7 @@ function turntable(body,dialog,bit){
     if(!draw)return;
     canvas.hidden=spin.hidden=false;still.hidden=true;
     setAngle(0);
+    if(auto&&bit.moving)spin.click();
   }).catch(()=>{ /* The locally rendered outfit photo stays available. */ });
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const changeMotion=()=>setAngle(yaw);
@@ -114,20 +115,30 @@ function turntable(body,dialog,bit){
     ids=selection;
     start=performance.now();
     if(draw)request();
-    else still.src=ids.length?picture(ids.at(-1)):sitePath('/bit-icons/icon-192.png');
+    else still.src=picture(ids.at(-1)||'rank-'+(rank||bit.dataset.stage||'baby'));
   };
 }
 
+
+const stage=`<div class="outfit-stage">
+      <canvas hidden role="slider" tabindex="0" aria-label="Rotate Bit" aria-description="Drag sideways, scroll, or use the arrow keys. Home faces forward." aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
+      <img alt="Bit’s outfit" />
+      <button hidden data-spin title="Rotate Bit" aria-label="Rotate Bit 360°">360°</button>
+    </div>`;
+
+export function showPiece(dialog,bit,id,rank){
+  const body=$('.practice-body',dialog);
+  dialog.classList.add('show-piece');
+  body.innerHTML=stage;
+  const draw=turntable(body,dialog,bit,rank,true);
+  draw(id?[id]:rank===bit.dataset.stage?(bit.dataset.wear||'').split(' ').filter(Boolean):[]);
+}
 
 export function collection(dialog,awards,bit,wear){
   const body=$('.practice-body',dialog);
   dialog.classList.add('collection');
   body.innerHTML=`<section class="fitting">
-    <div class="outfit-stage">
-      <canvas hidden role="slider" tabindex="0" aria-label="Rotate Bit" aria-description="Drag sideways, scroll, or use the arrow keys. Home faces forward." aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas>
-      <img alt="Bit’s outfit" />
-      <button hidden data-spin title="Rotate Bit" aria-label="Rotate Bit 360°">360°</button>
-    </div>
+    ${stage}
     <div class="outfit-tools"><strong>Bit’s wardrobe</strong> <span class="piece-count"></span>
       <p role="status">Mix up to five pieces. Drag or scroll on Bit to turn.</p>
       <div><button class="plain" data-clear hidden>Clear preview</button>

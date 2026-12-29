@@ -429,7 +429,7 @@ study-bit .bit-model :is(canvas,svg){scale:var(--growth,1)}
 [data-form=super]{--rim:#f55490;--shell:#ffb1dc}
 [data-form=legend]{--rim:#ffad19;--shell:#fff0bd}
 [data-form] .bit-head rect:first-of-type{stroke-width:6}
-[data-form=byte] .rank-sprout,[data-form=kernel] .rank-cat,[data-form=super] .rank-butterfly,
+[data-form=byte] .rank-byte,[data-form=kernel] .rank-cat,[data-form=super] .rank-rgb,
 [data-form=legend] :is(.rank-halo,.rank-wings){display:block}
 @media(prefers-reduced-motion:no-preference){
   study-bit[motion=full] .bit-model :is(canvas,svg){transition:scale .68s cubic-bezier(.22,1.6,.42,1)}
