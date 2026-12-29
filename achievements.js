@@ -146,6 +146,7 @@ export function milestonesPage(awards,bit,j,entries){
       <section><h3>Milestones</h3>
         ${sections.map((s,i)=>group(s.name,s.note,s.image,badges[i])).join('')}
         ${group('Mastery challenges','Pass tests to unlock special moves','diadem',tests)}
+        <a class="reward-line" href="${sitePath('/map/')}">${icon('spark')}<span>Concept scholar<small>${j.scholar?'✓ Scholar spiral unlocked':'Pass a Teach Bit check to unlock Scholar spiral'}</small></span>${arrow}</a>
         <a class="memories" href="#history">Learning memories →</a>
       </section>
       <section><h3>${recent.length?'Recently earned':'Your rewards'}</h3>

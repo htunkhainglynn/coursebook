@@ -47,7 +47,7 @@ export const groups={
   Dances:{dance:'Victory dance',disco:'Disco',shuffle:'Shuffle',moonwalk:'Moonwalk',scorpion:'Scorpion freeze',breakdance:'Windmill',clones:'Synchronized clones'},
   'Physical movements':{lecture:'Happy jump',flip:'Backflip',spin:'Star spin',soar:'Flight',wake:'Stretch',bounce:'Bounce',dizzy:'Dizzy wobble',tumble:'Tumble',land:'Landing',acro:'Acrobatic jump',double:'Double backflip'},
   'Facial expressions':{wink:'Wink',laugh:'Giggles',nap:'Sleep'},
-  'Special abilities':{float:'Levitation',jet:'Jet flight',portal:'Rainbow portal'},
+  'Special abilities':{scholar:'Scholar spiral',float:'Levitation',jet:'Jet flight',portal:'Rainbow portal'},
   'Celebration effects':{lab:'Victory twirl',burst:'Pixel burst',rebuild:'Pixel reconstruction',terminal:'Kernel cascade'},
   'Evolution transformations':{nova:'Supernova'}
 };
@@ -55,7 +55,7 @@ export const moves=Object.assign({},...Object.values(groups));
 export const occasions={default:'Default',lecture:'Lecture',labs:'Lab',readings:'Reading or paper',daily:'Daily goal',award:'Achievement',test:'Passed test',course:'Completed course',evolution:'Evolution'};
 export const effects=['Sparkles','Hearts','Pixels','Aurora'];
 export const owner=id=>rules.find(r=>r.moves.includes(id)||r.gift===id);
-export const allowed=(j,id)=>!!(Object.hasOwn(moves,id)&&(!owner(id)||j.wins[owner(id).id]));
+export const allowed=(j,id)=>id==='scholar'?!!j.scholar:!!(Object.hasOwn(moves,id)&&(!owner(id)||j.wins[owner(id).id]));
 export const unlockedGear=(j,earned)=>[...items.filter(i=>earned.includes(i.parent||i.id)),...gifts.filter(g=>j.wins[owner(g.id).id])];
 export function validPreset(j,p,earned){
   if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.length>40||!effects.includes(p.effect))return false;
@@ -70,7 +70,7 @@ export function fresh(){
 }
 export function opportunities(j,stats,completions){
   const done=id=>completions[id]?.done&&!completions[id]?.deleted;
-  const covered=Object.keys(topics).filter(k=>topics[k].slice(1).some(done));
+  const covered=Object.keys(topics).filter(k=>j.knowledge?.verified?.[k]||topics[k].slice(1).some(done));
   return rules.map(rule=>{
     const prior=stages[stages.findIndex(r=>r.id===rule.id)-1];
     const needed=rule.course?original[rule.course].required.map(key=>rule.course+':'+key):[];

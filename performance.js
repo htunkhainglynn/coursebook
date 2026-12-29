@@ -4,7 +4,7 @@ import {moves,groups,allowed} from './journey-rules.js';
 import {sitePath} from './paths.js';
 import {h} from './timer.js';
 
-const poses={jet:'soar',portal:'spin',float:'wave',clones:'dance',rebuild:'hug',nova:'spin',terminal:'lecture',burst:'lecture'};
+const poses={scholar:'spin',jet:'soar',portal:'spin',float:'wave',clones:'dance',rebuild:'hug',nova:'spin',terminal:'lecture',burst:'lecture'};
 const tau=2*Math.PI;
 // Selecting a move never edits a saved routine or equips the item.
 export function previewUnlocked(bit,journal,launcher){
@@ -103,6 +103,7 @@ export function perform(bit,preset,title,after=()=>{},preview=false,journal=null
       y-=height*pulse*(move==='float'?.19:.36);
       if(move==='jet'||move==='soar')x+=wave*w*.25;
     }
+    if(move==='scholar'){x+=Math.sin(t*tau)*w*.13;y-=pulse*height*.28}
     if(move==='moonwalk')x-=wave*w*.19;
     if(move==='tumble')y+=pulse*height*.14;
     if(move==='portal'||move==='nova'||move==='transform'){

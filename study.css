@@ -81,7 +81,7 @@
 @media(max-width:800px) and (max-height:430px){
   main:has(#dashboard){padding-top:12px}
   .study-top{padding-top:0}
-  .study-top>.bit-home{margin-top:0;width:min(100%,286px,max(180px,125svh - 200px))}
+  .study-top>.bit-home{align-self:flex-start;margin-top:0;width:min(100%,286px,max(180px,125svh - 200px))}
 }
 
 .book-title{margin:28px 0 0;font-size:1.05rem;line-height:1.5;font-weight:600}
@@ -148,3 +148,4 @@
   .trophies button{gap:7px;font-size:.87rem}
   .trophies .pixel{width:32px;height:32px}
 }
+#map-resume a{display:inline-block;background:#f4f2fc;color:#49368a;margin:12px 0;overflow-wrap:anywhere;max-width:100%}

@@ -1,3 +1,4 @@
+import {concepts} from './concepts.js';
 import {portrait,workCollection} from './rewards.js';
 import {animateSpotlight,milestonesPage} from './achievements.js';
 import {growth,rankOf} from './growth.js';
@@ -46,7 +47,7 @@ function requirements(r,e){
 function coverage(entries,level=false){
   const list=entries[0].covered;
   return `<details class="sources" data-group="topics"><summary>${level?'Which activities count toward a topic?':`Material covered by Level Tests · ${list.length} of ${Object.keys(topics).length} studied`}</summary>
-  <p>Complete any one item under a topic to earn credit. Checked topics carry over to future ranks.</p>
+  <p>Complete a listed activity or pass its Teach Bit check to earn topic credit. Checked topics carry over to future ranks.</p>
   ${Object.entries(topics).map(([k,[name,...ids]])=>`<p><b>${list.includes(k)?'✓ ':''}${name}</b><br>${links(ids)}</p>`).join('')}</details>`;
 }
 function assessment(a){
@@ -102,6 +103,11 @@ function timeline(stats,awards){
   }
   for(const a of awards)if(a.earned)add(a.at,a.name+' · '+a.wear);
   for(const n of j.notes)add(n.at,'Reflection · '+n.note);
+  const revisit=(id,mode)=>`<a class="jb" href="${sitePath('/map/#'+id+'/'+mode)}">Revisit →</a>`;
+  for(const d of j.knowledge?.diary||[])add(d.at,'Debug diary · '+d.problem.slice(0,100),revisit(d.concepts[0],'diary/'+d.id));
+  for(const a of j.knowledge?.checks||[])add(a.at,'Teach Bit · '+concepts[a.concept].name+' · '+a.score+'%',revisit(a.concept,'result/'+a.id));
+  for(const note of j.knowledge?.notes||[])add(note.at,concepts[note.concept].name+' · '+note.note.slice(0,100),revisit(note.concept,'notes'));
+  for(const frame of j.knowledge?.checkpoints||[])if(frame.summary)add(frame.at,'Checkpoint · '+frame.objective,revisit(frame.concept,'history'));
   const last=new Map();
   for(const a of j.attempts){
     const r=rule(a.rule),win=j.wins[a.rule];
@@ -130,7 +136,7 @@ function collection(bit){
       ${ids.map(id=>{
         const locked=!allowed(j,id),saved=j.favorites.includes(id);
         return `<div><button data-do="preview" data-id="${id}" ${bit.moving?'':'disabled'}><span aria-hidden="true">▷</span>
-          <span>${h(moves[id])}${locked?`<small>Unlock with the ${owner(id).name} test</small>`:''}</span></button>
+          <span>${h(moves[id])}${locked?`<small>${id==='scholar'?'Verify a concept in Teach Bit':'Unlock with the '+owner(id).name+' test'}</small>`:''}</span></button>
           ${user?`<button data-do="favorite" data-id="${id}" aria-pressed="${saved}" aria-label="Favorite ${h(moves[id])}">${saved?'★':'☆'}</button>`:''}</div>`;
       }).join('')}</details>`;
   }).join('')}`;

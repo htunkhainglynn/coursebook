@@ -287,7 +287,7 @@ if($('#dashboard')){
 }
 function greet(){
   if(bit.hidden||!bit.panel.hidden)return;
-  if($('#account')||$('#journey')||guest){bit.react('wave');return}
+  if($('#account')||$('#journey')||$('#knowledge')||guest){bit.react('wave');return}
   const notice=new URLSearchParams(location.search).get('bit');
   if(notice){
     bit.react(notice==='award'?'lecture':'wave',2300);
@@ -367,6 +367,10 @@ if($('#preferences')){
   };
 }
 
+if($('#knowledge')){
+  const {knowledgeMap}=await import('./knowledge.js');
+  knowledgeMap($('#knowledge'),bit,awards);
+}
 if($('#journey')){
   const {room}=await import('./journey.js');
   room($('#journey'),bit,awards,wear);
