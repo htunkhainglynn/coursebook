@@ -38,21 +38,69 @@ function challenge(r,entry,win,bit){
   return {id:r.id,title:r.name.split(' · ')[0],wear:r.moves.map(id=>moves[id]).join(' + '),
     earned:!!win,at:win?.at,image:r.gift||r.id,preview:`data-do="showChallenge" data-id="${r.id}" ${bit.moving?'':'disabled'}`,
     action:entry.eligible?'View test':'View requirements',url:'#challenges',note:'Pass the '+r.name.split(' · ')[0]+' mastery test.',progress,
-    gift:gifts.find(g=>g.id===r.gift),ability:true,eligible:entry.eligible};
+    gift:gifts.find(g=>g.id===r.gift),eligible:entry.eligible};
 }
 
 function spotlight(next){
   const title=next?.wear||'Every milestone earned';
+  const piece=next?.image||'missing-bit';
   return `<section class="award-spot">
     <div><div class="spot-label">${icon('spark')}${next?'Next reward':'All complete'}</div>
       <h3>${h(title)}</h3>
       <p>${next?h(next.note)+(next.goal>1?' '+next.progress+' complete.':''):'Bit has grown through every milestone. Replay your favorite moves.'}</p>
       ${next?`<a class="action" href="${h(next.url)}">${next.action} ${arrow}</a>`:'<button class="action" data-unlocked-moves>Celebrate</button>'}
     </div>
-    <button class="spot-bit" ${next?.preview||'data-reward="missing-bit"'} aria-label="Preview ${h(next?.wear||'Rainbow processor core')}">
-      ${portrait(next?.image||'missing-bit')}<span>${next?.ability?'Play moves':'Preview 360°'}</span>
-    </button>
+    <div class="spot-bit" aria-hidden="true">
+      ${portrait(piece)}
+      <canvas hidden data-piece="${piece}"></canvas>
+    </div>
   </section>`;
+}
+
+// Show the next reward without changing Bit’s equipped outfit or opening a viewer.
+export function animateSpotlight(root,bit){
+  const canvas=root.querySelector('.spot-bit canvas');
+  if(!canvas)return;
+  const still=canvas.previousElementSibling;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let draw,frame,visible=false,start,last;
+  function tick(now){
+    if(!bit.moving){update();return}
+    if(!last||now-last>=32){
+      start??=now;
+      last=now;
+      const t=(now-start)/1000,cycle=t%14;
+      let pose='',phase=0;
+      if(cycle<1.6){pose='wave';phase=cycle/1.6}
+      else if(cycle>=4&&cycle<6.4){pose='spin';phase=(cycle-4)/2.4}
+      else if(cycle>=10&&cycle<11){pose='wink';phase=cycle-10}
+      draw(t,'idle',0,0,false,0,0,pose,phase,0,canvas.dataset.piece,false,null);
+      if(canvas.hidden){canvas.hidden=false;still.hidden=true}
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function update(){
+    cancelAnimationFrame(frame);
+    if(visible&&bit.moving&&draw&&canvas.isConnected)frame=requestAnimationFrame(tick);
+    else if(!bit.moving){canvas.hidden=true;still.hidden=false}
+  }
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()});
+  observer.observe(canvas.parentElement);
+  document.addEventListener('visibilitychange',update);
+  motion.addEventListener('change',update);
+  const path='./bit-flight.js';
+  import(path).then(({model})=>{
+    if(!canvas.isConnected)return;
+    draw=model(canvas);
+    update();
+  }).catch(()=>{ /* Keep the reward portrait when 3D is unavailable. */ });
+  return ()=>{
+    observer.disconnect();
+    document.removeEventListener('visibilitychange',update);
+    motion.removeEventListener('change',update);
+    cancelAnimationFrame(frame);
+    draw?.dispose();
+  };
 }
 
 function group(name,note,image,items){

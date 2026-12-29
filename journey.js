@@ -1,5 +1,5 @@
 import {portrait,workCollection} from './rewards.js';
-import {milestonesPage} from './achievements.js';
+import {animateSpotlight,milestonesPage} from './achievements.js';
 import {growth,rankOf} from './growth.js';
 import {activity,nextStudy} from './activity.js';
 import {rankStudy} from './rank-study.js';
@@ -305,7 +305,9 @@ export async function room(root,bit,awards,wear){
       case 'studio':return studio(draft,earned(),bit);
     }
   }
+  let stopSpotlight;
   function render(top=false){
+    stopSpotlight?.();
     const main=tab()==='room'&&!mode;
     const parent=tab()==='studio'?'moves':['moves','history','challenges','assignments','labs'].includes(tab())?'awards':'room';
     const back=parent==='moves'?'Moves & abilities':parent==='awards'?'Achievements':'Bit’s Journey';
@@ -319,6 +321,7 @@ export async function room(root,bit,awards,wear){
       <div id="jmessage" role="status"></div>
       ${loaded?page():'<p data-loading>Opening your private journey…</p>'}
       ${!user?'<p class="jguest"><a href="'+sitePath('/account/')+'">Sign in</a> to save progress and take tests.</p>':!loaded?btn('refresh','Retry'):''}`;
+    stopSpotlight=animateSpotlight(root,bit);
     for(const [id,open] of groupState){
       const group=root.querySelector('details[data-group="'+id+'"]');
       if(group)group.open=open;
