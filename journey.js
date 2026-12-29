@@ -2,6 +2,7 @@ import {portrait,workCollection} from './rewards.js';
 import {milestonesPage} from './achievements.js';
 import {growth,rankOf} from './growth.js';
 import {activity,nextStudy} from './activity.js';
+import {rankStudy} from './rank-study.js';
 import {data,events} from './store.js';
 import {user} from './cloud.js';
 import {tasks,names,h,minutes} from './timer.js';
@@ -27,12 +28,13 @@ const options=(rows,selected)=>rows.map(([key,label])=>`<option value="${h(key)}
 const rubric=['Mechanism · Which step produces the result, and why?', 'Edge case · Give one input or schedule that breaks a naive solution and its expected outcome.', 'Design · Compare your approach with an alternative and explain a cost.'];
 const skillNames=skills=>skills.map(k=>topics[k][0]).join(' · ');
 const status=(r,e)=>j.wins[r.id]?'Reward unlocked':j.active?.rule===r.id?'In progress':!e.eligible?'Locked':j.attempts.some(a=>a.rule===r.id)?'Review & retry':'Eligible';
-function requirements(r,e){
+function requirements(r,e,step){
   const won=j.wins[r.id],active=j.active?.rule===r.id;
   const previous=j.attempts.filter(a=>a.rule===r.id).at(-1);
   const check=e.checks.map(c=>`<span>${c.value>=c.goal?'✓':'○'} ${c.label} · ${Math.min(c.value,c.goal)} / ${c.goal}</span>`).join('');
   return `<article class="jrow"><div><h3>${r.name} ${tag(status(r,e),!!won||e.eligible)}</h3>
     ${won?`<p>Passed · ${date(won.at)} · ${skillNames(won.skills)}</p>`:`<div class="jchecks">${check}</div>`}
+    ${step?.item?`<p>Study next · <a href="${h(sitePath(step.item.url))}">${h(step.context)} · ${h(step.item.title)}</a><br>${step.instruction} ${step.hours}</p>`:''}
     <p>Reward · ${reward(r)}</p>
     ${!won&&r.count?`<small>Demonstrate ${r.count} topic${r.count>1?'s':''} from your completed work, including a correct trace in each.</small>`:''}
     ${e.missing.length&&!won?`<details><summary>Remaining course work</summary>${links(e.missing)}</details>`:''}
@@ -151,28 +153,45 @@ function studio(draft,earned,bit){
 }
 const inspect=(id,title)=>`<button type="button" class="jb" data-reward="${id}" aria-label="Preview ${h(title)} in 360 degrees">360°</button>`;
 const rankLabel={baby:'Baby',byte:'Byte',kernel:'Kernel',super:'Superuser',legend:'Legendary'};
+function studyStep(rank,entry,stats){
+  const preferred=nextStudy(data,stats.plans,tasks);
+  const {item,topic,minutesLeft,review}=rankStudy(rank,entry,stats.totalMs,preferred,tasks);
+  const number=item?.task?.split(':lecture-')[1];
+  const kind=number?'lecture':({labs:'lab',readings:'reading',papers:'paper',assignments:'assignment'})[item?.kind]||'activity';
+  const context=[names[item?.course],number?'Lecture '+number:''].filter(Boolean).join(' · ');
+  const time=minutesLeft%60?minutes(minutesLeft*60000):minutesLeft/60+'h';
+  const instruction=topic?`Mark complete for “${h(topic)}”.`:'Topics complete.';
+  const hours=minutesLeft?`Log ${time}${stats.totalMs?' more':''} on any activity.`:'Study time complete.';
+  const action=item?(review?'Review ':'Open ')+kind:'Browse courses';
+  return {item,context,instruction,hours,action};
+}
 function rankAction(next,entry,stats){
-  if(j.active)return `<p>Your ${rule(j.active.rule).name} test is in progress.</p>${btn('resume','Resume test','',true)}`;
+  const details='<a class="rank-details" href="#tests">Test requirements</a>';
+  const unlock=r=>`<p>Pass the ${r.name} test to unlock<br><strong>${reward(r)}</strong></p>`;
+  if(j.active){
+    const active=rule(j.active.rule);
+    return `<p>Test in progress · ${skillNames(j.active.skills)}</p>${unlock(active)}${btn('resume','Resume test','',true)}`;
+  }
   if(!next)return '<p>You’ve reached the highest rank.</p><a class="jb" href="#tests">Review past tests</a>';
-  if(entry.eligible)return `<p>You’re ready to evolve. Pass the ${next.name} test to unlock ${reward(next)}.</p><a class="action" href="#tests">View ${next.name} test</a>`;
-  const left=Math.max(0,Math.ceil((next.hours*3600000-stats.totalMs)/60000));
-  const duration=left%60?minutes(left*60000):left===60?'1 hour':left/60+' hours';
-  const missing=Math.max(0,next.count-entry.covered.length);
-  const needs=[left?'study '+duration+(stats.totalMs?' more':''):'',
-    missing?'complete '+missing+(entry.covered.length?' more':'')+' topic'+(missing>1?'s':''):''].filter(Boolean);
-  const topic=missing&&Object.keys(topics).find(k=>!entry.covered.includes(k));
-  const lesson=topic?tasks[topics[topic][1]]:nextStudy(data,stats.plans,tasks);
-  const href=sitePath(lesson?.url||'/');
-  const action=topic?'Study '+topics[topic][0].replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()):lesson?'Continue studying':'Browse courses';
-  return `<p>To unlock the ${next.name} test, ${needs.join(' and ')}.</p>
-    <div class="jtools"><a class="action" href="${h(href)}">${h(action)} →</a><a class="rank-details" href="#tests">Test requirements</a></div>`;
+  if(entry.eligible){
+    const retry=j.attempts.some(a=>a.rule===next.id);
+    const action=user?btn('start',(retry?'Retake ':'Start ')+next.name+' test',next.id,true):
+      `<a class="action" href="${sitePath('/account/')}">Sign in to take the test</a>`;
+    return `<p>All requirements met.</p>${unlock(next)}<div class="jtools">${action}${details}</div>`;
+  }
+  const {item,context,instruction,hours,action}=studyStep(next,entry,stats);
+  return `${item?`<small>${h(context)}</small>`:''}
+    <p>${item?`<strong>${h(item.title)}</strong><br>`:''}${instruction}<br>${hours}</p>${unlock(next)}
+    <div class="jtools"><a class="action" href="${h(sitePath(item?.url||'/'))}">${action} →</a>${details}</div>`;
 }
 function home(current,shown,stats,entries,awards,bit){
   const next=stages[stages.indexOf(current)+1],preview=current!==shown;
   const {count,lab,size}=growth(awards,j.wins);
   const goal=preview?shown:next;
+  const entry=entries.find(e=>e.id===goal?.id);
+  const inChallenge=!preview&&j.active&&j.active.rule!==goal?.id;
   const unlocked=shown.id==='baby'||!!j.wins[shown.id];
-  const meter=goal?.hours&&!j.wins[goal.id]?`<div class="jmeter"><b>${preview?goal.count+' topic'+(goal.count===1?'':'s')+' + test':'Next · '+goal.name}</b><small>${minutes(stats.totalMs)} / ${goal.hours}h</small></div>
+  const meter=goal?.hours&&!inChallenge&&!j.wins[goal.id]?`<div class="jmeter"><b>${preview?'Requirements':'Next · '+goal.name}</b><small>Topics ${Math.min(goal.count,entry.covered.length)}/${goal.count} · ${minutes(stats.totalMs)} / ${goal.hours}h</small></div>
     <progress aria-label="Study hours for ${goal.name}" value="${Math.min(goal.hours,stats.totalMs/3600000)}" max="${goal.hours}"></progress>`:'';
   const growthLabel=count?count+(count===1?' milestone':' milestones')+' earned':'Track milestones';
   return `<section class="jhero" data-rank="${shown.id}">
@@ -184,9 +203,9 @@ function home(current,shown,stats,entries,awards,bit){
         <span>${portrait('rank-'+r.id)}</span>${rankLabel[r.id]}</button>`).join('')}
     </div>
     <div class="jnext">${meter}
-    ${preview?`<p>${shown.hours?reward(shown):'Your starting form'}</p>
+    ${preview?`<p>${shown.hours?(unlocked?'Unlocked':'Pass the '+shown.name+' test to unlock')+' · '+reward(shown):'Your starting form'}</p>
       <div class="jtools">${btn('rank','Back to '+current.name,current.id)}${shown.moves.length&&bit.moving?btn('rankShow','Preview moves',shown.id,true):''}</div>`:
-    rankAction(next,entries.find(e=>e.id===next?.id),stats)}
+    rankAction(next,entry,stats)}
     </div>
     <a class="jbig" href="#awards"><span aria-hidden="true">${portrait(lab?'safe':'hello')}</span><span><b>Achievements</b><small>${growthLabel} · Wardrobe & moves</small></span><span aria-hidden="true">›</span></a>
   </section>`;
@@ -207,7 +226,11 @@ export async function room(root,bit,awards,wear){
     const stats=activity(data),entries=opportunities(j,stats,data.completions);
     const current=rankOf(j.wins);
     const next=stages[stages.indexOf(current)+1];
-    const card=r=>requirements(r,entries.find(e=>e.id===r.id));
+    const card=r=>{
+      const entry=entries.find(e=>e.id===r.id);
+      const step=r===next&&!entry.eligible&&!j.active?studyStep(r,entry,stats):null;
+      return requirements(r,entry,step);
+    };
     if(mode==='review')return review(attempt);
     if(mode==='exam'&&j.active)return assessment(j.active);
     if(mode==='ceremony'){
