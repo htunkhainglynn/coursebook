@@ -1,5 +1,6 @@
 import {portrait,workCollection} from './rewards.js';
-import {growth,milestones,rankOf} from './growth.js';
+import {milestonesPage} from './achievements.js';
+import {growth,rankOf} from './growth.js';
 import {activity} from './activity.js';
 import {data,events} from './store.js';
 import {user} from './cloud.js';
@@ -139,10 +140,6 @@ function studio(draft,earned,bit){
   ${j.presets.length?`<h3>Play automatically</h3><p>Changes save immediately. When events overlap, course completion, achievements and daily goals take priority over individual lessons.</p><div class="jcards">${Object.entries(occasions).map(([k,label])=>`<label>${label}<select data-event="${k}">${options([['',k==='default'?'Original celebrations':'Use default'],...j.presets.map(p=>[p.id,p.name])],j.bindings[k])}</select></label>`).join('')}</div>`:''}`;
 }
 const inspect=(id,title)=>`<button type="button" class="jb" data-reward="${id}" aria-label="Preview ${h(title)} in 360 degrees">360°</button>`;
-function rewardHeader(section){
-  return `<div class="rewards-head"><h2>${section==='labs'?'Labs & projects':section==='assignments'?'Assignments & rewards':section==='gear'?'Customize Bit':'Achievements & rewards'}</h2>
-    <select id="reward-group" aria-label="Reward collection">${options([['awards','Big achievements'],['assignments','Assignments'],['labs','Labs & projects'],['gear','All accessories']],section)}</select></div>`;
-}
 const rankLabel={baby:'Baby',byte:'Byte',kernel:'Kernel',super:'Superuser',legend:'Legendary'};
 function home(current,shown,stats,entries,awards,bit){
   const next=stages[stages.indexOf(current)+1],preview=current!==shown;
@@ -169,18 +166,6 @@ function home(current,shown,stats,entries,awards,bit){
     </div>
     <a class="jbig" href="#awards"><span aria-hidden="true">${portrait(lab?'safe':'turing')}</span><span><b>Achievements & rewards</b><small>${count?count+(count===1?' milestone · ':' milestones · '):''}${growthLabel}</small></span><span aria-hidden="true">›</span></a>
   </section>`;
-}
-function milestonesPage(awards,bit){
-  const {count}=growth(awards,j.wins);
-  return `${rewardHeader('awards')}<p>Bit grows with every big achievement. Your first lab gives an extra boost.</p>
-    <div class="jtools"><a class="jb" href="#assignments">Assignments</a><a class="jb" href="#labs">Labs & projects</a><button class="jb" data-unlocked-moves>Preview unlocked moves</button><a class="jb" href="#history">Learning memories</a><a class="jb" href="#challenges">Mastery challenges</a></div>
-    <h3 class="jgroup">${count} of ${Object.keys(milestones).length+challenges.length} earned</h3>
-    ${Object.entries(milestones).map(([id,title])=>{
-      const a=awards.find(item=>item.id===id);
-      return `<div class="jrow jbadge">${portrait(id)}<div><b>${title} · ${a.wear}</b><small>${a.earned?'✓ Earned':a.description+' · '+a.progress}</small></div>${inspect(a.id,a.wear)}</div>`;
-    }).join('')}
-    ${challenges.map(r=>`<div class="jrow jbadge">${portrait(r.gift||r.id)}<div><b>${r.name}</b><small>${j.wins[r.id]?'✓ Earned · ':''}${reward(r)}</small></div><div class="jtools">${r.gift?inspect(r.gift,r.name):''}${btn('showChallenge','Moves',r.id,false,!bit.moving)}</div></div>`).join('')}
-    <div class="jtools">${btn('wardrobe','All achievements & rewards')}</div>`;
 }
 export async function room(root,bit,awards,wear){
   const initial=()=>({steps:['lecture','moonwalk','flip','dance','burst'],wear:[],effect:'Pixels',name:''});
@@ -216,9 +201,9 @@ export async function room(root,bit,awards,wear){
     }
     switch(tab()){
       case 'room':return home(current,stages.find(r=>r.id===preview)||current,stats,entries,awards,bit);
-      case 'awards':return milestonesPage(awards,bit);
+      case 'awards':return milestonesPage(awards,bit,j,entries);
       case 'labs':
-      case 'assignments':return rewardHeader(tab())+'<button class="jb" data-unlocked-moves>Preview unlocked moves</button>'+workCollection(awards,tab());
+      case 'assignments':return '<h2>'+(tab()==='labs'?'Labs & projects':'Assignments & rewards')+'</h2>'+'<button class="jb" data-unlocked-moves>Preview unlocked moves</button>'+workCollection(awards,tab());
       case 'challenges':return `<h2>Mastery challenges</h2>${challenges.map(card).join('')}${coverage(entries)}`;
       case 'road':
       case 'tests':return `<h2>Level Tests</h2><p>Earn ${passMark}% overall, at least 60% in each topic and full marks on essential traces. Retake anytime. Self-review notes don’t affect your score.</p>
@@ -227,7 +212,7 @@ export async function room(root,bit,awards,wear){
         <details ${tab()==='road'?'open':''}><summary>Other ranks & past results</summary>${stages.slice(1).filter(r=>r!==next).map(card).join('')}</details>
         ${coverage(entries)}<div class="jtools"><a class="jb" href="#challenges">Mastery challenges</a></div>`;
       case 'moves':return collection(bit);
-      case 'gear':return `${rewardHeader('gear')}
+      case 'gear':return `<h2>Customize Bit</h2>
         <div class="jtools">${btn('wardrobe','Wardrobe','',true,!user)}<a class="jb" href="#moves">Moves</a><a class="jb" href="#studio">Celebration Studio</a></div>
         ${j.favorites.length?'<h3>Favorites</h3><div class="jtools">'+j.favorites.map(id=>btn('preview',moves[id],id,false,!bit.moving)).join('')+'</div>':''}
         <h3>Rank accessories</h3><p>Evolution pieces take priority over the same slot in your everyday outfit. Remove a piece to restore that slot.</p>
@@ -244,11 +229,16 @@ export async function room(root,bit,awards,wear){
     if(!main||rankOf(j.wins).id===preview)preview='';
     if(preview)bit.dataset.preview=preview;
     else delete bit.dataset.preview;
+    const openGroups=top?[]:[...root.querySelectorAll('details[data-group][open]')].map(d=>d.dataset.group);
     const expanded=top?[]:[...root.querySelectorAll('[data-track] details[open]')].map(d=>d.closest('[data-track]').dataset.track);
     root.innerHTML=`${main?'':'<nav><a href="#'+parent+'">← '+back+'</a></nav>'}
       <div id="jmessage" role="status"></div>
       ${loaded?page():'<p data-loading>Opening your private journey…</p>'}
       ${!user?'<p class="jguest"><a href="'+sitePath('/account/')+'">Sign in</a> to save progress and take tests.</p>':!loaded?btn('refresh','Retry'):''}`;
+    for(const id of openGroups){
+      const group=root.querySelector('details[data-group="'+id+'"]');
+      if(group)group.open=true;
+    }
     for(const course of expanded){
       const panel=root.querySelector('[data-track="'+course+'"] details');
       if(panel)panel.open=true;
@@ -317,7 +307,6 @@ export async function room(root,bit,awards,wear){
   };
   root.onchange=e=>{
     const field=e.target;
-    if(field.id==='reward-group'){go(field.value);return}
     readDraft();
     if(field.name==='wear'){
       const gear=unlockedGear(j,earned());

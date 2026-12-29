@@ -11,10 +11,15 @@ export const portrait=id=>`<img alt="" src="${sitePath('/closet/'+id+'.webp')}">
 const checked=key=>data.completions[key]?.done&&!data.completions[key].deleted;
 const workKeys=(course,kind)=>(original[course]?.required||[]).filter(key=>key.startsWith(kind+'-')).map(key=>course+':'+key);
 
-const labCount=courses.reduce((n,c)=>n+workKeys(c.id,'labs').length,0);
+const keysByKind=Object.fromEntries(['labs','assignments'].map(kind=>[kind,courses.flatMap(c=>workKeys(c.id,kind))]));
+export function workTotals(kind){
+  const keys=keysByKind[kind];
+  return {total:keys.length,count:keys.filter(checked).length};
+}
+const labCount=keysByKind.labs.length;
 const label=(course,kind)=>kind==='assignments'?'assignments':({cs162:'projects','15445':'projects',cs144:'checkpoints'}[course]||'labs');
 const unavailable=a=>a.metric==='labs'&&a.goal>labCount&&!a.earned;
-const progress=a=>a.earned?'Unlocked':a.progress+(unavailable(a)?' · Only '+labCount+' available':'');
+const progress=a=>a.earned?(a.at?'Unlocked · '+new Date(a.at).toLocaleDateString():'Unlocked'):a.progress+(unavailable(a)?' · Only '+labCount+' available':'');
 export function previewReward(bit,awards,id,course){
   const item=awards.find(a=>a.id===id);
   if(original[course]&&(item?.id==='passed'||(item?.metric==='programs'&&programCourses.includes(course)))){
