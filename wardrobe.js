@@ -1,3 +1,5 @@
+import {gifts,owner} from './journey-rules.js';
+import {journal,journey} from './journey-store.js';
 import {rotation} from './rotation.js';
 import {items,slots,outfit,outfitLimit,programCourses} from './awards.js';
 import {original} from './original.js';
@@ -5,6 +7,13 @@ import {sitePath} from './paths.js';
 import {events,data} from './store.js';
 import {$,names,tasks} from './timer.js';
 
+const pieces=[...items,...gifts.map(g=>({...g,parent:null}))];
+const slotOf=item=>item.slot==='signal'?'head':item.slot;
+function giftStatus(item){
+  const rule=owner(item.id),win=journal.wins[rule.id];
+  return {name:rule.name,description:'Pass the '+rule.name+' test',earned:!!win,at:win?.at||0,
+    value:win?1:0,goal:1,progress:win?'Test passed':'Test required',metric:'test',legendary:false};
+}
 const picture=id=>sitePath('/closet/'+id+'.webp');
 const past=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 const tones={body:'rose',signal:'sky',head:'peach',fx:'violet',eyes:'mint',pack:'sky',hand:'mint'};
@@ -97,26 +106,27 @@ export function collection(dialog,awards,bit,wear){
   dialog.classList.add('collection');
   body.innerHTML=`<section class="fitting">
     ${stage}
-    <div class="outfit-tools"><strong>Bit’s wardrobe</strong> <span class="piece-count"></span>
-      <p role="status">Mix up to five pieces. Drag or scroll on Bit to turn.</p>
+    <div class="outfit-tools"><strong>Outfit</strong> <span class="piece-count"></span>
+      <p role="status">Tap to wear or preview. Drag Bit to turn.</p>
       <div><button class="plain" data-clear hidden>Clear preview</button>
       <button class="plain" data-reset>Reset outfit</button></div>
     </div></section>
     <div class="filter"><select aria-label="Filter accessories">
      <option value="">All accessories</option><option value="earned">Unlocked</option>
      <option value="recent">Recently unlocked</option><option value="worn">Equipped</option>
-     <option value="legendary">Legendary</option>
+     <option value="test">Rank & mastery</option><option value="legendary">Legendary</option>
      ${Object.entries(slots).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}
     </select><small></small></div>
     <div class="trophies"></div>`;
   const list=$('.trophies',dialog),filter=$('select',body),message=$('[role=status]',body);
   const worn=()=>bit.dataset.wear.split(' ').filter(Boolean);
-  const all=new Set(awards.map(a=>a.id));
+  const all=new Set(pieces.map(a=>a.id));
+  const fit=ids=>outfit(ids,all,pieces);
   const render=turntable(body,dialog,bit);
   const clear=$('[data-clear]',body);
-  let trying=[];
+  let trying=[],saving=false;
   function refresh(){
-    const preview=outfit([...worn(),...trying],all);
+    const preview=fit([...worn(),...trying]);
     trying=trying.filter(id=>preview.includes(id));
     $('.piece-count',body).textContent=preview.length+' / '+outfitLimit;
     clear.hidden=!trying.length;
@@ -125,12 +135,13 @@ export function collection(dialog,awards,bit,wear){
   }
   function show(){
     const f=filter.value,scroll=list.scrollTop;
-    $('.filter small',body).textContent=awards.filter(a=>a.earned).length+' / '+awards.length+' unlocked';
     list.innerHTML='';
-    const choices=items.map(item=>{
-      const award=awards.find(a=>a.id===(item.parent||item.id));
+    const catalog=pieces.map(item=>{
+      const award=awards.find(a=>a.id===(item.parent||item.id))||giftStatus(item);
       return {...award,...item,legacy:!!item.parent};
-    }).filter(i=>!f||i.slot===f||(f==='earned'&&i.earned)||(f==='legendary'&&i.legendary)||(f==='recent'&&i.at&&!i.legacy)||(f==='worn'&&worn().includes(i.id)));
+    });
+    $('.filter small',body).textContent=catalog.filter(i=>i.earned).length+' / '+catalog.length+' pieces unlocked';
+    const choices=catalog.filter(i=>!f||i.slot===f||i.metric===f||(f==='earned'&&i.earned)||(f==='legendary'&&i.legendary)||(f==='recent'&&i.at&&!i.legacy)||(f==='worn'&&worn().includes(i.id)));
     choices.sort((a,b)=>b.at-a.at||Number(a.legacy)-Number(b.legacy));
     for(const item of f==='recent'?choices.slice(0,8):choices){
       const b=document.createElement('button');
@@ -154,9 +165,10 @@ export function collection(dialog,awards,bit,wear){
         <i class="reward-track" aria-hidden="true"><i style="width:${100*item.value/item.goal}%"></i></i>
         ${detail?`<small>${detail}</small>`:''}<small>${status}</small></span>
         <span class="reward-name">${item.wear}<small>${on?'Equipped':item.earned?'Equip':trying.includes(item.id)?'Trying on':'Preview'}</small></span>`;
-      b.onclick=()=>{
+      b.onclick=async()=>{
+        if(saving)return;
         const selected=trying.includes(item.id);
-        if(!on&&!selected&&!outfit([...worn(),...trying,item.id],all).includes(item.id)){
+        if(!on&&!selected&&!fit([...worn(),...trying,item.id]).includes(item.id)){
           message.textContent='All five spots are full. Remove a piece or choose another in the same category.';
           return;
         }
@@ -164,9 +176,21 @@ export function collection(dialog,awards,bit,wear){
           trying=selected?trying.filter(id=>id!==item.id):[...trying,item.id];
           message.textContent=selected?item.wear+' removed.':item.wear+' · Preview only. '+item.description+'.';
         }else{
-          const keep=outfit([...trying,item.id],all);
+          const keep=fit([...trying,item.id]);
           trying=trying.filter(id=>keep.includes(id));
-          wear(item.id);
+          if(item.metric==='test'){
+            saving=true;
+            try{
+              // Other pages load just a summary. Get the revision before editing a rank item.
+              if(!document.getElementById('journey'))await journey();
+              if(journal.equipped.includes(item.id)===on)await journey('equip',{id:item.id});
+            }catch(error){message.textContent=error.message;return}
+            finally{saving=false}
+          }else{
+            const blocked=gifts.find(g=>journal.equipped.includes(g.id)&&slotOf(g)===slotOf(item));
+            if(blocked){message.textContent='Remove '+blocked.wear+' under Equipped first.';return}
+            wear(item.id);
+          }
           message.textContent=item.wear+(on?' removed.':' equipped.');
         }
         refresh();
@@ -179,7 +203,12 @@ export function collection(dialog,awards,bit,wear){
   }
   filter.onchange=()=>{list.scrollTop=0;show()};
   clear.onclick=()=>{trying=[];message.textContent='Back to your equipped outfit.';refresh()};
-  $('[data-reset]',dialog).onclick=()=>{trying=[];wear('');message.textContent='Back to Bit’s original look.';refresh()};
+  $('[data-reset]',dialog).onclick=()=>{
+    if(saving)return;
+    trying=[];wear('');
+    message.textContent=journal.equipped.length?'Everyday pieces removed. Remove rank rewards under Equipped.':'Back to Bit’s original look.';
+    refresh();
+  };
   let snapshot;
   const update=()=>{
     if(!dialog.open)return;
@@ -187,7 +216,7 @@ export function collection(dialog,awards,bit,wear){
     if(snapshot===current)return;
     snapshot=current;
     trying=trying.filter(id=>{
-      const item=items.find(i=>i.id===id);
+      const item=pieces.find(i=>i.id===id);
       return !awards.some(a=>a.earned&&a.id===(item.parent||id));
     });
     refresh();

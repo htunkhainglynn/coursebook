@@ -91,7 +91,11 @@ body:has(#journey .jhero) main{padding-block:clamp(16px,4vh,46px) 24px}
 #journey .jnext small{margin:0}
 #journey .jnext progress{appearance:none;border:none;background:#efecf8;border-radius:12px;overflow:hidden;margin:9px 0 10px}
 #journey progress::-webkit-progress-bar{background:#efecf8}
-.jnext .jtools{justify-content:center;margin:16px 0 0}
+.jnext .jtools{justify-content:center;gap:14px;margin:12px 0 0}
+#journey .jnext .action{align-items:center;min-height:44px;padding-inline:16px}
+.rank-details{font-size:.82rem;font-weight:500;color:var(--plum);padding-block:9px}
+#journey .jnext .jtools a{overflow-wrap:normal}
+@media(max-width:400px){.jnext .jtools{gap:4px 10px}.rank-details{font-size:.775rem}}
 .jbig{display:flex;align-items:center;gap:12px;text-align:left;text-decoration:none;border-top:1px solid var(--rule);padding:17px 0 5px}
 .jbig span:first-child{background:#fff4d7;border-radius:13px}
 .jbig img{display:block;width:48px;height:46px;object-fit:contain}
@@ -204,3 +208,13 @@ body.nav-open #journey .jsky .jb{visibility:hidden}
  .jbadge{gap:5px}
  .jbadge img{width:40px}
 }
+
+#journey .move-group summary{font-weight:600;color:#29253d}
+.move-group summary span{float:right;color:#645e74;font-size:.79rem;font-weight:450}
+.move-group>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.move-group button{display:flex;align-items:center;gap:12px;min-height:44px;font-size:.9rem;text-align:left}
+.move-group [data-do=preview]{flex:1}
+.move-group [data-do=preview]>span:first-child{font-size:1rem;color:#5b438f}
+.move-group [data-do=favorite]{justify-content:center;min-width:44px;color:#604892;font-size:1.3rem}
+#journey .move-group small{margin:1px 0;color:#665e77;font-size:.78rem}
+.move-group button:hover{color:#58459b}

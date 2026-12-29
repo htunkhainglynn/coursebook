@@ -184,19 +184,17 @@ export function previewPiece(bit,{id,rank='',title,goal,progress}){
 }
 
 export function wardrobe(awards,bit,wear){
-  const dialog=sheet('Nerdy achievements');
+  const dialog=sheet('Bit’s wardrobe');
   collection(dialog,awards,bit,wear);
 }
 
-export function studyShelf(el,stats,next,awards,bit,wear){
+export function studyShelf(el,stats,next){
   const {due,fresh,later}=queue();
   const summary=due.length?count(due.length,'question')+' due':fresh.length?count(fresh.length,'new question'):
     later.length?'Next review · '+dateLabel(data.recall[later[0].id].due):'No reviews due';
   const tile=(icon,title,detail)=>`<button><span class="pixel">${pixel(icon)}</span><span>${title}<small>${detail}</small></span></button>`;
-  el.innerHTML=tile('recall','Quick recall',summary)+tile('week','Weekly retrospective',dateLabel(stats.weekStart)+' – '+dateLabel(addDays(stats.weekStart,6)))+
-    tile('crown','Nerdy achievements',awards.filter(a=>a.earned).length+' of '+awards.length+' unlocked');
-  const [recall,week,badges]=el.querySelectorAll('button');
+  el.innerHTML=tile('recall','Quick recall',summary)+tile('week','Weekly retrospective',dateLabel(stats.weekStart)+' – '+dateLabel(addDays(stats.weekStart,6)));
+  const [recall,week]=el.querySelectorAll('button');
   recall.onclick=reviews;
   week.onclick=()=>retrospective(stats,next);
-  badges.onclick=()=>wardrobe(awards,bit,wear);
 }

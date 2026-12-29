@@ -1,6 +1,7 @@
 import {growth,milestones} from './growth.js';
-import {challenges,gifts,moves,allowed} from './journey-rules.js';
+import {challenges,gifts,moves,allowed,owner} from './journey-rules.js';
 import {portrait,workTotals} from './rewards.js';
+import {items} from './awards.js';
 import {h,courses} from './timer.js';
 import {sitePath} from './paths.js';
 
@@ -85,6 +86,8 @@ export function milestonesPage(awards,bit,j,entries){
     badges.slice(1).flat().filter(a=>!a.earned)
     .sort((a,b)=>b.value/b.goal-a.value/a.goal)[0]||tests.find(t=>!t.earned);
   const recent=[...awards,...tests].filter(a=>a.earned).sort((a,b)=>b.at-a.at).slice(0,4);
+  const earned=new Set(awards.filter(a=>a.earned).map(a=>a.id));
+  const pieces=items.filter(i=>earned.has(i.parent||i.id)).length+gifts.filter(g=>j.wins[owner(g.id).id]).length;
   const unlocked=Object.keys(moves).filter(id=>allowed(j,id)).length;
   return `<div class="achievement-board">
     <div class="award-heading"><h2>Bit’s achievements</h2>
@@ -99,8 +102,8 @@ export function milestonesPage(awards,bit,j,entries){
       </section>
       <section><h3>${recent.length?'Recently earned':'Your rewards'}</h3>
         ${recent.length?`<div class="recent-rewards" role="group" aria-label="Recently earned">${recent.map(a=>`<button ${a.preview||`data-reward="${a.id}"`} title="${h(a.wear)}" aria-label="Preview ${h(a.wear)}">${portrait(a.image||a.id)}</button>`).join('')}</div>`:''}
-        <button class="reward-line" data-do="wardrobe">${icon('wardrobe')}<span>Wardrobe<small>${awards.filter(a=>a.earned).length} of ${awards.length} rewards unlocked</small></span>${arrow}</button>
-        <button class="reward-line" data-unlocked-moves>${icon('play')}<span>Moves & abilities<small>${unlocked} available to preview</small></span>${arrow}</button>
+        <button class="reward-line" data-do="wardrobe">${icon('wardrobe')}<span>Wardrobe<small>${pieces} of ${items.length+gifts.length} pieces unlocked</small></span>${arrow}</button>
+        <a class="reward-line" href="#moves">${icon('play')}<span>Moves & abilities<small>${unlocked} available to preview</small></span>${arrow}</a>
         <h3>Coursework rewards</h3>
         ${coursework('labs','Labs & projects')}${coursework('assignments','Assignments')}
       </section>

@@ -52,10 +52,10 @@ export const legacy={glasses:['hello','Glasses','eyes'],hoodie:['safe','Hoodie',
 export const catalog=rules.map(([id,name,wear,slot,metric,goal,description],i)=>({id,parent:null,name,wear,slot,metric,goal,description,legendary:i>=37}));
 export const items=[...catalog,...Object.entries(legacy).map(([id,[parent,wear,slot]])=>({id,parent,wear,slot}))];
 export const outfitLimit=5;
-export function outfit(ids,earned){
+export function outfit(ids,earned,choices=items){
   const worn=new Map();
   for(const id of ids){
-    const item=items.find(x=>x.id===id);
+    const item=choices.find(x=>x.id===id);
     if(!item||!earned.has(item.parent||id))continue;
     const slot=item.slot==='signal'?'head':item.slot;
     if(worn.has(slot)||worn.size<outfitLimit)worn.set(slot,id);

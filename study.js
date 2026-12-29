@@ -159,7 +159,7 @@ function render(){
   if($('#dashboard')){
     dashboard($('#dashboard'),stats);
     $('.bit-return').onclick=bit.returnHome;
-    studyShelf($('#study-shelf'),stats,nextStudy(data,stats.plans,tasks),awards,bit,wear);
+    studyShelf($('#study-shelf'),stats,nextStudy(data,stats.plans,tasks));
   }
   bits();renderTimer();
   newDaily=stats.dailyMet&&!before.dailyMet;
@@ -304,6 +304,12 @@ function greet(){
   }
   const next=nextStudy(data,stats.plans,tasks);
   bit.react('wave');
+  // My study already presents this recommendation. Leave the primary action unobstructed.
+  if($('#dashboard')){
+    const away=previous&&Date.now()-previous>259200000;
+    bit.speak(!next?'complete':away?'back':previous?'welcome':'hello');
+    return;
+  }
   if(!next){
     bit.say('You’re back! Every box is checked. Which favorite should we revisit?',{
       cue:'complete',label:'Browse courses',run:()=>location.assign(sitePath('/')),timeout:12000
